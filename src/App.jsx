@@ -356,6 +356,13 @@ export default function App() {
     setUserDropdownOpen(false)
   }
 
+  const currentMenu = MENU_CONFIG.find((m) => m.key === active) || MENU_CONFIG[0]
+  const currentLabel = currentMenu?.label || 'Dashboard'
+
+  useEffect(() => {
+    document.title = `${currentLabel} · SIKAP-PRO`
+  }, [currentLabel])
+
   if (booting) {
     return <div className="login-page"><div className="session-spinner"></div></div>
   }
@@ -372,13 +379,6 @@ export default function App() {
       />
     )
   }
-
-  const currentMenu = MENU_CONFIG.find((m) => m.key === active) || MENU_CONFIG[0]
-  const currentLabel = currentMenu?.label || 'Dashboard'
-
-  useEffect(() => {
-    document.title = `${currentLabel} · SIKAP-PRO`
-  }, [currentLabel])
 
   return (
     <div className={`app-shell ${sidebarMini ? 'sidebar-mini' : ''}`}>

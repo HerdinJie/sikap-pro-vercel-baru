@@ -1,11 +1,207 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import { moduleList, MODULES } from './modules.js'
+import ModulePage from './ModulePage.jsx'
 
-function StatCard({ label, value }) {
+const SHOW_DEBUG = Boolean(import.meta.env && import.meta.env.DEV)
+const NAV = moduleList()
+
+function BarChart({ data, title, limit = 8 }) {
+  const entries = Object.entries(data || {}).slice(0, limit)
+  const max = Math.max(1, ...entries.map(([, v]) => Number(v) || 0))
+  if (!entries.length) return null
   return (
-    <div style={{ border: '1px solid #334155', borderRadius: 8, padding: '10px 14px', minWidth: 120 }}>
-      <div className="muted" style={{ fontSize: '0.75rem' }}>{label}</div>
-      <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{value ?? '-'}</div>
+    <div className="card chart-card">
+      <h3>{title}</h3>
+      {entries.map(([label, value]) => (
+        <div className="bar-row" key={label}>
+          <span className="bar-label" title={label}>{label}</span>
+          <div className="bar-track">
+            <div className="bar-fill" style={{ width: `${((Number(value) || 0) / max) * 100}%` }} />
+          </div>
+          <strong>{Number(value || 0).toLocaleString('id-ID')}</strong>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Dashboard({ startup, goTo }) {
+  const dashboard = startup?.dashboard?.success ? startup.dashboard : null
+  const stats = dashboard?.stats || {}
+  const badges = dashboard?.badges || {}
+  const alerts = Array.isArray(dashboard?.alerts) ? dashboard.alerts : []
+  const user = startup?.user || dashboard?.user || {}
+
+  const cards = [
+    ['Total Penduduk', stats.totalPenduduk],
+    ['Total KK', stats.totalKK],
+    ['Laki-laki', stats.laki],
+    ['Perempuan', stats.perempuan],
+    ['Surat Bulan Ini', dashboard?.surat_bulan_ini],
+    ['Pengaduan', badges.pengaduan],
+  ]
+
+  return (
+    <div className="dashboard">
+      <div className="page-head">
+        <div>
+          <h2>Selamat datang, {user.nama || user.username}</h2>
+          <p className="muted">Ringkasan data desa · {startup?.settings?.NAMA_DESA || ''}</p>
+        </div>
+        <span className="badge">v{startup?.version || startup?.settings?.VERSI_APLIKASI || '-'}</span>
+      </div>
+
+      <div className="stat-grid">
+        {cards.map(([label, value]) => (
+          <div className="card stat-card" key={label}>
+            <span className="muted">{label}</span>
+            <strong>{value == null ? '—' : Number(value).toLocaleString('id-ID')}</strong>
+          </div>
+        ))}
+      </div>
+
+      {alerts.length > 0 && (
+        <div className="card alert-card">
+          <h3>Pemberitahuan</h3>
+          {alerts.map((a, i) => <p className="err" key={i}>{a.teks || a.message || JSON.stringify(a)}</p>)}
+        </div>
+      )}
+
+      <div className="chart-grid">
+        <BarChart data={stats.umur} title="Penduduk berdasarkan umur" />
+        <BarChart data={stats.rt} title="Penduduk berdasarkan RT" />
+        <BarChart data={stats.status_kawin} title="Status perkawinan" limit={6} />
+        <BarChart data={stats.pekerjaan} title="Pekerjaan (teratas)" limit={6} />
+      </div>
+
+      <div className="two-col">
+        <div className="card">
+          <h3>Akses cepat</h3>
+          <div className="quick-links">
+            {['penduduk', 'surat', 'keuangan', 'pengaduan', 'bansos'].map((key) => (
+              <button className="quick-link" key={key} type="button" onClick={() => goTo(key)}>
+                <span>{MODULES[key].icon}</span>
+                {MODULES[key].label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="card">
+          <h3>Aktivitas terakhir</h3>
+          {(dashboard?.stats?.aktivitas || []).slice(0, 5).map((a, i) => (
+            <div className="activity" key={i}>
+              <span className="muted">{String(a.waktu || '').replace('T', ' ').slice(0, 16)}</span>
+              <div>{a.aksi} · <span className="muted">{a.modul}</span></div>
+              <div className="muted">{a.keterangan}</div>
+            </div>
+          ))}
+          {!dashboard?.stats?.aktivitas?.length && <p className="muted">Belum ada aktivitas.</p>}
+        </div>
+      </div>
+
+      {dashboard?.keuangan && (
+        <p className="muted foot-note">
+          Keuangan {dashboard.keuangan.tahun}: saldo akhir Rp {Number(dashboard.keuangan.saldo_akhir || 0).toLocaleString('id-ID')}
+          {startup?.from_cache ? ' · data dari cache server' : ''}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack }) {
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [kode, setKode] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function submit(e) {
+    e.preventDefault()
+    setErr('')
+    setBusy(true)
+    try {
+      await onLogin(username.trim(), password)
+      setPassword('')
+    } catch (e2) {
+      setErr(e2.message || String(e2))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function submitOtp(e) {
+    e.preventDefault()
+    setErr('')
+    setBusy(true)
+    try {
+      await onVerifyOtp(kode.trim())
+      setKode('')
+    } catch (e2) {
+      setErr(e2.message || String(e2))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="login-page">
+      <div className="login-card card">
+        <div className="brand">
+          <div className="brand-mark">SP</div>
+          <div>
+            <h1>SIKAP-PRO</h1>
+            <p className="muted">Sistem Informasi Kampung</p>
+          </div>
+          {appInfo?.versi && <span className="badge">v{appInfo.versi}</span>}
+        </div>
+
+        {appInfo?.infoKampung && (
+          <div className="village-info">
+            <strong>{appInfo.infoKampung.NAMA_DESA || '-'}</strong>
+            <span className="muted">
+              {[appInfo.infoKampung.NAMA_KECAMATAN, appInfo.infoKampung.NAMA_KABUPATEN].filter(Boolean).join(' · ')}
+              {appInfo.infoKampung.NAMA_KEPALA_DESA ? ` · Kepala: ${appInfo.infoKampung.NAMA_KEPALA_DESA}` : ''}
+            </span>
+          </div>
+        )}
+        {appInfoErr && <p className="err">Gagal memuat info aplikasi: {appInfoErr}</p>}
+
+        {otp ? (
+          <form onSubmit={submitOtp}>
+            <h2>Verifikasi 2FA</h2>
+            <p className="muted">
+              Kode OTP dikirim ke Telegram {otp.masked_contact || '(tersembunyi)'}. Berlaku 5 menit.
+            </p>
+            {otp.attempts_left != null && <p className="muted">Sisa percobaan: {otp.attempts_left}</p>}
+            <label htmlFor="otp">Kode OTP (6 digit)</label>
+            <input
+              id="otp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={kode}
+              onChange={(e) => setKode(e.target.value.replace(/\D/g, ''))}
+            />
+            <button className="btn-primary" disabled={busy || kode.length !== 6} type="submit">
+              {busy ? 'Memverifikasi…' : 'Verifikasi'}
+            </button>
+            <button className="btn-ghost" type="button" onClick={onBack}>Kembali ke login</button>
+          </form>
+        ) : (
+          <form onSubmit={submit}>
+            <h2>Masuk</h2>
+            <label htmlFor="u">Username</label>
+            <input id="u" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
+            <label htmlFor="p">Password</label>
+            <input id="p" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <button className="btn-primary" disabled={busy} type="submit">{busy ? 'Memproses…' : 'Masuk'}</button>
+          </form>
+        )}
+        {err && <p className="err">{err}</p>}
+      </div>
+      <p className="login-foot muted">Frontend Vercel · Backend Google Apps Script</p>
     </div>
   )
 }
@@ -14,19 +210,11 @@ export default function App() {
   const [booting, setBooting] = useState(true)
   const [appInfo, setAppInfo] = useState(null)
   const [appInfoErr, setAppInfoErr] = useState('')
-
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [loginErr, setLoginErr] = useState('')
-  const [loginLoading, setLoginLoading] = useState(false)
-
-  const [otp, setOtp] = useState(null) // { session_temp, masked_contact, attempts_left }
-  const [otpCode, setOtpCode] = useState('')
-  const [otpErr, setOtpErr] = useState('')
-  const [otpLoading, setOtpLoading] = useState(false)
-
-  const [startup, setStartup] = useState(null) // data dari action=app.startup
+  const [startup, setStartup] = useState(null)
   const [sessionErr, setSessionErr] = useState('')
+  const [otp, setOtp] = useState(null)
+  const [active, setActive] = useState('dashboard')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const user = startup?.user || startup?.dashboard?.user || null
 
@@ -66,236 +254,132 @@ export default function App() {
     return () => { cancelled = true }
   }, [])
 
-  async function handleLogin(e) {
-    e.preventDefault()
-    setLoginErr('')
-    setLoginLoading(true)
-    try {
-      const data = await api.login(username.trim(), password)
-      if (data.need_2fa) {
-        setOtp({
-          session_temp: data.session_temp || '',
-          masked_contact: data.masked_contact || '',
-          attempts_left: data.attempts_left,
-        })
-        setOtpCode('')
-        setOtpErr('')
-        setPassword('')
-        return
-      }
-      if (!data.token) {
-        setLoginErr('Respons login tidak memuat token. Cek kontrak API.')
-        return
-      }
-      api.setToken(data.token)
-      setPassword('')
-      try {
-        await muatStartup()
-      } catch (err) {
-        api.clearToken()
-        setLoginErr('Login sukses tapi gagal memuat data awal: ' + (err.message || err))
-      }
-    } catch (e) {
-      setLoginErr(e.message || String(e))
-    } finally {
-      setLoginLoading(false)
+  async function handleLogin(username, password) {
+    const data = await api.login(username, password)
+    if (data.need_2fa) {
+      setOtp({
+        session_temp: data.session_temp || '',
+        masked_contact: data.masked_contact || '',
+        attempts_left: data.attempts_left,
+      })
+      return
     }
+    if (!data.token) throw new Error('Respons login tidak memuat token.')
+    api.setToken(data.token)
+    setSessionErr('')
+    await muatStartup()
   }
 
-  async function handleVerifyOtp(e) {
-    e.preventDefault()
-    setOtpErr('')
-    setOtpLoading(true)
-    try {
-      if (!otp?.session_temp) throw new Error('Sesi OTP tidak ditemukan. Silakan login ulang.')
-      const data = await api.verifyOtp(otp.session_temp, otpCode.trim())
-      if (!data.token) throw new Error('Respons verifikasi tidak memuat token.')
-      api.setToken(data.token)
-      setOtp(null)
-      setOtpCode('')
-      await muatStartup()
-    } catch (e) {
-      setOtpErr(e.message || String(e))
-      if (e.code === 'OTP_EXPIRED' || e.code === 'OTP_SESSION_INVALID') {
-        setOtp(null)
-        setLoginErr('Sesi OTP berakhir. Silakan login lagi.')
-      } else if (typeof e.code === 'string' && e.code.indexOf('OTP_') === 0) {
-        setOtp((prev) => prev
-          ? { ...prev, attempts_left: Math.max(0, Number(prev.attempts_left ?? 3) - 1) }
-          : prev)
-      }
-    } finally {
-      setOtpLoading(false)
-    }
+  async function handleVerifyOtp(kode) {
+    if (!otp?.session_temp) throw new Error('Sesi OTP tidak ditemukan. Silakan login ulang.')
+    const data = await api.verifyOtp(otp.session_temp, kode)
+    if (!data.token) throw new Error('Respons verifikasi tidak memuat token.')
+    api.setToken(data.token)
+    setOtp(null)
+    await muatStartup()
   }
 
   async function handleLogout() {
-    try {
-      await api.logout()
-    } finally {
-      api.clearToken()
-      setStartup(null)
-      setSessionErr('')
-    }
+    try { await api.logout() } catch (_ignore) {}
+    api.clearToken()
+    setStartup(null)
+    setActive('dashboard')
+    setSessionErr('')
   }
 
   if (booting) {
+    return <div className="login-page"><p className="muted">Memuat aplikasi…</p></div>
+  }
+
+  if (!user) {
     return (
-      <div className="wrap">
-        <p className="muted">Memuat…</p>
-      </div>
+      <LoginScreen
+        appInfo={appInfo}
+        appInfoErr={appInfoErr}
+        onLogin={handleLogin}
+        otp={otp}
+        onVerifyOtp={handleVerifyOtp}
+        onBack={() => setOtp(null)}
+      />
     )
   }
 
-  const dashboard = startup?.dashboard && startup.dashboard.success ? startup.dashboard : null
-  const stats = dashboard?.stats || null
-  const badges = dashboard?.badges || null
-  const alerts = Array.isArray(dashboard?.alerts) ? dashboard.alerts : []
+  const current = MODULES[active] || MODULES.dashboard
 
   return (
-    <div className="wrap">
-      <div className="logobar">
-        <div>
-          <h1>SIKAP-PRO (Web)</h1>
-          <p className="muted">Frontend Vercel · Backend tetap di Google Apps Script</p>
-        </div>
-        {appInfo?.versi && <span className="badge">v{appInfo.versi}</span>}
-      </div>
-
-      {appInfoErr && (
-        <div className="card">
-          <h2>Info aplikasi</h2>
-          <p className="err">Gagal memuat public.appInfo: {appInfoErr}</p>
-          <p className="muted">
-            Cek <code>API_BASE_URL</code> di Vercel, <code>VITE_API_ENDPOINT</code>, dan pastikan Web App sudah
-            di-deploy ulang dengan <code>ApiHttp.gs</code>.
-          </p>
-          <p className="muted">Endpoint frontend: <code>{api.endpoint || '(kosong)'}</code></p>
-        </div>
-      )}
-
-      {appInfo && !appInfoErr && (
-        <div className="card">
-          <h2>Info kampung (dari API)</h2>
-          <p><strong>{appInfo.infoKampung?.NAMA_DESA || '-'}</strong></p>
-          <p className="muted">
-            {[appInfo.infoKampung?.NAMA_KECAMATAN, appInfo.infoKampung?.NAMA_KABUPATEN].filter(Boolean).join(' · ') || '-'}
-            {appInfo.infoKampung?.NAMA_KEPALA_DESA ? ` · Kepala: ${appInfo.infoKampung.NAMA_KEPALA_DESA}` : ''}
-          </p>
-        </div>
-      )}
-
-      {!user && otp && (
-        <div className="card">
-          <h2>Verifikasi 2FA</h2>
-          <p className="muted">
-            Kode OTP sudah dikirim ke Telegram{' '}
-            <strong>{otp.masked_contact || '(tersembunyi)'}</strong>. Berlaku 5 menit.
-          </p>
-          {otp.attempts_left != null && (
-            <p className="muted">Sisa percobaan: {otp.attempts_left}</p>
-          )}
-          {otpErr && <p className="err">{otpErr}</p>}
-          <form onSubmit={handleVerifyOtp}>
-            <label htmlFor="otp">Kode OTP (6 digit)</label>
-            <input
-              id="otp"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={otpCode}
-              onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-            />
-            <button className="btn-primary" type="submit" disabled={otpLoading || otpCode.length !== 6}>
-              {otpLoading ? 'Memverifikasi…' : 'Verifikasi'}
-            </button>
-          </form>
-          <button
-            className="btn-ghost"
-            type="button"
-            style={{ marginTop: 12 }}
-            onClick={() => { setOtp(null); setOtpCode(''); setOtpErr('') }}
-          >
-            Kembali ke login
-          </button>
-        </div>
-      )}
-
-      {!user && !otp && (
-        <div className="card">
-          <h2>Login</h2>
-          {sessionErr && <p className="err">{sessionErr}</p>}
-          {loginErr && <p className="err">{loginErr}</p>}
-          <form onSubmit={handleLogin}>
-            <label htmlFor="u">Username</label>
-            <input id="u" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
-            <label htmlFor="p">Password</label>
-            <input id="p" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <button className="btn-primary" type="submit" disabled={loginLoading}>
-              {loginLoading ? 'Memproses…' : 'Masuk'}
-            </button>
-          </form>
-          <p className="muted" style={{ marginTop: 16 }}>
-            Token disimpan di <code>localStorage</code> (fase awal). Untuk produksi pertimbangkan hardening XSS/CSP.
-          </p>
-        </div>
-      )}
-
-      {user && (
-        <>
-          <div className="card">
-            <h2>Dashboard (MVP)</h2>
-            <p className="ok">Sesi aktif.</p>
-            <p>
-              <strong>{user.nama || user.username}</strong>{' '}
-              <span className="muted">({user.role_label || user.role || '-'})</span>
-            </p>
-            {!dashboard && (
-              <p className="muted">Data dashboard tidak tersedia di respons <code>app.startup</code>.</p>
-            )}
-            {stats && (
-              <div className="row" style={{ marginTop: 12 }}>
-                <StatCard label="Total Penduduk" value={stats.totalPenduduk} />
-                <StatCard label="Total KK" value={stats.totalKK} />
-                <StatCard label="Laki-laki" value={stats.laki} />
-                <StatCard label="Perempuan" value={stats.perempuan} />
-                {typeof dashboard?.surat_bulan_ini === 'number' && (
-                  <StatCard label="Surat Bulan Ini" value={dashboard.surat_bulan_ini} />
-                )}
-              </div>
-            )}
-            {badges && (
-              <div className="row" style={{ marginTop: 12 }}>
-                <span className="badge">Pengaduan: {badges.pengaduan ?? 0}</span>
-                <span className="badge">Surat: {badges.surat ?? 0}</span>
-                <span className="badge">Bansos: {badges.bansos ?? 0}</span>
-              </div>
-            )}
-            {alerts.length > 0 && (
-              <div style={{ marginTop: 12 }}>
-                {alerts.map((a, i) => (
-                  <p key={i} className="err" style={{ margin: '4px 0' }}>
-                    {a.teks || a.message || JSON.stringify(a)}
-                  </p>
-                ))}
-              </div>
-            )}
-            {dashboard?.keuangan && (
-              <p className="muted" style={{ marginTop: 12 }}>
-                Keuangan {dashboard.keuangan.tahun}: saldo akhir Rp {(dashboard.keuangan.saldo_akhir ?? 0).toLocaleString('id-ID')}
-              </p>
-            )}
-            <div className="row" style={{ marginTop: 16 }}>
-              <button className="btn-ghost" type="button" onClick={handleLogout}>Keluar</button>
-            </div>
-            {startup?.from_cache && <p className="muted" style={{ marginTop: 8 }}>Data dari cache server.</p>}
-            <details style={{ marginTop: 16 }}>
-              <summary className="muted" style={{ cursor: 'pointer' }}>Debug: data startup</summary>
-              <pre>{JSON.stringify(startup, null, 2)}</pre>
-            </details>
+    <div className="app-shell">
+      {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
+      <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
+        <div className="side-brand">
+          <div className="brand-mark">SP</div>
+          <div>
+            <strong>SIKAP-PRO</strong>
+            <span className="muted">v{startup?.version || '-'}</span>
           </div>
-        </>
-      )}
+        </div>
+
+        <nav>
+          {['Utama', 'Data Desa', 'Keuangan & Aset', 'Laporan'].map((group) => (
+            <div className="nav-group" key={group}>
+              <div className="nav-title">{group}</div>
+              {NAV.filter((m) => m.group === group).map((m) => (
+                <button
+                  className={`nav-item ${active === m.key ? 'active' : ''}`}
+                  key={m.key}
+                  type="button"
+                  onClick={() => { setActive(m.key); setSidebarOpen(false) }}
+                >
+                  <span>{m.icon}</span>{m.label}
+                </button>
+              ))}
+            </div>
+          ))}
+          {SHOW_DEBUG && (
+            <div className="nav-group">
+              <div className="nav-title">Pengembang</div>
+              <button
+                className={`nav-item ${active === 'debug' ? 'active' : ''}`}
+                type="button"
+                onClick={() => { setActive('debug'); setSidebarOpen(false) }}
+              >
+                <span>🧪</span>Debug API
+              </button>
+            </div>
+          )}
+        </nav>
+
+        <div className="side-user">
+          <div className="avatar">{(user.nama || user.username || '?').slice(0, 1).toUpperCase()}</div>
+          <div className="side-user-text">
+            <strong>{user.nama || user.username}</strong>
+            <span className="muted">{user.role_label || user.role}</span>
+          </div>
+          <button className="icon-btn" title="Keluar" type="button" onClick={handleLogout}>⏻</button>
+        </div>
+      </aside>
+
+      <div className="main-area">
+        <header className="topbar">
+          <button className="icon-btn menu-btn" type="button" onClick={() => setSidebarOpen((v) => !v)}>☰</button>
+          <div>
+            <strong>{current.label || 'Dashboard'}</strong>
+            <span className="muted"> / {startup?.settings?.NAMA_DESA || 'SIKAP-PRO'}</span>
+          </div>
+          <span className="badge topbadge">Masuk sebagai {user.role_label || user.role}</span>
+        </header>
+
+        {sessionErr && <div className="session-err">{sessionErr}</div>}
+
+        <main className="content">
+          {active === 'dashboard' && <Dashboard startup={startup} goTo={setActive} />}
+          {active === 'debug' && SHOW_DEBUG && (
+            <div className="card"><h2>Debug: data startup</h2><pre>{JSON.stringify(startup, null, 2)}</pre></div>
+          )}
+          {active !== 'dashboard' && !(active === 'debug' && SHOW_DEBUG) && (
+            <ModulePage key={active} moduleKey={active} />
+          )}
+        </main>
+      </div>
     </div>
   )
 }

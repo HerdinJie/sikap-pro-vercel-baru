@@ -89,6 +89,9 @@ export const api = {
   startup() {
     return apiPost('app.startup', {}, { requireAuth: true })
   },
+  moduleRead(module, filter = {}) {
+    return apiPost('module.read', { module, filter }, { requireAuth: true })
+  },
   logout() {
     return apiPost('auth.logout', {}, { requireAuth: true }).catch(() => ({}))
   },

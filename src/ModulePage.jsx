@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
 import { MODULES } from './modules.js'
 import GisMap from './GisMap.jsx'
+import SuratBuilder from './SuratBuilder.jsx'
 
 // ------------------------------------------------------------
 // Normalisasi bentuk respons backend (array / {data} / {table})
@@ -148,6 +149,8 @@ export default function ModulePage({ moduleKey }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const [notice, setNotice] = useState(null)
+  const [busyId, setBusyId] = useState('')
   const reqId = useRef(0)
 
   const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0]
@@ -170,7 +173,7 @@ export default function ModulePage({ moduleKey }) {
 
   useEffect(() => {
     if (!currentTab) return
-    if (currentTab.kind === 'static') {
+    if (currentTab.kind === 'static' || currentTab.kind === 'surat-builder') {
       setData(null)
       setError('')
       return
@@ -205,12 +208,43 @@ export default function ModulePage({ moduleKey }) {
   const normalized = useMemo(() => normalize(data), [data])
 
   const columns = useMemo(() => {
-    if (currentTab?.columns && Array.isArray(currentTab.columns)) return currentTab.columns
+    if (currentTab?.columns && Array.isArray(currentTab.columns)) {
+      return currentTab.actions ? [...currentTab.columns, ['__aksi', 'Aksi']] : currentTab.columns
+    }
     if (normalized.rows.length) {
-      return Object.keys(normalized.rows[0]).slice(0, 8).map((k) => [k, prettify(k)])
+      const auto = Object.keys(normalized.rows[0]).slice(0, 8).map((k) => [k, prettify(k)])
+      return currentTab?.actions ? [...auto, ['__aksi', 'Aksi']] : auto
     }
     return []
   }, [currentTab, normalized])
+
+  async function runAction(a, row) {
+    const id = row.ID || row.id || ''
+    const confirmMsg = typeof a.confirm === 'function' ? a.confirm(row) : a.confirm
+    if (confirmMsg && !window.confirm(confirmMsg)) return
+    let payload = a.payload ? a.payload(row) : {}
+    if (a.ask) {
+      const v = window.prompt(a.ask)
+      if (v == null || !v.trim()) return
+      payload = { ...payload, catatan: v.trim() }
+    }
+    setBusyId(id)
+    setNotice(null)
+    try {
+      const res = await api.moduleWrite(a.module, payload)
+      const r = res?.result || {}
+      if (r.success === false) {
+        setNotice({ type: 'err', text: `${a.label} gagal: ${r.message || 'tidak diketahui'}` })
+      } else {
+        setNotice({ type: 'ok', text: `${a.label}: ${r.message || 'berhasil.'}` })
+        setReloadKey((k) => k + 1)
+      }
+    } catch (e) {
+      setNotice({ type: 'err', text: `${a.label} gagal: ${e.message || e}` })
+    } finally {
+      setBusyId('')
+    }
+  }
 
   if (!tabs.length) {
     return <div className="card"><div className="empty-state"><i className="fas fa-plug"></i><span className="state-title">Modul ini belum tersambung ke API.</span></div></div>
@@ -223,7 +257,7 @@ export default function ModulePage({ moduleKey }) {
           <div className="page-title">{currentTab?.label || ''}</div>
           <div className="page-desc">{currentTab?.note || 'Data langsung dari backend Apps Script.'}</div>
         </div>
-        <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || currentTab?.kind === 'static'}>
+        <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder'].includes(currentTab?.kind)}>
           <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'}`}></i> Muat ulang
         </button>
       </div>
@@ -266,7 +300,9 @@ export default function ModulePage({ moduleKey }) {
         <GisMap read={currentTab.read} simple={!!currentTab.simple} />
       )}
 
-      {currentTab?.kind !== 'static' && currentTab?.kind !== 'map' && (
+      {currentTab?.kind === 'surat-builder' && <SuratBuilder />}
+
+      {!['static', 'map', 'surat-builder'].includes(currentTab?.kind) && (
         <>
           {currentTab?.filters && (
             <div className="filter-bar">
@@ -302,6 +338,11 @@ export default function ModulePage({ moduleKey }) {
           )}
 
           {error && <div className="alert-box err"><i className="fas fa-triangle-exclamation"></i> {error}</div>}
+          {notice && (
+            <div className={`alert-box ${notice.type === 'ok' ? 'info' : 'err'}`}>
+              <i className={`fas ${notice.type === 'ok' ? 'fa-circle-check' : 'fa-triangle-exclamation'}`}></i> {notice.text}
+            </div>
+          )}
 
           {loading && (
             <>
@@ -331,7 +372,32 @@ export default function ModulePage({ moduleKey }) {
                             )}
                             {normalized.rows.map((row, i) => (
                               <tr key={i}>
-                                {columns.map(([key]) => <td key={key}>{fmt(key, row[key])}</td>)}
+                                {columns.map(([key]) =>
+                                  key === '__aksi' ? (
+                                    <td key={key} className="row-actions">
+                                      {(currentTab.actions || [])
+                                        .filter((a) => (a.show ? a.show(row) : true))
+                                        .map((a) => {
+                                          const rowId = row.ID || row.id || ''
+                                          const busy = busyId && busyId === rowId
+                                          return (
+                                            <button
+                                              key={a.label}
+                                              className="btn btn-ghost btn-icon-only"
+                                              type="button"
+                                              title={a.label}
+                                              disabled={busy}
+                                              onClick={() => runAction(a, row)}
+                                            >
+                                              <i className={busy ? 'fas fa-spinner fa-spin' : a.icon}></i>
+                                            </button>
+                                          )
+                                        })}
+                                    </td>
+                                  ) : (
+                                    <td key={key}>{fmt(key, row[key])}</td>
+                                  ),
+                                )}
                               </tr>
                             ))}
                           </tbody>

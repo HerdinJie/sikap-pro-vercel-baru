@@ -68,6 +68,36 @@ const tab = (id, label, icon, module, extra = {}) => ({
 
 const SEARCH = { key: 'search', label: 'Cari', type: 'text', placeholder: 'Kata kunci…' }
 
+// Aksi workflow surat (whitelist di ApiHttp.gs: module.write).
+const _suratStatus = (r) => String(r.STATUS || '').toUpperCase()
+const AKSI_SURAT = {
+  kirim: {
+    label: 'Kirim ke Sekdes', icon: 'fas fa-paper-plane', module: 'submitSuratKeSekdes',
+    confirm: 'Kirim draft ini ke Sekdes untuk diverifikasi?', payload: (r) => ({ id: r.ID }),
+    show: (r) => ['DRAFT', 'REVISI'].includes(_suratStatus(r)),
+  },
+  setujuiSekdes: {
+    label: 'Setujui (Sekdes)', icon: 'fas fa-check', module: 'approveSuratSekdes',
+    confirm: 'Setujui surat ini sebagai Sekdes?', payload: (r) => ({ id: r.ID, catatan: '' }),
+    show: (r) => _suratStatus(r) === 'MENUNGGU_SEKDES',
+  },
+  tolakSekdes: {
+    label: 'Minta Revisi (Sekdes)', icon: 'fas fa-redo', module: 'rejectSuratSekdes',
+    ask: 'Catatan revisi (wajib, min 10 karakter):', payload: (r) => ({ id: r.ID }),
+    show: (r) => _suratStatus(r) === 'MENUNGGU_SEKDES',
+  },
+  setujuiKades: {
+    label: 'Setujui & Sahkan (Kades)', icon: 'fas fa-stamp', module: 'approveSuratKades',
+    confirm: 'Setujui & sahkan surat sebagai Kades? Nomor resmi akan digenerate.', payload: (r) => ({ id: r.ID, catatan: '' }),
+    show: (r) => _suratStatus(r) === 'MENUNGGU_KADES',
+  },
+  tolakKades: {
+    label: 'Minta Revisi (Kades)', icon: 'fas fa-redo', module: 'rejectSuratKades',
+    ask: 'Catatan revisi (wajib):', payload: (r) => ({ id: r.ID }),
+    show: (r) => _suratStatus(r) === 'MENUNGGU_KADES',
+  },
+}
+
 const COLS = {
   penduduk: [
     ['NIK', 'NIK'],
@@ -116,13 +146,14 @@ export const MODULES = {
   // ---------------- Layanan Surat ----------------
   surat: {
     tabs: [
-      tab('buat-surat', 'Buat Surat Baru', 'fas fa-file-pen', 'suratTpl', {
-        columns: COLS.template,
-        note: 'Langkah 1–2 GAS: pilih kategori lalu jenis surat. Form isi data & generate PDF menyusul di batch berikutnya (butuh action tulis generateSurat).',
-      }),
+      { id: 'buat-surat', label: 'Buat Surat Baru', icon: 'fas fa-file-pen', kind: 'surat-builder' },
       tab('arsip-surat', 'Arsip Surat', 'fas fa-folder-open', 'surat', { columns: COLS.surat, filters: [SEARCH, { key: 'status_mode', label: 'Status', type: 'select', options: ['', 'DRAFT', 'REVISI', 'MENUNGGU_SEKDES', 'MENUNGGU_KADES', 'SELESAI'] }] }),
-      tab('draft-surat', 'Draft & Menunggu', 'fas fa-hourglass-half', 'surat', { columns: COLS.surat, fixedFilter: { status_mode: 'DRAFT' } }),
-      tab('approval', 'Approval', 'fas fa-clipboard-check', 'surat', { columns: COLS.surat, fixedFilter: { status_mode: 'MENUNGGU_SEKDES' } }),
+      tab('draft-surat', 'Draft & Menunggu', 'fas fa-hourglass-half', 'surat', { columns: COLS.surat, fixedFilter: { status_mode: 'DRAFT' }, actions: [AKSI_SURAT.kirim] }),
+      tab('approval', 'Approval', 'fas fa-clipboard-check', 'surat', {
+        columns: COLS.surat,
+        fixedFilter: { status_mode: 'MENUNGGU_SEKDES' },
+        actions: [AKSI_SURAT.setujuiSekdes, AKSI_SURAT.tolakSekdes, AKSI_SURAT.setujuiKades, AKSI_SURAT.tolakKades],
+      }),
     ],
   },
 

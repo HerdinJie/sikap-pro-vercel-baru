@@ -181,11 +181,13 @@ const COLS = {
   ],
   agenda: [
     ['ID', 'ID'],
-    ['JUDUL', 'Kegiatan'],
-    ['TANGGAL', 'Tanggal'],
-    ['JAM', 'Jam'],
+    ['JUDUL_KEGIATAN', 'Kegiatan'],
+    ['TANGGAL_MULAI', 'Mulai'],
+    ['TANGGAL_SELESAI', 'Selesai'],
     ['TEMPAT', 'Tempat'],
+    ['KATEGORI', 'Kategori'],
     ['STATUS', 'Status'],
+    ['PUBLIK', 'Publik'],
   ],
   pengaduan: [
     ['ID', 'ID'],

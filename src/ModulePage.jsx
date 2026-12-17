@@ -1,231 +1,381 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
 import { MODULES } from './modules.js'
+import GisMap from './GisMap.jsx'
 
-function formatCell(key, value) {
-  if (value == null || value === '') return '—'
-  if (value instanceof Object) return JSON.stringify(value)
-  if (/TANGGAL|WAKTU|TGL/i.test(key) && typeof value === 'string') {
+// ------------------------------------------------------------
+// Normalisasi bentuk respons backend (array / {data} / {table})
+// ------------------------------------------------------------
+function normalize(result) {
+  if (Array.isArray(result)) {
+    return { rows: result, total: result.length, page: 1, totalPages: 1, meta: null }
+  }
+  if (result && typeof result === 'object') {
+    if (Array.isArray(result.table?.data)) {
+      const t = result.table
+      return { rows: t.data, total: Number(t.total ?? t.data.length), page: Number(t.page ?? 1), totalPages: Number(t.totalPages ?? 1), meta: result }
+    }
+    if (Array.isArray(result.data)) {
+      return { rows: result.data, total: Number(result.total ?? result.data.length), page: Number(result.page ?? 1), totalPages: Number(result.totalPages ?? 1), meta: result }
+    }
+    if (Array.isArray(result.items)) {
+      return { rows: result.items, total: Number(result.total ?? result.items.length), page: Number(result.page ?? 1), totalPages: Number(result.totalPages ?? 1), meta: result }
+    }
+    return { rows: [], total: 0, page: 1, totalPages: 1, meta: result }
+  }
+  return { rows: [], total: 0, page: 1, totalPages: 1, meta: null }
+}
+
+function fmt(key, value) {
+  if (value === null || value === undefined || value === '') return '—'
+  if (typeof value === 'object') return JSON.stringify(value)
+  if (typeof value === 'boolean') return value ? 'Ya' : 'Tidak'
+  const k = String(key || '')
+  if (/TANGGAL|WAKTU|TGL|DATE/i.test(k) && typeof value === 'string') {
     return value.replace('T', ' ').slice(0, 19)
   }
-  if (/JUMLAH|NOMINAL|SALDO|HARGA/i.test(key) && value !== '' && !isNaN(Number(value))) {
+  if (/JUMLAH|NOMINAL|SALDO|HARGA|PAGU|NILAI|BIAYA|ANGGARAN|PENDAPATAN|BELANJA/i.test(k) && value !== '' && !isNaN(Number(value))) {
     return 'Rp ' + Number(value).toLocaleString('id-ID')
   }
   return String(value)
 }
 
-function LaporanPreview({ result, filter }) {
-  if (!result || typeof result !== 'object') return <p className="muted">Data laporan tidak tersedia.</p>
-  const groups = [
-    ['Mutasi', result.mutasi],
-    ['Surat', result.surat],
-    ['Bansos', result.bansos],
-    ['Agenda', result.agenda],
-    ['Pengaduan', result.pengaduan],
-  ]
+const prettify = (key) =>
+  String(key || '')
+    .replace(/_/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+
+// ------------------------------------------------------------
+// Render meta hasil (statistik / objek ringkasan)
+// ------------------------------------------------------------
+function MetaStats({ meta, depth = 0 }) {
+  if (!meta || typeof meta !== 'object') return null
+  const entries = Object.entries(meta).filter(
+    ([k, v]) =>
+      !['success', 'error', 'message', 'rows', 'items'].includes(k) &&
+      v !== null && v !== undefined && typeof v !== 'function' &&
+      (typeof v !== 'object' || Array.isArray(v) === false),
+  )
+  const scalar = entries.filter(([, v]) => typeof v !== 'object')
+  const nested = entries.filter(([, v]) => typeof v === 'object' && !Array.isArray(v))
+  return (
+    <>
+      {scalar.length > 0 && (
+        <div className="stat-grid" style={{ marginBottom: 'var(--s-md)' }}>
+          {scalar.slice(0, 12).map(([k, v]) => (
+            <div className="card stat-card" key={k}>
+              <span className="stat-label">{prettify(k)}</span>
+              <strong style={{ fontSize: '1.25rem' }}>{fmt(k, v)}</strong>
+            </div>
+          ))}
+        </div>
+      )}
+      {nested.slice(0, 6).map(([k, v]) => (
+        <div className="card" key={k} style={{ marginBottom: 'var(--s-md)' }}>
+          <h3 style={{ textTransform: 'capitalize' }}>{prettify(k)}</h3>
+          <MetaStats meta={v} depth={depth + 1} />
+        </div>
+      ))}
+    </>
+  )
+}
+
+// ------------------------------------------------------------
+// Halaman Pengaturan (getAllSettingsFresh) - read-only
+// ------------------------------------------------------------
+function SettingsView({ result }) {
+  const [q, setQ] = useState('')
+  const rows = useMemo(() => {
+    if (Array.isArray(result)) return result
+    if (result && typeof result === 'object') {
+      return Object.entries(result).map(([KEY, VALUE]) => ({ KEY, VALUE, KETERANGAN: '' }))
+    }
+    return []
+  }, [result])
+  const filtered = rows.filter((r) => {
+    const s = `${r.KEY || r.key || ''} ${r.KETERANGAN || ''}`.toLowerCase()
+    return s.includes(q.toLowerCase())
+  })
+  const groups = useMemo(() => {
+    const g = {}
+    filtered.forEach((r) => {
+      const key = String(r.KEY || r.key || '')
+      const prefix = key.split('_')[0] || 'LAIN'
+      ;(g[prefix] = g[prefix] || []).push(r)
+    })
+    return g
+  }, [filtered])
+
   return (
     <div>
-      <p className="muted">
-        Periode {filter.bulan || new Date().getMonth() + 1} / {filter.tahun || new Date().getFullYear()}
-      </p>
-      <div className="stat-grid">
-        {groups.map(([title, obj]) => (
-          <div className="card stat-card" key={title}>
-            <h3>{title}</h3>
-            {obj && typeof obj === 'object' ? (
-              Object.entries(obj).map(([k, v]) => (
-                <div className="kv" key={k}>
-                  <span>{k.replace(/_/g, ' ')}</span>
-                  <strong>{typeof v === 'number' ? v.toLocaleString('id-ID') : formatCell(k, v)}</strong>
-                </div>
-              ))
-            ) : (
-              <p className="muted">—</p>
-            )}
-          </div>
-        ))}
+      <div className="filter-bar">
+        <div className="filter-group grow">
+          <label className="filter-label">Cari setelan</label>
+          <input className="filter-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nama key atau keterangan…" />
+        </div>
+        <span className="badge-soft">{filtered.length} dari {rows.length} setelan</span>
       </div>
+      <p className="muted" style={{ fontSize: '0.8rem', marginBottom: 12 }}>
+        Nilai sensitif ditampilkan sebagai <code>[DI-SCRIPT-PROPERTIES]</code> oleh backend dan tidak pernah dikirim ke browser.
+      </p>
+      {Object.entries(groups).map(([prefix, list]) => (
+        <div className="card" key={prefix} style={{ marginBottom: 12 }}>
+          <h3>{prefix}</h3>
+          {list.map((r, i) => (
+            <div className="kv" key={i}>
+              <span>{r.KETERANGAN || String(r.KEY || r.key).replace(/_/g, ' ')}</span>
+              <strong style={{ maxWidth: '55%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fmt(r.KEY || r.key, r.VALUE ?? r.value)}</strong>
+            </div>
+          ))}
+        </div>
+      ))}
+      {!filtered.length && <div className="empty-state"><i className="fas fa-gear"></i><span className="state-title">Tidak ada setelan yang cocok.</span></div>}
     </div>
   )
 }
 
+// ------------------------------------------------------------
+// Komponen utama
+// ------------------------------------------------------------
 export default function ModulePage({ moduleKey }) {
-  const cfg = MODULES[moduleKey]
-  const [filter, setFilter] = useState({ search: '', page: 1, limit: 25 })
+  const def = MODULES[moduleKey] || { tabs: [] }
+  const tabs = def.tabs || []
+  const [activeTab, setActiveTab] = useState(tabs[0]?.id || '')
+  const [filter, setFilter] = useState({ page: 1, limit: 25 })
   const [searchText, setSearchText] = useState('')
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const reqId = useRef(0)
+
+  const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0]
 
   useEffect(() => {
-    setFilter({ search: '', page: 1, limit: 25 })
+    setActiveTab(tabs[0]?.id || '')
+    setFilter({ page: 1, limit: 25 })
     setSearchText('')
     setData(null)
     setError('')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moduleKey])
 
   useEffect(() => {
     const t = setTimeout(() => {
       setFilter((f) => (f.search === searchText ? f : { ...f, search: searchText, page: 1 }))
-    }, 300)
+    }, 350)
     return () => clearTimeout(t)
   }, [searchText])
 
   useEffect(() => {
-    const extra = {}
-    if (cfg?.filters) {
-      cfg.filters.forEach((f) => {
-        if (filter[f.key] && filter[f.key] !== 'all') extra[f.key] = filter[f.key]
-      })
+    if (!currentTab) return
+    if (currentTab.kind === 'static') {
+      setData(null)
+      setError('')
+      return
     }
-    const payload = { ...extra, search: filter.search, page: filter.page, limit: filter.limit }
-    let cancelled = false
+    const id = ++reqId.current
     setLoading(true)
     setError('')
+    const payload = { ...(currentTab.fixedFilter || {}), ...filter }
+    if (!currentTab.filters) {
+      delete payload.search
+    }
+    delete payload.tahun
+    delete payload.bulan
+    if (currentTab.filters?.some((f) => f.key === 'tahun') && filter.tahun) payload.tahun = filter.tahun
+    if (currentTab.filters?.some((f) => f.key === 'bulan') && filter.bulan) payload.bulan = filter.bulan
+
     api
-      .moduleRead(moduleKey, payload)
+      .moduleRead(currentTab.read.module, payload)
       .then((res) => {
-        if (cancelled) return
-        const result = res?.result
-        const picked = cfg?.pick ? cfg.pick(result) : result
-        setData(picked)
+        if (id !== reqId.current) return
+        setData(res?.result ?? null)
       })
       .catch((e) => {
-        if (!cancelled) setError(e.message || String(e))
+        if (id !== reqId.current) return
+        setError(e.message || String(e))
       })
       .finally(() => {
-        if (!cancelled) setLoading(false)
+        if (id === reqId.current) setLoading(false)
       })
-    return () => {
-      cancelled = true
-    }
-  }, [moduleKey, filter.search, filter.page, filter.limit, reloadKey, JSON.stringify(filter)])
+  }, [moduleKey, activeTab, filter, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const normalized = useMemo(() => normalize(data), [data])
 
   const columns = useMemo(() => {
-    if (cfg?.columns) return cfg.columns
-    const rows = data?.data
-    if (!Array.isArray(rows) || !rows.length) return []
-    return Object.keys(rows[0]).slice(0, 7).map((k) => [k, k.replace(/_/g, ' ')])
-  }, [cfg, data])
+    if (currentTab?.columns && Array.isArray(currentTab.columns)) return currentTab.columns
+    if (normalized.rows.length) {
+      return Object.keys(normalized.rows[0]).slice(0, 8).map((k) => [k, prettify(k)])
+    }
+    return []
+  }, [currentTab, normalized])
 
-  if (!cfg) return <div className="card"><p className="err">Modul tidak dikenali.</p></div>
-
-  if (cfg.special === 'laporan') {
-    return (
-      <section>
-        <div className="page-head">
-          <div>
-            <h2>{cfg.icon} {cfg.label}</h2>
-            <p className="muted">{cfg.desc}</p>
-          </div>
-          <button className="btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)}>↻ Muat ulang</button>
-        </div>
-        <div className="filterbar">
-          <label>
-            Tahun
-            <input
-              type="number"
-              value={filter.tahun || new Date().getFullYear()}
-              onChange={(e) => setFilter((f) => ({ ...f, tahun: e.target.value, page: 1 }))}
-            />
-          </label>
-          <label>
-            Bulan
-            <input
-              type="number"
-              min="1"
-              max="12"
-              value={filter.bulan || new Date().getMonth() + 1}
-              onChange={(e) => setFilter((f) => ({ ...f, bulan: e.target.value, page: 1 }))}
-            />
-          </label>
-        </div>
-        {error && <p className="err">{error}</p>}
-        {loading ? <p className="muted">Memuat laporan…</p> : <LaporanPreview result={data} filter={filter} />}
-      </section>
-    )
+  if (!tabs.length) {
+    return <div className="card"><div className="empty-state"><i className="fas fa-plug"></i><span className="state-title">Modul ini belum tersambung ke API.</span></div></div>
   }
 
-  const rows = Array.isArray(data?.data) ? data.data : []
-  const total = Number(data?.total || rows.length)
-  const page = Number(data?.page || filter.page)
-  const totalPages = Math.max(1, Number(data?.totalPages || 1))
-
   return (
-    <section>
-      <div className="page-head">
+    <section className="animate-fade">
+      <div className="page-header">
         <div>
-          <h2>{cfg.icon} {cfg.label}</h2>
-          <p className="muted">{cfg.desc}</p>
+          <div className="page-title">{currentTab?.label || ''}</div>
+          <div className="page-desc">{currentTab?.note || 'Data langsung dari backend Apps Script.'}</div>
         </div>
-        <button className="btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)}>↻ Muat ulang</button>
+        <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || currentTab?.kind === 'static'}>
+          <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'}`}></i> Muat ulang
+        </button>
       </div>
 
-      <div className="filterbar">
-        <label className="grow">
-          Cari
-          <input
-            placeholder="Ketik nama, NIK, atau kata kunci…"
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-          />
-        </label>
-        {(cfg.filters || []).map((f) => (
-          <label key={f.key}>
-            {f.label}
-            <select
-              value={filter[f.key] || 'all'}
-              onChange={(e) => setFilter((prev) => ({ ...prev, [f.key]: e.target.value, page: 1 }))}
-            >
-              {f.options.map((o) => <option value={o} key={o}>{o === 'all' ? 'Semua' : o}</option>)}
-            </select>
-          </label>
-        ))}
-      </div>
+      {tabs.length > 1 && (
+        <div className="sub-tabs-sticky">
+          <div className="sub-tabs">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`sub-tab ${activeTab === t.id ? 'active' : ''}`}
+                onClick={() => {
+                  setActiveTab(t.id)
+                  setFilter({ page: 1, limit: 25 })
+                  setSearchText('')
+                  setData(null)
+                  setError('')
+                }}
+              >
+                <i className={t.icon}></i> {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
-      {error && <div className="card err-box"><p className="err">{error}</p></div>}
+      {currentTab?.kind === 'static' && (
+        <div style={{ display: 'grid', gap: 'var(--s-md)' }}>
+          {(currentTab.content || []).map(([title, text]) => (
+            <div className="card" key={title}>
+              <h3>{title}</h3>
+              <p className="muted" style={{ fontSize: '0.9rem', lineHeight: 1.6 }}>{text}</p>
+            </div>
+          ))}
+        </div>
+      )}
 
-      {loading && <p className="muted">Memuat data…</p>}
+      {currentTab?.kind === 'map' && (
+        <GisMap read={currentTab.read} simple={!!currentTab.simple} />
+      )}
 
-      {!loading && !error && (
+      {currentTab?.kind !== 'static' && currentTab?.kind !== 'map' && (
         <>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>{columns.map(([key, label]) => <th key={key}>{label}</th>)}</tr>
-              </thead>
-              <tbody>
-                {rows.length === 0 && (
-                  <tr><td colSpan={Math.max(1, columns.length)} className="empty">Tidak ada data.</td></tr>
-                )}
-                {rows.map((row, i) => (
-                  <tr key={i}>
-                    {columns.map(([key]) => <td key={key}>{formatCell(key, row[key])}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="pager">
-            <button
-              className="btn-ghost"
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setFilter((f) => ({ ...f, page: Math.max(1, f.page - 1) }))}
-            >
-              ← Sebelumnya
-            </button>
-            <span className="muted">Halaman {page} / {totalPages} · {total.toLocaleString('id-ID')} data</span>
-            <button
-              className="btn-ghost"
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setFilter((f) => ({ ...f, page: f.page + 1 }))}
-            >
-              Berikutnya →
-            </button>
-          </div>
+          {currentTab?.filters && (
+            <div className="filter-bar">
+              {currentTab.filters.map((f) => (
+                <div className={`filter-group ${f.type === 'text' && f.key === 'search' ? 'grow' : ''}`} key={f.key}>
+                  <label className="filter-label">{f.label}</label>
+                  {f.type === 'select' ? (
+                    <select
+                      className="filter-select"
+                      value={filter[f.key] ?? ''}
+                      onChange={(e) => setFilter((prev) => ({ ...prev, [f.key]: e.target.value, page: 1 }))}
+                    >
+                      {(f.options || []).map((o) => (
+                        <option key={o} value={o}>{o === '' ? 'Semua' : o}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      className="filter-input"
+                      type={f.type === 'number' ? 'number' : 'text'}
+                      placeholder={f.placeholder || ''}
+                      value={f.key === 'search' ? searchText : (filter[f.key] ?? '')}
+                      onChange={(e) =>
+                        f.key === 'search'
+                          ? setSearchText(e.target.value)
+                          : setFilter((prev) => ({ ...prev, [f.key]: e.target.value, page: 1 }))
+                      }
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {error && <div className="alert-box err"><i className="fas fa-triangle-exclamation"></i> {error}</div>}
+
+          {loading && (
+            <>
+              <div className="skeleton skeleton-card"></div>
+              <div className="skeleton skeleton-card"></div>
+            </>
+          )}
+
+          {!loading && !error && (
+            <>
+              {currentTab?.kind === 'settings' ? (
+                <SettingsView result={data} />
+              ) : (
+                <>
+                  {normalized.meta && normalized.rows.length === 0 && <MetaStats meta={normalized.meta} />}
+
+                  {(normalized.rows.length > 0 || currentTab?.kind === 'table') && (
+                    <>
+                      <div className="table-wrapper">
+                        <table className="data-table">
+                          <thead>
+                            <tr>{columns.map(([key, label]) => <th key={key}>{label}</th>)}</tr>
+                          </thead>
+                          <tbody>
+                            {normalized.rows.length === 0 && (
+                              <tr><td colSpan={Math.max(1, columns.length)} className="empty">Tidak ada data pada filter ini.</td></tr>
+                            )}
+                            {normalized.rows.map((row, i) => (
+                              <tr key={i}>
+                                {columns.map(([key]) => <td key={key}>{fmt(key, row[key])}</td>)}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div className="pagination">
+                        <span className="pagination-info">
+                          Menampilkan {normalized.rows.length} dari {normalized.total.toLocaleString('id-ID')} data
+                        </span>
+                        <div className="pagination-controls">
+                          <button
+                            className="btn btn-ghost"
+                            type="button"
+                            disabled={Number(filter.page) <= 1}
+                            onClick={() => setFilter((f) => ({ ...f, page: Math.max(1, Number(f.page) - 1) }))}
+                          >
+                            <i className="fas fa-chevron-left"></i> Sebelumnya
+                          </button>
+                          <span className="pagination-info" style={{ alignSelf: 'center', padding: '0 8px' }}>
+                            Halaman {normalized.page || filter.page} / {normalized.totalPages || 1}
+                          </span>
+                          <button
+                            className="btn btn-ghost"
+                            type="button"
+                            disabled={Number(filter.page) >= Number(normalized.totalPages || 1)}
+                            onClick={() => setFilter((f) => ({ ...f, page: Number(f.page) + 1 }))}
+                          >
+                            Berikutnya <i className="fas fa-chevron-right"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {normalized.rows.length === 0 && !normalized.meta && (
+                    <div className="empty-state">
+                      <i className="fas fa-inbox"></i>
+                      <span className="state-title">Tidak ada data.</span>
+                    </div>
+                  )}
+                </>
+              )}
+            </>
+          )}
         </>
       )}
     </section>

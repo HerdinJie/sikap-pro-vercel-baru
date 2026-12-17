@@ -1,165 +1,376 @@
-// Definisi modul untuk frontend. Backend dibaca lewat action=module.read
-// dengan whitelist fungsi baca di ApiHttp.gs.
+// ============================================================
+// Peta menu + sub-tab SIKAP-PRO
+// Disusun ulang dari Index.html dan Script_*.html GAS v3.35.0.
+// Hanya sub-tab yang endpoint bacanya tersedia di ApiHttp.gs
+// yang ditampilkan; sisanya menyusul saat endpoint-nya dijembatani.
+// ============================================================
 
-export const MODULE_GROUPS = [
-  { label: 'Utama', items: ['dashboard'] },
-  { label: 'Data Desa', items: ['penduduk', 'surat', 'suratTpl', 'bansos', 'agenda', 'pengaduan'] },
-  { label: 'Keuangan & Aset', items: ['keuangan', 'aset', 'katalog'] },
-  { label: 'Laporan', items: ['laporan'] },
+export const MENU_CONFIG = [
+  { group: 'Utama', key: 'dashboard', label: 'Dashboard', icon: 'fas fa-chart-pie', roles: ['SEKDES','ADMIN','BENDAHARA','OPERATOR','USER','WARGA','KADES','BUMDES_ADMIN','BUMDES_PENGAWAS'] },
+
+  { group: 'Layanan & Administrasi', key: 'surat', label: 'Layanan Surat', icon: 'fas fa-file-pen', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Layanan & Administrasi', key: 'administrasi', label: 'Administrasi', icon: 'fas fa-folder-tree', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Layanan & Administrasi', key: 'agenda', label: 'Agenda', icon: 'fas fa-calendar-days', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Layanan & Administrasi', key: 'perjadin', label: 'Perjalanan Dinas', icon: 'fas fa-route', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KASI'] },
+  { group: 'Layanan & Administrasi', key: 'pengaduan', label: 'Pengaduan', icon: 'fas fa-comment-dots', roles: ['SEKDES','ADMIN','OPERATOR','USER','WARGA','KADES'] },
+
+  { group: 'Keuangan & Laporan', key: 'keuangan', label: 'Keuangan', icon: 'fas fa-coins', roles: ['SEKDES','ADMIN','BENDAHARA','KADES','KAUR_KASI'] },
+  { group: 'Keuangan & Laporan', key: 'laporan', label: 'Laporan', icon: 'fas fa-chart-simple', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KASI'] },
+  { group: 'Keuangan & Laporan', key: 'gis', label: 'Peta Terpadu', icon: 'fas fa-map-location-dot', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+
+  { group: 'Data Kependudukan', key: 'penduduk', label: 'Kependudukan', icon: 'fas fa-users', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Data Kependudukan', key: 'bansos', label: 'Bantuan Sosial', icon: 'fas fa-hand-holding-heart', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Data Kependudukan', key: 'posyandu', label: 'Posyandu', icon: 'fas fa-heart-pulse', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+
+  { group: 'Ekonomi & Aset', key: 'ekonomi', label: 'Ekonomi', icon: 'fas fa-shopping-basket', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Ekonomi & Aset', key: 'aset', label: 'Aset Warga', icon: 'fas fa-building', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Ekonomi & Aset', key: 'aset_desa', label: 'Aset Desa', icon: 'fas fa-landmark', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Ekonomi & Aset', key: 'pembangunan', label: 'Pembangunan', icon: 'fas fa-hard-hat', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Ekonomi & Aset', key: 'program', label: 'Program & Dampak', icon: 'fas fa-bullseye', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Ekonomi & Aset', key: 'bumdes', label: 'BUMDes', icon: 'fas fa-briefcase', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','BUMDES_ADMIN','BUMDES_PENGAWAS'] },
+  { group: 'Ekonomi & Aset', key: 'lumbung', label: 'Lumbung Pangan', icon: 'fas fa-warehouse', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Ekonomi & Aset', key: 'banksampah', label: 'Bank Sampah', icon: 'fas fa-recycle', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Ekonomi & Aset', key: 'potensi', label: 'Potensi & Kebudayaan', icon: 'fas fa-seedling', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+
+  { group: 'Integrasi Data', key: 'sdgs', label: 'SDGs Desa', icon: 'fas fa-globe', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Integrasi Data', key: 'indeksdesa', label: 'Indeks Desa', icon: 'fas fa-chart-line', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+
+  { group: 'Sistem', key: 'user', label: 'Kelola User', icon: 'fas fa-user-cog', roles: ['SEKDES','ADMIN'] },
+  { group: 'Sistem', key: 'audit', label: 'Audit Trail', icon: 'fas fa-clipboard-list', roles: ['SEKDES','ADMIN'] },
+  { group: 'Sistem', key: 'panduan', label: 'Panduan', icon: 'fas fa-book-open', roles: ['SEKDES','ADMIN','BENDAHARA','OPERATOR','USER','WARGA','KADES','BUMDES_ADMIN','BUMDES_PENGAWAS'] },
+  { group: 'Sistem', key: 'pengaturan', label: 'Pengaturan', icon: 'fas fa-gear', roles: ['SEKDES','ADMIN'] },
+  { group: 'Sistem', key: 'pusatpublik', label: 'Link Publik', icon: 'fas fa-share-nodes', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] }
 ]
 
-export const MODULES = {
-  dashboard: {
-    label: 'Dashboard',
-    icon: '🏠',
-    desc: 'Ringkasan kondisi desa',
-  },
-  penduduk: {
-    label: 'Penduduk',
-    icon: '👥',
-    desc: 'Data warga dan kartu keluarga',
-    pick: (r) => r?.table,
-    columns: [
-      ['NIK', 'NIK'],
-      ['Nama Lengkap/Panggilan', 'Nama'],
-      ['Jenis Kelamin', 'L/P'],
-      ['Tanggal Lahir', 'Tgl Lahir'],
-      ['Pendidikan Terakhir', 'Pendidikan'],
-      ['Pekerjaan', 'Pekerjaan'],
-      ['Alamat Lengkap', 'Alamat'],
-    ],
-    filters: [
-      { key: 'rt', label: 'RT', options: ['all', '001', '002', '003'] },
-      { key: 'jenis_kelamin', label: 'Jenis Kelamin', options: ['all', 'Laki-laki', 'Perempuan'] },
-    ],
-  },
-  surat: {
-    label: 'Arsip Surat',
-    icon: '📄',
-    desc: 'Surat yang sudah dicetak/diarsipkan',
-    columns: [
-      ['NO_SURAT', 'No. Surat'],
-      ['KODE_SURAT', 'Kode'],
-      ['NAMA_SURAT', 'Jenis Surat'],
-      ['NAMA_PENDUDUK', 'Penduduk'],
-      ['TANGGAL_SURAT', 'Tanggal'],
-      ['STATUS', 'Status'],
-    ],
-    filters: [{ key: 'status', label: 'Status', options: ['all', 'Selesai', 'Draft', 'Diproses'] }],
-  },
-  suratTpl: {
-    label: 'Template Surat',
-    icon: '🧾',
-    desc: 'Daftar jenis surat yang tersedia',
-    pick: (r) => (Array.isArray(r) ? { data: r, total: r.length, page: 1, totalPages: 1 } : r),
-    columns: [
-      ['kode', 'Kode'],
-      ['kategori', 'Kategori'],
-      ['nama', 'Nama Surat'],
-      ['format_nomor', 'Format Nomor'],
-      ['kode_klasifikasi', 'Klasifikasi'],
-    ],
-  },
-  bansos: {
-    label: 'Bansos',
-    icon: '🤝',
-    desc: 'Data penerima bantuan sosial',
-    columns: [
-      ['ID', 'ID'],
-      ['NIK_PENERIMA', 'NIK'],
-      ['NAMA_PENERIMA', 'Nama Penerima'],
-      ['JENIS_BANTUAN', 'Jenis'],
-      ['PERIODE', 'Periode'],
-      ['NOMINAL', 'Nominal'],
-      ['STATUS', 'Status'],
-    ],
-    filters: [{ key: 'status', label: 'Status', options: ['all', 'Aktif', 'Selesai', 'Diajukan'] }],
-  },
-  agenda: {
-    label: 'Agenda',
-    icon: '📅',
-    desc: 'Agenda dan kegiatan desa',
-    columns: [
-      ['ID', 'ID'],
-      ['JUDUL', 'Judul'],
-      ['TANGGAL', 'Tanggal'],
-      ['JAM', 'Jam'],
-      ['TEMPAT', 'Tempat'],
-      ['STATUS', 'Status'],
-    ],
-    filters: [{ key: 'status', label: 'Status', options: ['all', 'Terjadwal', 'Selesai'] }],
-  },
-  pengaduan: {
-    label: 'Pengaduan',
-    icon: '📢',
-    desc: 'Laporan dan pengaduan warga',
-    columns: [
-      ['ID', 'ID'],
-      ['WAKTU_PENGADUAN', 'Waktu'],
-      ['NAMA_PELAPOR', 'Pelapor'],
-      ['JENIS_PENGADUAN', 'Jenis'],
-      ['SUBJEK', 'Subjek'],
-      ['STATUS', 'Status'],
-    ],
-    filters: [{ key: 'status', label: 'Status', options: ['all', 'Baru', 'Diproses', 'Selesai'] }],
-  },
-  keuangan: {
-    label: 'Buku Kas',
-    icon: '💰',
-    desc: 'Pemasukan dan pengeluaran desa',
-    pick: (r) => r,
-    columns: [
-      ['TANGGAL', 'Tanggal'],
-      ['NO_BUKTI', 'No. Bukti'],
-      ['URAIAN', 'Uraian'],
-      ['JENIS', 'Jenis'],
-      ['KATEGORI', 'Kategori'],
-      ['JUMLAH', 'Jumlah'],
-      ['_SALDO', 'Saldo'],
-    ],
-    filters: [
-      { key: 'tahun', label: 'Tahun', options: ['all', '2026', '2025', '2024'] },
-      { key: 'jenis', label: 'Jenis', options: ['all', 'PENERIMAAN', 'PENGELUARAN'] },
-    ],
-  },
-  aset: {
-    label: 'Aset Desa',
-    icon: '🏛️',
-    desc: 'Inventaris dan aset desa',
-    columns: [
-      ['ID', 'ID'],
-      ['NAMA_ASET', 'Nama Aset'],
-      ['KODE_ASET', 'Kode'],
-      ['KATEGORI', 'Kategori'],
-      ['LOKASI', 'Lokasi'],
-      ['STATUS', 'Status'],
-    ],
-    filters: [{ key: 'status', label: 'Status', options: ['all', 'Baik', 'Rusak'] }],
-  },
-  katalog: {
-    label: 'Katalog',
-    icon: '🛍️',
-    desc: 'Produk warga & BUMDes',
-    pick: (r) => r,
-    columns: [
-      ['ID', 'ID'],
-      ['NAMA_PRODUK', 'Produk'],
-      ['KATEGORI', 'Kategori'],
-      ['HARGA', 'Harga'],
-      ['STOK', 'Stok'],
-      ['NAMA_PEMILIK', 'Pemilik'],
-      ['STATUS', 'Status'],
-    ],
-    filters: [{ key: 'status', label: 'Status', options: ['all', 'Aktif', 'Nonaktif'] }],
-  },
-  laporan: {
-    label: 'Laporan Bulanan',
-    icon: '📊',
-    desc: 'Rekapitulasi per bulan',
-    special: 'laporan',
-  },
+export const MENU_GROUPS = [
+  'Utama',
+  'Layanan & Administrasi',
+  'Keuangan & Laporan',
+  'Data Kependudukan',
+  'Ekonomi & Aset',
+  'Integrasi Data',
+  'Sistem'
+]
+
+export function allowedMenus(role) {
+  return MENU_CONFIG.filter((m) => m.roles.includes(role))
 }
 
-export function moduleList() {
-  return MODULE_GROUPS.flatMap((g) => g.items.map((key) => ({ key, ...MODULES[key], group: g.label })))
+// ------------------------------------------------------------
+// Helper pembentuk sub-tab
+// ------------------------------------------------------------
+const tab = (id, label, icon, module, extra = {}) => ({
+  id, label, icon,
+  read: { module },
+  kind: 'table',
+  ...extra
+})
+
+const SEARCH = { key: 'search', label: 'Cari', type: 'text', placeholder: 'Kata kunci…' }
+
+const COLS = {
+  penduduk: [
+    ['NIK', 'NIK'],
+    ['Nama Lengkap/Panggilan', 'Nama'],
+    ['Jenis Kelamin', 'L/P'],
+    ['Tanggal Lahir', 'Tgl Lahir'],
+    ['Pendidikan Terakhir', 'Pendidikan'],
+    ['Pekerjaan', 'Pekerjaan'],
+    ['Alamat Lengkap', 'Alamat'],
+  ],
+  surat: [
+    ['NOMOR_SURAT', 'No. Surat'],
+    ['JENIS_SURAT', 'Kode'],
+    ['NAMA_PENERIMA', 'Penduduk'],
+    ['KEPERLUAN', 'Keperluan'],
+    ['STATUS', 'Status'],
+    ['WAKTU_PEMBUATAN', 'Waktu'],
+  ],
+  template: [
+    ['kode', 'Kode'],
+    ['kategori', 'Kategori'],
+    ['nama', 'Nama Surat'],
+    ['format_nomor', 'Format Nomor'],
+    ['kode_klasifikasi', 'Klasifikasi'],
+  ],
+  agenda: [
+    ['ID', 'ID'],
+    ['JUDUL', 'Kegiatan'],
+    ['TANGGAL', 'Tanggal'],
+    ['JAM', 'Jam'],
+    ['TEMPAT', 'Tempat'],
+    ['STATUS', 'Status'],
+  ],
+  pengaduan: [
+    ['ID', 'ID'],
+    ['WAKTU_PENGADUAN', 'Waktu'],
+    ['NAMA_PELAPOR', 'Pelapor'],
+    ['JENIS_PENGADUAN', 'Jenis'],
+    ['SUBJEK', 'Subjek'],
+    ['STATUS', 'Status'],
+  ],
+  biasa: 'auto'
+}
+
+export const MODULES = {
+  // ---------------- Layanan Surat ----------------
+  surat: {
+    tabs: [
+      tab('buat-surat', 'Buat Surat Baru', 'fas fa-file-pen', 'suratTpl', {
+        columns: COLS.template,
+        note: 'Langkah 1–2 GAS: pilih kategori lalu jenis surat. Form isi data & generate PDF menyusul di batch berikutnya (butuh action tulis generateSurat).',
+      }),
+      tab('arsip-surat', 'Arsip Surat', 'fas fa-folder-open', 'surat', { columns: COLS.surat, filters: [SEARCH, { key: 'status_mode', label: 'Status', type: 'select', options: ['', 'DRAFT', 'REVISI', 'MENUNGGU_SEKDES', 'MENUNGGU_KADES', 'SELESAI'] }] }),
+      tab('draft-surat', 'Draft & Menunggu', 'fas fa-hourglass-half', 'surat', { columns: COLS.surat, fixedFilter: { status_mode: 'DRAFT' } }),
+      tab('approval', 'Approval', 'fas fa-clipboard-check', 'surat', { columns: COLS.surat, fixedFilter: { status_mode: 'MENUNGGU_SEKDES' } }),
+    ],
+  },
+
+  // ---------------- Administrasi ----------------
+  administrasi: {
+    tabs: [
+      tab('sukel', 'Surat Masuk/Keluar', 'fas fa-envelope', 'suratAgenda', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('tamu', 'Buku Tamu', 'fas fa-user-friends', 'bukuTamu', { filters: [SEARCH] }),
+      tab('ekspedisi', 'Agenda Ekspedisi', 'fas fa-paper-plane', 'ekspedisi', { filters: [SEARCH] }),
+      tab('inventaris', 'Inventaris', 'fas fa-warehouse', 'inventaris', { filters: [SEARCH] }),
+      tab('hukum', 'Produk Hukum', 'fas fa-gavel', 'produkHukum', { filters: [SEARCH] }),
+      tab('pemerintahan', 'Pemerintahan', 'fas fa-landmark', 'pemerintahan', { filters: [SEARCH] }),
+      tab('lkd', 'Register LKD', 'fas fa-users-rectangle', 'registerLKD', { filters: [SEARCH] }),
+      tab('absensi', 'Absensi', 'fas fa-user-check', 'absensi', { filters: [SEARCH] }),
+      tab('pengumuman', 'Pengumuman', 'fas fa-bullhorn', 'pengumuman', { filters: [SEARCH] }),
+    ],
+  },
+
+  // ---------------- Agenda ----------------
+  agenda: {
+    tabs: [
+      tab('kegiatan', 'Daftar Kegiatan', 'fas fa-list', 'agenda', { columns: COLS.agenda, filters: [SEARCH, { key: 'bulan', label: 'Bulan', type: 'number' }, { key: 'tahun', label: 'Tahun', type: 'number' }] }),
+    ],
+  },
+
+  // ---------------- Perjalanan Dinas ----------------
+  perjadin: {
+    tabs: [
+      tab('spt', 'SPT & SPD', 'fas fa-file-signature', 'perjadinSpt', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }] }),
+    ],
+  },
+
+  // ---------------- Pengaduan ----------------
+  pengaduan: {
+    tabs: [
+      tab('daftar', 'Semua Pengaduan', 'fas fa-comment-dots', 'pengaduan', { columns: COLS.pengaduan, filters: [SEARCH, { key: 'status', label: 'Status', type: 'select', options: ['', 'Baru', 'Diproses', 'Selesai'] }] }),
+    ],
+  },
+
+  // ---------------- Keuangan ----------------
+  keuangan: {
+    tabs: [
+      tab('bku', 'Buku Kas Umum', 'fas fa-book', 'keuangan', {
+        filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'jenis', label: 'Jenis', type: 'select', options: ['', 'PENERIMAAN', 'PENGELUARAN'] }],
+      }),
+    ],
+  },
+
+  // ---------------- Laporan ----------------
+  laporan: {
+    tabs: [
+      tab('bulanan', 'Laporan Bulanan', 'fas fa-calendar-alt', 'laporan', {
+        kind: 'stats',
+        filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }],
+      }),
+    ],
+  },
+
+  // ---------------- Peta Terpadu ----------------
+  gis: {
+    tabs: [
+      { id: 'peta', label: 'Peta Terpadu', icon: 'fas fa-map-location-dot', kind: 'map' },
+    ],
+  },
+
+  // ---------------- Kependudukan ----------------
+  penduduk: {
+    tabs: [
+      tab('data-penduduk', 'Data Penduduk', 'fas fa-users', 'penduduk', {
+        columns: COLS.penduduk,
+        filters: [SEARCH, { key: 'rt', label: 'RT', type: 'text' }, { key: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['', 'Laki-laki', 'Perempuan'] }],
+      }),
+    ],
+  },
+
+  // ---------------- Bantuan Sosial ----------------
+  bansos: {
+    tabs: [
+      tab('penerima', 'Data Penerima', 'fas fa-users', 'bansos', { filters: [SEARCH, { key: 'status', label: 'Status', type: 'text' }] }),
+    ],
+  },
+
+  // ---------------- Posyandu ----------------
+  posyandu: {
+    tabs: [
+      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'posyanduDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('balita', 'Data Balita', 'fas fa-baby', 'posyanduBalita', { filters: [SEARCH] }),
+      tab('pengukuran', 'Pengukuran', 'fas fa-ruler-vertical', 'posyanduUkur', { filters: [SEARCH] }),
+      tab('ibuhamil', 'Ibu Hamil', 'fas fa-person-pregnant', 'posyanduHamil', { filters: [SEARCH] }),
+      tab('kejadian', 'Log Kejadian', 'fas fa-exclamation-triangle', 'posyanduKejadian', { filters: [SEARCH] }),
+      tab('poskamling', 'Pos Kamling', 'fas fa-shield-alt', 'posyanduKamling', { filters: [SEARCH] }),
+      tab('linmas', 'Anggota Linmas', 'fas fa-user-shield', 'posyanduLinmas', { filters: [SEARCH] }),
+      tab('sosial', 'Data Sosial', 'fas fa-hands-helping', 'posyanduSosial', { filters: [SEARCH] }),
+      tab('bantuan', 'Penyaluran Bantuan', 'fas fa-box-open', 'posyanduBantuan', { filters: [SEARCH] }),
+      tab('rumah', 'Data Rumah', 'fas fa-home', 'posyanduRumah', { filters: [SEARCH] }),
+      tab('pu', 'Infrastruktur', 'fas fa-hard-hat', 'posyanduPU', { filters: [SEARCH] }),
+      tab('anak', 'Data Anak', 'fas fa-child', 'posyanduAnak', { filters: [SEARCH] }),
+      tab('kegiatan', 'Kegiatan Pendidikan', 'fas fa-book-open', 'posyanduKegiatan', { filters: [SEARCH] }),
+      tab('perpustakaan', 'Perpustakaan', 'fas fa-book', 'posyanduPustaka', { filters: [SEARCH] }),
+      tab('ape', 'APE', 'fas fa-puzzle-piece', 'posyanduAPE', { filters: [SEARCH] }),
+      tab('kader', 'Kader', 'fas fa-user-nurse', 'posyanduKader', { filters: [SEARCH] }),
+      tab('pengurus', 'Pengurus', 'fas fa-sitemap', 'posyanduPengurus', { filters: [SEARCH] }),
+    ],
+  },
+
+  // ---------------- Ekonomi ----------------
+  ekonomi: {
+    tabs: [
+      tab('ikhtisar', 'Ikhtisar Ekonomi', 'fas fa-chart-pie', 'ekonomiIkhtisar', { kind: 'stats' }),
+      tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalogPublik', { filters: [SEARCH] }),
+    ],
+  },
+
+  // ---------------- Aset Warga ----------------
+  aset: {
+    tabs: [
+      { id: 'peta', label: 'Peta Aset', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'asetWargaPeta' }, simple: true },
+      tab('peminjaman', 'Peminjaman Aset', 'fas fa-hand-holding', 'asetWargaPinjam', { filters: [SEARCH] }),
+    ],
+  },
+
+  // ---------------- Aset Desa ----------------
+  aset_desa: {
+    tabs: [
+      tab('data', 'Data Aset', 'fas fa-building', 'aset', { filters: [SEARCH] }),
+      tab('mutasi', 'Log Mutasi', 'fas fa-exchange-alt', 'asetMutasi', { filters: [SEARCH] }),
+      tab('disposal', 'Penghapusan', 'fas fa-trash-alt', 'asetDisposal', { filters: [SEARCH] }),
+      { id: 'peta', label: 'Peta Aset', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'asetDesaPeta' }, simple: true },
+      tab('statistik', 'Statistik Aset', 'fas fa-chart-pie', 'asetDesaStats', { kind: 'stats' }),
+    ],
+  },
+
+  // ---------------- Pembangunan ----------------
+  pembangunan: {
+    tabs: [
+      tab('data', 'Data Pembangunan', 'fas fa-hard-hat', 'pembangunan', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }] }),
+    ],
+  },
+
+  // ---------------- Program ----------------
+  program: {
+    tabs: [
+      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'programDash', { kind: 'stats' }),
+      tab('program', 'Daftar Program', 'fas fa-list', 'programList', { filters: [SEARCH] }),
+      tab('konvergensi', 'Konvergensi', 'fas fa-project-diagram', 'programRingkas', { kind: 'stats' }),
+    ],
+  },
+
+  // ---------------- BUMDes ----------------
+  bumdes: {
+    tabs: [
+      tab('ringkasan', 'Ringkasan & Tren', 'fas fa-chart-pie', 'bumdesDash', { kind: 'stats' }),
+      tab('kas', 'Kas', 'fas fa-wallet', 'bumdesKas', { filters: [SEARCH] }),
+      tab('aset', 'Aset Tetap', 'fas fa-laptop-house', 'bumdesAset', { filters: [SEARCH] }),
+    ],
+  },
+
+  // ---------------- Lumbung Pangan ----------------
+  lumbung: {
+    tabs: [
+      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'lumbungDash', { kind: 'stats' }),
+      tab('komoditas', 'Komoditas', 'fas fa-wheat-awn', 'lumbungKomoditas', { filters: [SEARCH] }),
+      tab('transaksi', 'Transaksi', 'fas fa-exchange-alt', 'lumbungTransaksi', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }] }),
+    ],
+  },
+
+  // ---------------- Bank Sampah ----------------
+  banksampah: {
+    tabs: [
+      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'sampahDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('jenis', 'Jenis Sampah', 'fas fa-tags', 'sampahJenis', { filters: [SEARCH] }),
+    ],
+  },
+
+  // ---------------- Potensi & Kebudayaan ----------------
+  potensi: {
+    tabs: [
+      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'potensiDash', { kind: 'stats' }),
+      tab('sda', 'Potensi SDA', 'fas fa-mountain-sun', 'potensiSda', { filters: [SEARCH] }),
+      tab('sdm', 'Potensi SDM', 'fas fa-users', 'potensiSdm', { filters: [SEARCH] }),
+      tab('prasarana', 'Prasarana', 'fas fa-road', 'potensiPrasarana', { filters: [SEARCH] }),
+      tab('kelembagaan', 'Kelembagaan', 'fas fa-people-roof', 'potensiKelembagaan', { filters: [SEARCH] }),
+    ],
+  },
+
+  // ---------------- SDGs ----------------
+  sdgs: {
+    tabs: [
+      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'sdgsRingkas', { kind: 'stats' }),
+    ],
+  },
+
+  // ---------------- Indeks Desa ----------------
+  indeksdesa: {
+    tabs: [
+      tab('snapshot', 'Snapshot Indeks', 'fas fa-chart-line', 'indeksDesaSnapshot', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+    ],
+  },
+
+  // ---------------- Kelola User ----------------
+  user: {
+    tabs: [
+      tab('daftar', 'Daftar User', 'fas fa-user-cog', 'users'),
+      tab('log', 'Log Aktivitas', 'fas fa-history', 'userLog', { filters: [{ key: 'limit', label: 'Jumlah', type: 'number' }] }),
+    ],
+  },
+
+  // ---------------- Audit Trail ----------------
+  audit: {
+    tabs: [
+      tab('log', 'Audit Trail', 'fas fa-clipboard-list', 'auditTrail', { filters: [SEARCH] }),
+    ],
+  },
+
+  // ---------------- Pengaturan ----------------
+  pengaturan: {
+    tabs: [
+      { id: 'setelan', label: 'Setelan Aplikasi', icon: 'fas fa-gear', kind: 'settings', read: { module: 'settings' } },
+    ],
+  },
+
+  // ---------------- Panduan ----------------
+  panduan: {
+    tabs: [
+      {
+        id: 'panduan', label: 'Panduan', icon: 'fas fa-book-open', kind: 'static',
+        content: [
+          ['Navigasi', 'Sidebar di kiri berisi 28 menu asli SIKAP-PRO yang tersaring sesuai role akun. Klik menu untuk membuka modul, lalu pilih sub-tab di dalam halaman. Gunakan tombol ☰ di kanan atas pada layar kecil.'],
+          ['Tampilan', 'Panel “Tampilan” di bawah sidebar mengatur Mode Gelap, ukuran Font, dan Kontras Tinggi. Preferensi tersimpan otomatis di browser.'],
+          ['Layanan Surat', 'Buka menu Layanan Surat → sub-tab Buat Surat Baru untuk daftar template, atau Arsip Surat untuk riwayat surat yang sudah dibuat. Status surat: Draft, Revisi, Menunggu Sekdes, Menunggu Kades, Selesai.'],
+          ['Peta Terpadu', 'Menu Peta Terpadu menampilkan sebaran Pembangunan, Pengaduan, Aset Desa, Aset Warga, UMKM, dan Rawan Bencana di atas peta satelit. Layer bisa dimatikan per kategori dari panel Kontrol Peta.'],
+          ['Keamanan', 'Setiap request API memakai token sesi yang dikirim ke Apps Script. Menu yang tidak diizinkan untuk role kamu tidak akan muncul di sidebar.'],
+        ],
+      },
+    ],
+  },
+
+  // ---------------- Link Publik ----------------
+  pusatpublik: {
+    tabs: [
+      {
+        id: 'publik', label: 'Link Publik', icon: 'fas fa-share-nodes', kind: 'static',
+        content: [
+          ['Halaman publik GAS', 'Aplikasi asli menyediakan halaman publik terpisah: Publik (Jelajahi Kampung), Warga (Portal Warga), KiosK (Anjungan Layanan Mandiri), Display (Antrian), DashboardTV (Command Center), PublicReport, ReportBuilder, PantauAnggaran, dan halaman verifikasi surat/aset.'],
+          ['Status di versi Vercel', 'Halaman-halaman tersebut sedang diport bertahap. Yang sudah tersedia di frontend ini: seluruh modul internal di sidebar, termasuk Peta Terpadu dan Laporan.'],
+          ['Catatan', 'Link publik tidak memuat token sesi pegawai. Untuk sementara, akses publik tetap dilayani dari deployment GAS asli sampai port selesai.'],
+        ],
+      },
+    ],
+  },
 }

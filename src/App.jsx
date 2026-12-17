@@ -121,6 +121,12 @@ function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack })
   const [kode, setKode] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [clock, setClock] = useState(() => Date.now())
+
+  useEffect(() => {
+    const t = setInterval(() => setClock(Date.now()), 30000)
+    return () => clearInterval(t)
+  }, [])
 
   async function submit(e) {
     e.preventDefault()
@@ -150,84 +156,125 @@ function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack })
     }
   }
 
+  const jam = new Date(clock).toLocaleString('id-ID', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    hour: '2-digit', minute: '2-digit',
+  })
+  const ik = appInfo?.infoKampung || {}
+
   return (
     <div className="login-page">
       <div className="auth-grid-bg"></div>
-      <div className="login-card card">
-        <div className="brand">
-          <div className="brand-mark">
-            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style={{width:'100%',height:'100%'}}>
-              <path d="M 22 60 L 78 60 L 70 74 L 30 74 Z" fill="#FFFFFF"/>
-              <path d="M 52 26 L 52 58 L 72 58 Z" fill="#FFFFFF"/>
-              <path d="M 48 28 L 48 58 L 30 58 Z" fill="#C9A227"/>
-              <path d="M 18 80 Q 30 76 42 80 Q 54 84 66 80 Q 74 77 82 80" stroke="#C9A227" strokeWidth="3.5" fill="none" strokeLinecap="round"/>
+      <div className="auth-container">
+        <div className="auth-branding">
+          <div className="auth-logo-large">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
+              <path d="M 22 60 L 78 60 L 70 74 L 30 74 Z" fill="#FFFFFF" />
+              <path d="M 52 26 L 52 58 L 72 58 Z" fill="#FFFFFF" />
+              <path d="M 48 28 L 48 58 L 30 58 Z" fill="#C9A227" />
+              <path d="M 18 80 Q 30 76 42 80 Q 54 84 66 80 Q 74 77 82 80" stroke="#C9A227" strokeWidth="3.5" fill="none" strokeLinecap="round" />
             </svg>
           </div>
-          <div>
-            <h1>SIKAP - PRO</h1>
-            <p className="muted">Sistem Informasi Kependudukan & Administrasi Profesional</p>
+          <h1 className="auth-title-large">SIKAP - PRO</h1>
+          <p className="auth-tagline">
+            Sistem Informasi Kependudukan dan<br className="auth-br-desktop" />
+            Administrasi Pelayanan — Profesional
+          </p>
+          <div className="auth-divider"></div>
+          <div className="auth-info-kampung" id="authInfoKampung">
+            <div className="auth-info-row">
+              <i className="fas fa-building-columns"></i>
+              <span>{ik.NAMA_DESA || 'Kampung Pegat Batumbuk'}</span>
+            </div>
+            <div className="auth-info-row">
+              <i className="fas fa-map-marker-alt"></i>
+              <span>{[ik.NAMA_KECAMATAN, ik.NAMA_KABUPATEN].filter(Boolean).join(' · ') || 'Kalimantan Barat'}</span>
+            </div>
+            {ik.NAMA_KEPALA_DESA && (
+              <div className="auth-info-row">
+                <i className="fas fa-user-tie"></i>
+                <span>Kepala Kampung: {ik.NAMA_KEPALA_DESA}</span>
+              </div>
+            )}
           </div>
-          {appInfo?.versi && <span className="badge">v{appInfo.versi}</span>}
+          <div className="auth-clock" id="authClock">
+            <i className="fas fa-clock"></i>
+            <span id="authClockText">{jam}</span>
+          </div>
         </div>
 
-        {appInfo?.infoKampung && (
-          <div className="village-info">
-            <strong><i className="fas fa-building-columns"></i> {appInfo.infoKampung.NAMA_DESA || 'Pegat Batumbuk'}</strong>
-            <span className="muted">
-              {[appInfo.infoKampung.NAMA_KECAMATAN, appInfo.infoKampung.NAMA_KABUPATEN].filter(Boolean).join(' · ')}
-              {appInfo.infoKampung.NAMA_KEPALA_DESA ? ` · Kepala Kampung: ${appInfo.infoKampung.NAMA_KEPALA_DESA}` : ''}
-            </span>
-          </div>
-        )}
-        {appInfoErr && <p className="err">Gagal memuat info aplikasi: {appInfoErr}</p>}
-
-        {otp ? (
-          <form onSubmit={submitOtp}>
-            <h2><i className="fas fa-shield-halved"></i> Verifikasi 2 Langkah (2FA)</h2>
-            <p className="muted">
-              Kode OTP 6 digit telah dikirim ke Telegram {otp.masked_contact || 'Anda'}. Berlaku selama 5 menit.
+        <div className="auth-form-card">
+          <div className="auth-form-header">
+            <div className="auth-form-icon">
+              <i className={`fas ${otp ? 'fa-shield-halved' : 'fa-sign-in-alt'}`}></i>
+            </div>
+            <h2 className="auth-form-title">{otp ? 'Verifikasi 2 Langkah' : 'Selamat Datang Kembali'}</h2>
+            <p className="auth-form-subtitle">
+              {otp ? 'Kode OTP 6 digit telah dikirim ke Telegram Anda' : 'Masuk untuk melanjutkan ke dashboard'}
             </p>
-            {otp.attempts_left != null && <p className="muted">Sisa percobaan: {otp.attempts_left}</p>}
-            <label htmlFor="otp">Kode OTP (6 digit)</label>
-            <input
-              id="otp"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              placeholder="••••••"
-              style={{ letterSpacing: '6px', textAlign: 'center', fontSize: '1.2rem', fontWeight: 'bold' }}
-              value={kode}
-              onChange={(e) => setKode(e.target.value.replace(/\D/g, ''))}
-            />
-            <button className="btn-primary" disabled={busy || kode.length !== 6} type="submit">
-              {busy ? 'Memverifikasi…' : 'Verifikasi OTP'}
-            </button>
-            <button className="btn-ghost" type="button" onClick={onBack}>Kembali ke Masuk</button>
-          </form>
-        ) : (
-          <form onSubmit={submit}>
-            <h2>Masuk ke Akun</h2>
-            <label htmlFor="u">Username</label>
-            <div className="auth-input-wrap">
-              <i className="fas fa-user"></i>
-              <input id="u" autoComplete="username" placeholder="Masukkan username" value={username} onChange={(e) => setUsername(e.target.value)} />
-            </div>
-            <label htmlFor="p">Password</label>
-            <div className="auth-input-wrap">
-              <i className="fas fa-lock"></i>
-              <input id="p" type={showPass ? 'text' : 'password'} autoComplete="current-password" placeholder="Masukkan password" value={password} onChange={(e) => setPassword(e.target.value)} />
-              <button type="button" className="auth-toggle-pass" onClick={() => setShowPass(!showPass)} tabIndex={-1}>
-                <i className={`fas ${showPass ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+          </div>
+
+          {appInfoErr && <p className="err">Gagal memuat info aplikasi: {appInfoErr}</p>}
+
+          {otp ? (
+            <form onSubmit={submitOtp}>
+              <p className="muted">
+                Kode dikirim ke Telegram {otp.masked_contact || 'Anda'}. Berlaku 5 menit.
+              </p>
+              {otp.attempts_left != null && <p className="muted">Sisa percobaan: {otp.attempts_left}</p>}
+              <label htmlFor="otp">Kode OTP (6 digit)</label>
+              <input
+                id="otp"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder="••••••"
+                style={{ letterSpacing: '8px', textAlign: 'center', fontSize: '1.3rem', fontWeight: 'bold' }}
+                value={kode}
+                onChange={(e) => setKode(e.target.value.replace(/\D/g, ''))}
+              />
+              <button className="btn-primary" disabled={busy || kode.length !== 6} type="submit">
+                {busy ? 'Memverifikasi…' : <><i className="fas fa-check-circle"></i> Verifikasi</>}
               </button>
+              <button className="btn-ghost" type="button" onClick={onBack}>
+                <i className="fas fa-arrow-left"></i> Kembali ke Login
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={submit}>
+              <div className="auth-field">
+                <label htmlFor="u">Username</label>
+                <div className="auth-input-wrap">
+                  <i className="fas fa-user"></i>
+                  <input id="u" autoComplete="username" placeholder="Masukkan username" value={username} onChange={(e) => setUsername(e.target.value)} />
+                </div>
+              </div>
+              <div className="auth-field">
+                <label htmlFor="p">Password</label>
+                <div className="auth-input-wrap">
+                  <i className="fas fa-lock"></i>
+                  <input id="p" type={showPass ? 'text' : 'password'} autoComplete="current-password" placeholder="Masukkan password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <button type="button" className="auth-toggle-pass" onClick={() => setShowPass(!showPass)} tabIndex={-1}>
+                    <i className={`fas ${showPass ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                  </button>
+                </div>
+              </div>
+              <button className="btn-primary auth-btn" disabled={busy || !username || !password} type="submit">
+                {busy ? 'Memproses…' : 'Masuk'}
+              </button>
+            </form>
+          )}
+
+          {err && <p className="err" style={{ marginTop: '12px' }}>{err}</p>}
+
+          <div className="auth-copyright">
+            <div className="auth-version-badge">
+              <i className="fas fa-shield-alt"></i> SIKAP-PRO v{appInfo?.versi || '3.35.0'}
             </div>
-            <button className="btn-primary" disabled={busy || !username || !password} type="submit">
-              {busy ? 'Memproses Autentikasi…' : 'Masuk Aplikasi'}
-            </button>
-          </form>
-        )}
-        {err && <p className="err" style={{ marginTop: '12px' }}>{err}</p>}
+            <div className="auth-copyright-text">© 2026 {ik.NAMA_DESA || 'Kampung'}</div>
+          </div>
+        </div>
       </div>
-      <p className="login-foot muted">Frontend Modern Vercel · Backend Google Apps Script (SIKAP-PRO v3.35.0)</p>
     </div>
   )
 }
@@ -247,9 +294,13 @@ export default function App() {
   const [contrastHigh, setContrastHigh] = useState(() => localStorage.getItem('sidak-contrast') === 'high')
   const [displayPanelOpen, setDisplayPanelOpen] = useState(false)
   const [userDropdownOpen, setUserDropdownOpen] = useState(false)
+  const [searchQ, setSearchQ] = useState('')
+  const [searchRes, setSearchRes] = useState(null)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   const user = startup?.user || startup?.dashboard?.user || null
   const role = user?.role || 'WARGA'
+  const menuBadges = startup?.dashboard?.badges || {}
 
   useEffect(() => {
     if (themeDark) {
@@ -285,6 +336,23 @@ export default function App() {
     if (sidebarMini) localStorage.setItem('sidak-sidebar', 'mini')
     else localStorage.setItem('sidak-sidebar', 'wide')
   }, [sidebarMini])
+
+  // Pencarian global (topbar) → backend searchAllModules, debounce 350ms.
+  useEffect(() => {
+    const kw = searchQ.trim()
+    if (kw.length < 2 || !user) {
+      setSearchRes(null)
+      return
+    }
+    let cancelled = false
+    const t = setTimeout(() => {
+      api
+        .moduleRead('cariGlobal', { keyword: kw })
+        .then((res) => { if (!cancelled) setSearchRes(res?.result || null) })
+        .catch(() => { if (!cancelled) setSearchRes(null) })
+    }, 350)
+    return () => { cancelled = true; clearTimeout(t) }
+  }, [searchQ, user])
 
   async function muatStartup() {
     const data = await api.startup()
@@ -420,6 +488,9 @@ export default function App() {
                 >
                   <i className={m.icon}></i>
                   <span>{m.label}</span>
+                  {Number(menuBadges[m.key]) > 0 && (
+                    <span className="menu-badge">{Number(menuBadges[m.key]) > 99 ? '99+' : menuBadges[m.key]}</span>
+                  )}
                 </li>
               )),
             ]
@@ -457,7 +528,49 @@ export default function App() {
 
           <div className="search-container">
             <i className="fas fa-search search-icon"></i>
-            <input type="text" id="globalSearch" className="search-input" placeholder="Cari nama atau NIK di seluruh kampung..." autoComplete="off" />
+            <input
+              type="text"
+              id="globalSearch"
+              className="search-input"
+              placeholder="Cari nama atau NIK di seluruh kampung..."
+              autoComplete="off"
+              value={searchQ}
+              onChange={(e) => { setSearchQ(e.target.value); setSearchOpen(true) }}
+              onFocus={() => setSearchOpen(true)}
+              onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
+            />
+            <div className={`search-results ${searchOpen && searchRes ? 'show' : ''}`} id="searchResults">
+              {searchRes && Object.entries(searchRes).map(([group, list]) => {
+                if (!Array.isArray(list) || !list.length) return null
+                const target = { penduduk: 'penduduk', surat: 'surat', arsipSurat: 'surat', aset: 'aset', umkm: 'ekonomi' }[group] || 'dashboard'
+                return (
+                  <div key={group}>
+                    <div className="search-group">{group.replace(/([a-z])([A-Z])/g, '$1 $2')}</div>
+                    {list.slice(0, 5).map((it, i) => {
+                      const name = it.nama || it.NAMA || it['Nama Lengkap/Panggilan'] || it.nama_usaha || it.NOMOR_SURAT || it.subjek || it.judul || '-'
+                      const detail = it.nik || it.NIK || it.alamat || it.ALAMAT || it.detail || it.status || ''
+                      return (
+                        <div
+                          className="search-item"
+                          key={i}
+                          onMouseDown={() => {
+                            setActive(target)
+                            setSearchOpen(false)
+                            setSearchQ('')
+                          }}
+                        >
+                          <div className="search-item-name">{name}</div>
+                          {detail && <div className="search-item-detail">{detail}</div>}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )
+              })}
+              {searchRes && !Object.values(searchRes).some((v) => Array.isArray(v) && v.length) && (
+                <div className="search-item"><div className="search-item-name">Tidak ada hasil.</div></div>
+              )}
+            </div>
           </div>
 
           <div className="topbar-right">
@@ -471,6 +584,10 @@ export default function App() {
 
             <button type="button" className="topbar-icon-btn" id="printBtn" onClick={() => window.print()} title="Cetak halaman">
               <i className="fas fa-print"></i>
+            </button>
+
+            <button type="button" className="topbar-icon-btn" id="helpBtn" onClick={() => setActive('panduan')} title="Bantuan untuk halaman ini">
+              <i className="fas fa-question"></i>
             </button>
 
             <div className="topbar-user" onClick={() => setUserDropdownOpen(!userDropdownOpen)}>

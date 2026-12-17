@@ -233,6 +233,107 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .village-info span { font-size: 0.78rem; }
 .login-foot { color: #94A3B8; font-size: 0.8rem; z-index: 1; }
 
+/* --- Login dua kolom (port Index.html + Script_Login.html GAS) --- */
+.auth-container {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 64px;
+  align-items: center;
+  width: 100%;
+  max-width: 1080px;
+  position: relative;
+  z-index: 1;
+  animation: fadeIn var(--t);
+}
+.auth-branding { color: #F1F5F9; display: flex; flex-direction: column; gap: 12px; }
+.auth-logo-large {
+  width: 96px; height: 96px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #1E3A5F, #2A4A6F);
+  padding: 16px;
+  box-shadow: 0 12px 40px rgba(30, 58, 95, 0.6);
+}
+.auth-title-large {
+  font-size: 40px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin: 8px 0 0;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+.auth-tagline { color: #94A3B8; font-size: 0.95rem; line-height: 1.6; margin: 0; }
+.auth-divider { height: 1px; background: linear-gradient(90deg, rgba(201,162,39,0.85), transparent); margin: 8px 0; }
+.auth-info-kampung { display: flex; flex-direction: column; gap: 8px; }
+.auth-info-row { display: flex; align-items: center; gap: 10px; color: #CBD5E1; font-size: 0.85rem; }
+.auth-info-row i { color: #C9A227; width: 16px; text-align: center; }
+.auth-clock { display: flex; align-items: center; gap: 10px; color: #94A3B8; font-size: 0.8rem; margin-top: 6px; }
+.auth-clock i { color: #C9A227; }
+.auth-form-card {
+  background: rgba(20, 28, 46, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 24px;
+  padding: 32px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.auth-form-header {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  text-align: center; margin-bottom: 18px;
+}
+.auth-form-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  background: rgba(201, 162, 39, 0.15);
+  color: #C9A227;
+  font-size: 1.1rem;
+}
+.auth-form-title { color: #F1F5F9; font-size: 1.35rem; margin: 4px 0 0; }
+.auth-form-subtitle { color: #94A3B8; font-size: 0.82rem; margin: 0; }
+.auth-form-card label { color: #CBD5E1; }
+.auth-form-card input {
+  background: rgba(15, 23, 42, 0.7);
+  border-color: #334155;
+  color: #F1F5F9;
+}
+.auth-form-card input::placeholder { color: #64748B; }
+.auth-form-card .auth-input-wrap > i { color: #94A3B8; }
+.auth-form-card .auth-toggle-pass { color: #94A3B8; }
+.auth-form-card .btn-primary {
+  background: #2A4A6F;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  color: #FFFFFF;
+}
+.auth-form-card .btn-primary:hover { background: #355a85; }
+.auth-form-card .btn-ghost { border-color: #334155; color: #CBD5E1; }
+.auth-form-card .btn-ghost:hover { background: rgba(148, 163, 184, 0.12); }
+.auth-form-card .err { color: #F87171; }
+.auth-form-card .muted { color: #94A3B8; }
+.auth-copyright { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.auth-version-badge { display: inline-flex; align-items: center; gap: 6px; color: #94A3B8; font-size: 0.72rem; }
+.auth-version-badge i { color: #C9A227; }
+.auth-copyright-text { color: #64748B; font-size: 0.72rem; }
+@media (max-width: 900px) {
+  .auth-container { grid-template-columns: 1fr; gap: 24px; max-width: 460px; }
+  .auth-branding { display: none; }
+  .auth-form-card { padding: 24px; }
+}
+
+/* --- Hasil pencarian global --- */
+.search-group {
+  padding: 8px 14px 4px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--bg-hover);
+}
+.search-item { padding: 9px 14px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.search-item-name { font-size: 0.84rem; font-weight: 700; }
+.search-item-detail { font-size: 0.72rem; color: var(--text-muted); }
+
 .auth-input-wrap {
   position: relative;
   display: flex; align-items: center;

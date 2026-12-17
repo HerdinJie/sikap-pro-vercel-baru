@@ -1022,6 +1022,32 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 }
 .surat-form-grid .form-field { min-width: 0; }
 .surat-form-grid .form-field.full { grid-column: 1 / -1; }
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+.form-grid .form-field { min-width: 0; }
+.form-grid .form-field.full { grid-column: 1 / -1; }
+.form-grid textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: inherit;
+  resize: vertical;
+  margin-top: 6px;
+}
+.form-grid textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
+}
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
 .surat-form-grid label { margin-top: 8px; }
 .surat-form-actions {
   display: flex; justify-content: flex-end; gap: 10px;

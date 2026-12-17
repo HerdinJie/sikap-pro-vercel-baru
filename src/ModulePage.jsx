@@ -3,6 +3,7 @@ import { api } from './api.js'
 import { MODULES } from './modules.js'
 import GisMap from './GisMap.jsx'
 import SuratBuilder from './SuratBuilder.jsx'
+import FormModal from './FormModal.jsx'
 
 // ------------------------------------------------------------
 // Normalisasi bentuk respons backend (array / {data} / {table})
@@ -151,6 +152,7 @@ export default function ModulePage({ moduleKey }) {
   const [reloadKey, setReloadKey] = useState(0)
   const [notice, setNotice] = useState(null)
   const [busyId, setBusyId] = useState('')
+  const [formState, setFormState] = useState(null)
   const reqId = useRef(0)
 
   const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0]
@@ -161,6 +163,8 @@ export default function ModulePage({ moduleKey }) {
     setSearchText('')
     setData(null)
     setError('')
+    setFormState(null)
+    setNotice(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moduleKey])
 
@@ -218,7 +222,42 @@ export default function ModulePage({ moduleKey }) {
     return []
   }, [currentTab, normalized])
 
+  function openForm(action, row) {
+    const initial = {}
+    ;(action.fields || []).forEach((f) => {
+      let raw = action.fromRow ? action.fromRow(row, f) : row?.[String(f.key).toUpperCase()] ?? row?.[f.key]
+      if (raw instanceof Object) raw = ''
+      if (raw != null && f.type === 'date') raw = String(raw).slice(0, 10)
+      if (raw != null) initial[f.key] = String(raw)
+    })
+    setFormState({ action, row, initial, busy: false, error: '' })
+  }
+
+  async function submitForm(values) {
+    if (!formState) return
+    const { action, row } = formState
+    setFormState((f) => ({ ...f, busy: true, error: '' }))
+    try {
+      const payload = action.payload ? action.payload(values, row) : values
+      const res = await api.moduleWrite(action.module, payload)
+      const r = res?.result || {}
+      if (r.success === false) {
+        setFormState((f) => ({ ...f, busy: false, error: r.message || 'Gagal menyimpan' }))
+        return
+      }
+      setNotice({ type: 'ok', text: `${action.label || 'Simpan'}: ${r.message || 'berhasil.'}` })
+      setFormState(null)
+      setReloadKey((k) => k + 1)
+    } catch (e) {
+      setFormState((f) => ({ ...f, busy: false, error: e.message || String(e) }))
+    }
+  }
+
   async function runAction(a, row) {
+    if (a.kind === 'form') {
+      openForm(a, row)
+      return
+    }
     const id = row.ID || row.id || ''
     const confirmMsg = typeof a.confirm === 'function' ? a.confirm(row) : a.confirm
     if (confirmMsg && !window.confirm(confirmMsg)) return
@@ -262,6 +301,14 @@ export default function ModulePage({ moduleKey }) {
         </button>
       </div>
 
+      {currentTab?.create && (
+        <div style={{ marginBottom: 'var(--s-md)' }}>
+          <button className="btn btn-primary" type="button" onClick={() => openForm(currentTab.create, null)}>
+            <i className="fas fa-plus"></i> {currentTab.create.label || 'Tambah'}
+          </button>
+        </div>
+      )}
+
       {tabs.length > 1 && (
         <div className="sub-tabs-sticky">
           <div className="sub-tabs">
@@ -276,6 +323,8 @@ export default function ModulePage({ moduleKey }) {
                   setSearchText('')
                   setData(null)
                   setError('')
+                  setFormState(null)
+                  setNotice(null)
                 }}
               >
                 <i className={t.icon}></i> {t.label}
@@ -443,6 +492,20 @@ export default function ModulePage({ moduleKey }) {
             </>
           )}
         </>
+      )}
+
+      {formState && (
+        <FormModal
+          key={`${formState.action.module}-${formState.row?.ID || 'new'}`}
+          title={formState.action.title || formState.action.label}
+          fields={formState.action.fields || []}
+          initial={formState.initial}
+          busy={formState.busy}
+          error={formState.error}
+          submitLabel={formState.action.submitLabel || 'Simpan'}
+          onSubmit={submitForm}
+          onClose={() => setFormState(null)}
+        />
       )}
     </section>
   )

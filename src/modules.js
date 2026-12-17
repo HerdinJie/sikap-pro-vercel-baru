@@ -98,6 +98,62 @@ const AKSI_SURAT = {
   },
 }
 
+// ---------------- Form CRUD modul (pola reusable) ----------------
+const BANSOS_FIELDS = [
+  { key: 'nik_penerima', label: 'NIK Penerima', required: true, placeholder: '16 digit' },
+  { key: 'nama_penerima', label: 'Nama Penerima', required: true },
+  { key: 'no_kk', label: 'No KK' },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'jenis_bantuan', label: 'Jenis Bantuan', type: 'select', options: ['BLT Dana Desa', 'Bantuan Fakir Miskin', 'Bantuan Jompo/Lansia', 'Bantuan Sembako', 'Bantuan Tunai', 'Lainnya'] },
+  { key: 'periode', label: 'Periode', placeholder: 'Contoh: Januari 2026' },
+  { key: 'nominal', label: 'Nominal (Rp)', type: 'number' },
+  { key: 'tanggal_salur', label: 'Tanggal Salur', type: 'date' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Belum Tersalurkan', 'Tersalurkan', 'Ditolak'] },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_BANSOS = {
+  tambah: { kind: 'form', label: 'Tambah Penerima', title: 'Tambah Data Bansos', module: 'tambahBansos', fields: BANSOS_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Data Bansos', module: 'editBansos', fields: BANSOS_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusBansos', confirm: (row) => `Hapus data bansos ${row.NAMA_PENERIMA || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const PENGADUAN_FIELDS = [
+  { key: 'nik_pelapor', label: 'NIK Pelapor', required: true, placeholder: '16 digit' },
+  { key: 'nama_pelapor', label: 'Nama Pelapor' },
+  { key: 'subjek', label: 'Subjek', required: true, full: true },
+  { key: 'jenis_pengaduan', label: 'Jenis', type: 'select', options: ['Infrastruktur', 'Kependudukan', 'Sosial', 'Ekonomi', 'Lingkungan', 'Lainnya'] },
+  { key: 'status', label: 'Status', type: 'select', options: ['Baru', 'Diproses', 'Selesai', 'Ditolak'] },
+  { key: 'isi_pengaduan', label: 'Isi Pengaduan', type: 'textarea', required: true, full: true, rows: 4 },
+  { key: 'tanggal_tindaklanjut', label: 'Target Tindak Lanjut', type: 'date' },
+  { key: 'respon_admin', label: 'Respon Admin', type: 'textarea', full: true, rows: 3 },
+  { key: 'link_dokumentasi', label: 'Link Dokumentasi', full: true },
+  { key: 'latitude', label: 'Latitude' },
+  { key: 'longitude', label: 'Longitude' },
+]
+const AKSI_PENGADUAN = {
+  tambah: { kind: 'form', label: 'Tambah Pengaduan', title: 'Tambah Pengaduan', module: 'tambahPengaduan', fields: PENGADUAN_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Pengaduan', module: 'editPengaduan', fields: PENGADUAN_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPengaduan', confirm: (row) => `Hapus pengaduan "${row.SUBJEK || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const AGENDA_FIELDS = [
+  { key: 'judul_kegiatan', label: 'Judul Kegiatan', required: true, full: true },
+  { key: 'deskripsi', label: 'Deskripsi', full: true },
+  { key: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date', required: true },
+  { key: 'tanggal_selesai', label: 'Tanggal Selesai', type: 'date' },
+  { key: 'tempat', label: 'Tempat' },
+  { key: 'penanggung_jawab', label: 'Penanggung Jawab' },
+  { key: 'peserta', label: 'Peserta' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Belum', 'Sedang Berlangsung', 'Selesai', 'Dibatalkan'] },
+  { key: 'kategori', label: 'Kategori', type: 'select', options: ['Rapat/Musyawarah', 'Posyandu/Kesehatan', 'Gotong Royong', 'Keagamaan/Adat', 'Pelatihan', 'Lainnya'] },
+  { key: 'publik', label: 'Tampil ke Warga', type: 'select', options: ['Tidak', 'Ya'] },
+]
+const AKSI_AGENDA = {
+  tambah: { kind: 'form', label: 'Tambah Kegiatan', title: 'Tambah Agenda', module: 'tambahAgenda', fields: AGENDA_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Agenda', module: 'editAgenda', fields: AGENDA_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAgenda', confirm: (row) => `Hapus agenda "${row.JUDUL_KEGIATAN || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
 const COLS = {
   penduduk: [
     ['NIK', 'NIK'],
@@ -175,7 +231,12 @@ export const MODULES = {
   // ---------------- Agenda ----------------
   agenda: {
     tabs: [
-      tab('kegiatan', 'Daftar Kegiatan', 'fas fa-list', 'agenda', { columns: COLS.agenda, filters: [SEARCH, { key: 'bulan', label: 'Bulan', type: 'number' }, { key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('kegiatan', 'Daftar Kegiatan', 'fas fa-list', 'agenda', {
+        columns: COLS.agenda,
+        filters: [SEARCH, { key: 'bulan', label: 'Bulan', type: 'number' }, { key: 'tahun', label: 'Tahun', type: 'number' }],
+        actions: [AKSI_AGENDA.edit, AKSI_AGENDA.hapus],
+        create: AKSI_AGENDA.tambah,
+      }),
     ],
   },
 
@@ -189,7 +250,12 @@ export const MODULES = {
   // ---------------- Pengaduan ----------------
   pengaduan: {
     tabs: [
-      tab('daftar', 'Semua Pengaduan', 'fas fa-comment-dots', 'pengaduan', { columns: COLS.pengaduan, filters: [SEARCH, { key: 'status', label: 'Status', type: 'select', options: ['', 'Baru', 'Diproses', 'Selesai'] }] }),
+      tab('daftar', 'Semua Pengaduan', 'fas fa-comment-dots', 'pengaduan', {
+        columns: COLS.pengaduan,
+        filters: [SEARCH, { key: 'status', label: 'Status', type: 'select', options: ['', 'Baru', 'Diproses', 'Selesai'] }],
+        actions: [AKSI_PENGADUAN.edit, AKSI_PENGADUAN.hapus],
+        create: AKSI_PENGADUAN.tambah,
+      }),
     ],
   },
 
@@ -232,7 +298,11 @@ export const MODULES = {
   // ---------------- Bantuan Sosial ----------------
   bansos: {
     tabs: [
-      tab('penerima', 'Data Penerima', 'fas fa-users', 'bansos', { filters: [SEARCH, { key: 'status', label: 'Status', type: 'text' }] }),
+      tab('penerima', 'Data Penerima', 'fas fa-users', 'bansos', {
+        filters: [SEARCH, { key: 'status', label: 'Status', type: 'text' }],
+        actions: [AKSI_BANSOS.edit, AKSI_BANSOS.hapus],
+        create: AKSI_BANSOS.tambah,
+      }),
     ],
   },
 

@@ -32,6 +32,7 @@ function Dashboard({ startup, goTo }) {
 
   const [ringkasan, setRingkasan] = useState(null)
   const [ringkasanErr, setRingkasanErr] = useState('')
+  const [ringkasanUnavailable, setRingkasanUnavailable] = useState(false)
   const [ringkasanLoading, setRingkasanLoading] = useState(true)
   const [ringkasanReload, setRingkasanReload] = useState(0)
 
@@ -47,7 +48,13 @@ function Dashboard({ startup, goTo }) {
         if (r && r.success === false) setRingkasanErr(r.message || 'Tidak punya akses')
         else setRingkasan(r?.data || {})
       })
-      .catch((e) => !cancelled && setRingkasanErr(e.message || String(e)))
+      .catch((e) => {
+        if (cancelled) return
+        const msg = e.message || String(e)
+        // Backend lama belum punya Dashboard_Ext.gs → sembunyikan strip tanpa error merah.
+        if (/tidak ditemukan|not found/i.test(msg)) setRingkasanUnavailable(true)
+        else setRingkasanErr(msg)
+      })
       .finally(() => !cancelled && setRingkasanLoading(false))
     return () => {
       cancelled = true
@@ -85,6 +92,7 @@ function Dashboard({ startup, goTo }) {
         </div>
       </div>
 
+      {!ringkasanUnavailable && (
       <div className="dash-strip">
         <div className="dash-strip-title"><i className="fas fa-bolt"></i> Hari ini di kampung</div>
         {ringkasanLoading && <span className="muted dash-strip-note">Memuat ringkasan…</span>}
@@ -106,6 +114,7 @@ function Dashboard({ startup, goTo }) {
           </button>
         ))}
       </div>
+      )}
 
       <div className="stat-grid">
         {cards.map(([label, value]) => (

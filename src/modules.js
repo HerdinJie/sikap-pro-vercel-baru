@@ -732,6 +732,42 @@ const AKSI_PRODUK_HUKUM = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusProdukHukum', confirm: (row) => `Hapus produk hukum "${row.TENTANG || row.NOMOR || ''}"?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Indeks Desa & Kelola User ----------------
+const AKSI_INDEKS_INPUT = {
+  kind: 'form',
+  label: 'Input Skor Indeks Desa',
+  title: 'Input Skor Indeks Desa',
+  module: 'simpanIndeksDesa',
+  submitLabel: 'Simpan Snapshot',
+  fields: [
+    { key: 'tahun', label: 'Tahun', type: 'number', required: true, default: String(new Date().getFullYear()) },
+    { key: 'periode', label: 'Periode', required: true, default: 'Tahunan' },
+    { key: 'skor_layanan_dasar', label: 'Skor Layanan Dasar (0–100)', type: 'number' },
+    { key: 'skor_sosial', label: 'Skor Sosial (0–100)', type: 'number' },
+    { key: 'skor_ekonomi', label: 'Skor Ekonomi (0–100)', type: 'number' },
+    { key: 'skor_lingkungan', label: 'Skor Lingkungan (0–100)', type: 'number' },
+    { key: 'skor_aksesibilitas', label: 'Skor Aksesibilitas (0–100)', type: 'number' },
+    { key: 'skor_tata_kelola', label: 'Skor Tata Kelola (0–100)', type: 'number' },
+    { key: 'catatan', label: 'Catatan', type: 'textarea', full: true },
+  ],
+}
+
+const USER_FIELDS = [
+  { key: 'username', label: 'Username', required: true, placeholder: 'huruf kecil, angka, garis bawah (3–30)' },
+  { key: 'nama_lengkap', label: 'Nama Lengkap', required: true },
+  { key: 'password', label: 'Password', type: 'password', placeholder: 'Min. 6 karakter (kosongkan saat edit jika tidak diubah)' },
+  { key: 'role', label: 'Role', type: 'select', options: ['KADES', 'SEKDES', 'ADMIN', 'KAUR_KASI', 'BENDAHARA', 'OPERATOR', 'USER', 'BUMDES_ADMIN', 'BUMDES_PENGAWAS', 'WARGA'] },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+  { key: 'email', label: 'Email' },
+  { key: 'telegram_chat_id', label: 'Telegram Chat ID' },
+  { key: 'catatan', label: 'Catatan', full: true },
+]
+const AKSI_USER = {
+  tambah: { kind: 'form', label: 'Tambah User', title: 'Tambah User', module: 'tambahUser', fields: USER_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit User / Reset Password', module: 'editUser', fields: USER_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusUser', confirm: (row) => `Hapus user ${row.USERNAME || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1099,6 +1135,23 @@ export const MODULES = {
   sdgs: {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'sdgsRingkas', { kind: 'stats' }),
+      tab('goal1', 'Goal 1 · Tanpa Kemiskinan', 'fas fa-hand-holding-heart', 'sdgsGoal1', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal2', 'Goal 2 · Tanpa Kelaparan', 'fas fa-utensils', 'sdgsGoal2', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal3', 'Goal 3 · Kehidupan Sehat', 'fas fa-heart-pulse', 'sdgsGoal3', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal4', 'Goal 4 · Pendidikan Berkualitas', 'fas fa-graduation-cap', 'sdgsGoal4', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal5', 'Goal 5 · Kesetaraan Gender', 'fas fa-venus', 'sdgsGoal5', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal6', 'Goal 6 · Air Bersih & Sanitasi', 'fas fa-droplet', 'sdgsGoal6', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal7', 'Goal 7 · Energi Bersih', 'fas fa-bolt', 'sdgsGoal7', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal8', 'Goal 8 · Pekerjaan Layak & Ekonomi', 'fas fa-chart-line', 'sdgsGoal8', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal9', 'Goal 9 · Industri & Infrastruktur', 'fas fa-road', 'sdgsGoal9', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal10', 'Goal 10 · Mengurangi Kesenjangan', 'fas fa-balance-scale', 'sdgsGoal10', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal11', 'Goal 11 · Permukiman Layak', 'fas fa-house', 'sdgsGoal11', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal12', 'Goal 12 · Konsumsi Bertanggung Jawab', 'fas fa-leaf', 'sdgsGoal12', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal13', 'Goal 13 · Penanganan Iklim', 'fas fa-cloud-sun', 'sdgsGoal13', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal14', 'Goal 14 · Ekosistem Laut', 'fas fa-water', 'sdgsGoal14', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal15', 'Goal 15 · Ekosistem Darat', 'fas fa-tree', 'sdgsGoal15', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal16', 'Goal 16 · Perdamaian & Kelembagaan', 'fas fa-dove', 'sdgsGoal16', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('goal17', 'Goal 17 · Kemitraan', 'fas fa-handshake', 'sdgsGoal17', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
     ],
   },
 
@@ -1106,13 +1159,14 @@ export const MODULES = {
   indeksdesa: {
     tabs: [
       tab('snapshot', 'Snapshot Indeks', 'fas fa-chart-line', 'indeksDesaSnapshot', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      { id: 'input', label: 'Input Skor', icon: 'fas fa-pen', kind: 'static', create: AKSI_INDEKS_INPUT, content: [['Input Skor Indeks Desa', 'Masukkan 6 skor dimensi (0–100) untuk tahun dan periode tertentu. Nilai berbobot, status klasifikasi, dan snapshot dihitung backend saat disimpan.']] },
     ],
   },
 
   // ---------------- Kelola User ----------------
   user: {
     tabs: [
-      tab('daftar', 'Daftar User', 'fas fa-user-cog', 'users'),
+      tab('daftar', 'Daftar User', 'fas fa-user-cog', 'users', { actions: [AKSI_USER.edit, AKSI_USER.hapus], create: AKSI_USER.tambah }),
       tab('log', 'Log Aktivitas', 'fas fa-history', 'userLog', { filters: [{ key: 'limit', label: 'Jumlah', type: 'number' }] }),
     ],
   },

@@ -297,6 +297,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [statsData, setStatsData] = useState(null)
   const [detailState, setDetailState] = useState(null)
   const [exporting, setExporting] = useState(false)
+  const [sort, setSort] = useState({ key: '', dir: 'asc' })
   const [spjRow, setSpjRow] = useState(null)
   const [rabRow, setRabRow] = useState(null)
   const [suratEditRow, setSuratEditRow] = useState(null)
@@ -381,6 +382,21 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   }, [moduleKey, activeTab, filter, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const normalized = useMemo(() => normalize(data), [data])
+
+  const rowsTampil = useMemo(() => {
+    if (!sort.key) return normalized.rows
+    const arr = normalized.rows.slice()
+    arr.sort((a, b) => {
+      const va = a[sort.key]
+      const vb = b[sort.key]
+      const na = Number(va)
+      const nb = Number(vb)
+      const numerik = va !== '' && vb !== '' && !isNaN(na) && !isNaN(nb)
+      const cmp = numerik ? na - nb : String(va ?? '').localeCompare(String(vb ?? ''), 'id', { numeric: true })
+      return sort.dir === 'asc' ? cmp : -cmp
+    })
+    return arr
+  }, [normalized.rows, sort])
 
   const columns = useMemo(() => {
     if (currentTab?.columns && Array.isArray(currentTab.columns)) {
@@ -750,13 +766,27 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                       <div className="table-wrapper">
                         <table className="data-table">
                           <thead>
-                            <tr>{columns.map(([key, label]) => <th key={key}>{label}</th>)}</tr>
+                            <tr>
+                              {columns.map(([key, label]) => (
+                                <th
+                                  key={key}
+                                  onClick={() => key !== '__aksi' && setSort((x) => ({ key, dir: x.key === key && x.dir === 'asc' ? 'desc' : 'asc' }))}
+                                  style={{ cursor: key === '__aksi' ? 'default' : 'pointer', userSelect: 'none' }}
+                                  title={key === '__aksi' ? '' : 'Klik untuk mengurutkan'}
+                                >
+                                  {label}
+                                  {key !== '__aksi' && (
+                                    <i className={`fas fa-sort${sort.key === key ? (sort.dir === 'asc' ? '-up' : '-down') : ''}`} style={{ marginLeft: 6, opacity: sort.key === key ? 0.9 : 0.3 }}></i>
+                                  )}
+                                </th>
+                              ))}
+                            </tr>
                           </thead>
                           <tbody>
                             {normalized.rows.length === 0 && (
                               <tr><td colSpan={Math.max(1, columns.length)} className="empty">Tidak ada data pada filter ini.</td></tr>
                             )}
-                            {normalized.rows.map((row, i) => (
+                            {rowsTampil.map((row, i) => (
                               <tr key={i}>
                                 {columns.map(([key]) =>
                                   key === '__aksi' ? (
@@ -794,6 +824,14 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                           Menampilkan {normalized.rows.length} dari {normalized.total.toLocaleString('id-ID')} data
                         </span>
                         <div className="pagination-controls">
+                          <select
+                            value={filter.limit || 25}
+                            onChange={(e) => setFilter((f) => ({ ...f, limit: Number(e.target.value), page: 1 }))}
+                            style={{ width: 'auto', margin: 0, padding: '4px 8px', fontSize: '0.75rem' }}
+                            title="Baris per halaman"
+                          >
+                            {[25, 50, 100].map((n) => <option key={n} value={n}>{n}/hal</option>)}
+                          </select>
                           <button
                             className="btn btn-ghost"
                             type="button"

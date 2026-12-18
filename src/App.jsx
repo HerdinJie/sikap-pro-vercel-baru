@@ -292,7 +292,7 @@ function Dashboard({ startup, goTo }) {
   )
 }
 
-function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack, onPublik }) {
+function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack, onPublik, sessionErr }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPass, setShowPass] = useState(false)
@@ -392,6 +392,11 @@ function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack, o
             </p>
           </div>
 
+          {sessionErr && (
+            <p className="err" style={{ marginBottom: 12, fontSize: '0.85rem' }}>
+              <i className="fas fa-clock"></i> {sessionErr}
+            </p>
+          )}
           {appInfoErr && <p className="err">Gagal memuat info aplikasi: {appInfoErr}</p>}
 
           {otp ? (
@@ -527,6 +532,26 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  // Auto-logout idle 15 menit (menyamakan perilaku GAS).
+  useEffect(() => {
+    if (!user) return
+    let terakhir = Date.now()
+    const tandai = () => { terakhir = Date.now() }
+    const evs = ['mousemove', 'keydown', 'click', 'touchstart', 'scroll']
+    evs.forEach((x) => document.addEventListener(x, tandai, { passive: true }))
+    const timer = setInterval(() => {
+      if (Date.now() - terakhir < 15 * 60 * 1000) return
+      api.clearToken()
+      setStartup(null)
+      setActive('dashboard')
+      setSessionErr('Sesi berakhir karena tidak ada aktivitas selama 15 menit. Silakan masuk kembali.')
+    }, 30000)
+    return () => {
+      evs.forEach((x) => document.removeEventListener(x, tandai))
+      clearInterval(timer)
+    }
+  }, [user])
+
   // Pencarian global (topbar) → backend searchAllModules, debounce 350ms.
   useEffect(() => {
     const kw = searchQ.trim()
@@ -650,6 +675,7 @@ export default function App() {
         onVerifyOtp={handleVerifyOtp}
         onBack={() => setOtp(null)}
         onPublik={() => { window.location.hash = '#/publik' }}
+        sessionErr={sessionErr}
       />
     )
   }

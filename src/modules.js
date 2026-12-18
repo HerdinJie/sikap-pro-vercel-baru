@@ -699,6 +699,39 @@ const AKSI_PROGRAM = {
   detail: { kind: 'program', label: 'Detail', icon: 'fas fa-eye' },
 }
 
+// ---------------- Administrasi: Pengumuman & Produk Hukum ----------------
+const PENGUMUMAN_FIELDS = [
+  { key: 'judul', label: 'Judul', required: true, full: true },
+  { key: 'isi', label: 'Isi Pengumuman', type: 'textarea', required: true, full: true, rows: 5 },
+  { key: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date' },
+  { key: 'tanggal_selesai', label: 'Tanggal Selesai', type: 'date' },
+  { key: 'prioritas', label: 'Prioritas', type: 'select', options: ['Biasa', 'Penting', 'Mendesak'] },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+]
+const AKSI_PENGUMUMAN = {
+  tambah: { kind: 'form', label: 'Tambah Pengumuman', title: 'Tambah Pengumuman', module: 'tambahPengumuman', fields: PENGUMUMAN_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Pengumuman', module: 'editPengumuman', fields: PENGUMUMAN_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPengumuman', confirm: (row) => `Hapus pengumuman "${row.JUDUL || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const PRODUK_HUKUM_FIELDS = [
+  { key: 'jenis', label: 'Jenis', type: 'select', options: ['Perkam', 'Perkakam', 'SK Kepala Kampung', 'Peraturan Lainnya'] },
+  { key: 'nomor', label: 'Nomor' },
+  { key: 'tahun', label: 'Tahun' },
+  { key: 'tanggal_ditetapkan', label: 'Tanggal Ditetapkan', type: 'date' },
+  { key: 'tentang', label: 'Tentang', required: true, full: true },
+  { key: 'status', label: 'Status', type: 'select', options: ['Berlaku', 'Dicabut', 'Draft'] },
+  { key: 'ringkasan', label: 'Ringkasan', type: 'textarea', full: true, rows: 3 },
+  { key: 'dasar_hukum', label: 'Dasar Hukum', type: 'textarea', full: true, rows: 2 },
+  { key: 'link_pdf', label: 'Link PDF', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_PRODUK_HUKUM = {
+  tambah: { kind: 'form', label: 'Tambah Produk Hukum', title: 'Tambah Produk Hukum', module: 'tambahProdukHukum', fields: PRODUK_HUKUM_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Produk Hukum', module: 'editProdukHukum', fields: PRODUK_HUKUM_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusProdukHukum', confirm: (row) => `Hapus produk hukum "${row.TENTANG || row.NOMOR || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -814,11 +847,11 @@ export const MODULES = {
       tab('tamu', 'Buku Tamu', 'fas fa-user-friends', 'bukuTamu', { filters: [SEARCH], actions: [AKSI_TAMU.edit, AKSI_TAMU.hapus], create: AKSI_TAMU.tambah }),
       tab('ekspedisi', 'Agenda Ekspedisi', 'fas fa-paper-plane', 'ekspedisi', { filters: [SEARCH], actions: [AKSI_EKSPEDISI.edit, AKSI_EKSPEDISI.hapus], create: AKSI_EKSPEDISI.tambah }),
       tab('inventaris', 'Inventaris', 'fas fa-warehouse', 'inventaris', { filters: [SEARCH], actions: [AKSI_INVENTARIS.edit, AKSI_INVENTARIS.hapus], create: AKSI_INVENTARIS.tambah }),
-      tab('hukum', 'Produk Hukum', 'fas fa-gavel', 'produkHukum', { filters: [SEARCH] }),
+      tab('hukum', 'Produk Hukum', 'fas fa-gavel', 'produkHukum', { filters: [SEARCH], actions: [AKSI_PRODUK_HUKUM.edit, AKSI_PRODUK_HUKUM.hapus], create: AKSI_PRODUK_HUKUM.tambah }),
       tab('pemerintahan', 'Pemerintahan', 'fas fa-landmark', 'pemerintahan', { filters: [SEARCH], actions: [AKSI_PEM_PROFIL.edit, AKSI_PEM_PROFIL.hapus], create: AKSI_PEM_PROFIL.tambah }),
       tab('lkd', 'Register LKD', 'fas fa-users-rectangle', 'registerLKD', { filters: [SEARCH], actions: [AKSI_LKD.edit, AKSI_LKD.hapus], create: AKSI_LKD.tambah }),
       tab('absensi', 'Absensi', 'fas fa-user-check', 'absensi', { filters: [SEARCH] }),
-      tab('pengumuman', 'Pengumuman', 'fas fa-bullhorn', 'pengumuman', { filters: [SEARCH] }),
+      tab('pengumuman', 'Pengumuman', 'fas fa-bullhorn', 'pengumuman', { filters: [SEARCH], actions: [AKSI_PENGUMUMAN.edit, AKSI_PENGUMUMAN.hapus], create: AKSI_PENGUMUMAN.tambah }),
     ],
   },
 

@@ -446,7 +446,15 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         return
       }
       if (action.openPdf) bukaPdfHasil(r)
-      setNotice({ type: 'ok', text: `${action.label || 'Simpan'}: ${r.message || 'berhasil.'}` })
+      let catatanEkstra = ''
+      if (action.after) {
+        try {
+          await action.after(values, r)
+        } catch (eAfter) {
+          catatanEkstra = ' (catatan: ' + (eAfter.message || eAfter) + ')'
+        }
+      }
+      setNotice({ type: 'ok', text: `${action.label || 'Simpan'}: ${r.message || 'berhasil.'}${catatanEkstra}` })
       setFormState(null)
       setReloadKey((k) => k + 1)
     } catch (e) {

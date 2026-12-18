@@ -296,6 +296,12 @@ const PENDUDUK_TAMBAH_FIELDS = [
   { key: 'nomor_kk', label: 'Nomor KK' },
   { key: 'alamat', label: 'Alamat Lengkap', full: true },
   { key: 'keterangan', label: 'Keterangan', full: true },
+  { key: 'golongan_darah', label: 'Golongan Darah', type: 'select', options: ['', 'A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Tidak Tahu'] },
+  { key: 'tanggal_perkawinan', label: 'Tanggal Perkawinan', type: 'date' },
+  { key: 'nik_ayah', label: 'NIK Ayah' },
+  { key: 'nama_ayah', label: 'Nama Ayah' },
+  { key: 'nik_ibu', label: 'NIK Ibu' },
+  { key: 'nama_ibu', label: 'Nama Ibu' },
 ]
 
 const AKSI_PENDUDUK = {
@@ -306,7 +312,24 @@ const AKSI_PENDUDUK = {
       { module: 'pendudukEkstensi', label: 'Data Ekstensi (gol. darah, orang tua, paspor)', filter: (row) => ({ nik: row.NIK }) },
     ],
   },
-  tambah: { kind: 'form', label: 'Tambah Penduduk', title: 'Tambah Penduduk Baru', module: 'tambahPenduduk', fields: PENDUDUK_TAMBAH_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan Penduduk' },
+  tambah: {
+    kind: 'form', label: 'Tambah Penduduk', title: 'Tambah Penduduk Baru', module: 'tambahPenduduk', fields: PENDUDUK_TAMBAH_FIELDS, submitLabel: 'Simpan Penduduk',
+    payload: (v) => ({ data: v }),
+    after: async (v) => {
+      const data = {
+        golongan_darah: v.golongan_darah || '',
+        nik_ayah: v.nik_ayah || '',
+        nama_ayah: v.nama_ayah || '',
+        nik_ibu: v.nik_ibu || '',
+        nama_ibu: v.nama_ibu || '',
+        tanggal_perkawinan: v.tanggal_perkawinan || '',
+      }
+      if (!Object.values(data).some((x) => String(x).trim())) return
+      const res = await api.moduleWrite('simpanEkstensiPenduduk', { nik: v.nik, data })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'Gagal menyimpan data ekstensi')
+    },
+  },
   edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Data Penduduk', module: 'updatePenduduk', fields: PENDUDUK_FIELDS, payload: (v, row) => ({ nik: row.NIK, data: v }), submitLabel: 'Simpan Perubahan' },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPenduduk', confirm: (row) => `Hapus permanen ${row['Nama Lengkap/Panggilan'] || ''} (${row.NIK})? Tindakan ini tidak bisa dibatalkan.`, payload: (row) => ({ nik: row.NIK }) },
 }

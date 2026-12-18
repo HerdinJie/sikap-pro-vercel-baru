@@ -1269,6 +1269,13 @@ export const MODULES = {
       { id: 'buat-surat', label: 'Buat Surat Baru', icon: 'fas fa-file-pen', kind: 'surat-builder' },
       tab('arsip-surat', 'Arsip Surat', 'fas fa-folder-open', 'surat', { columns: COLS.surat, filters: [SEARCH, { key: 'status_mode', label: 'Status', type: 'select', options: ['', 'DRAFT', 'REVISI', 'MENUNGGU_SEKDES', 'MENUNGGU_KADES', 'SELESAI'] }] }),
       tab('draft-surat', 'Draft & Menunggu', 'fas fa-hourglass-half', 'surat', { columns: COLS.surat, fixedFilter: { status_mode: 'DRAFT' }, actions: [AKSI_SURAT.kirim] }),
+      tab('antri-warga', 'Antri Surat Warga', 'fas fa-calendar-check', 'antriWarga', {
+        filters: [{ key: 'status', label: 'Status', type: 'select', options: ['', 'Menunggu', 'Selesai', 'Batal'] }],
+        actions: [
+          { kind: 'module', label: 'Tandai Selesai', icon: 'fas fa-check', module: 'setStatusAntri', confirm: 'Tandai antrian ini selesai?', payload: (r) => ({ id: r.ID, status: 'Selesai' }), show: (r) => String(r.STATUS || '') === 'Menunggu' },
+          { kind: 'module', label: 'Batalkan', icon: 'fas fa-times', module: 'setStatusAntri', confirm: 'Batalkan antrian ini?', payload: (r) => ({ id: r.ID, status: 'Batal' }), show: (r) => String(r.STATUS || '') === 'Menunggu' },
+        ],
+      }),
       tab('approval', 'Approval', 'fas fa-clipboard-check', 'surat', {
         columns: COLS.surat,
         fixedFilter: { status_mode: 'MENUNGGU_SEKDES' },

@@ -2134,6 +2134,7 @@ export const MODULES = {
   aset_desa: {
     tabs: [
       tab('data', 'Data Aset', 'fas fa-building', 'aset', { filters: [SEARCH], actions: [AKSI_ASET_DESA.edit, { kind: 'qr', label: 'QR Verifikasi', icon: 'fas fa-qrcode', title: 'QR Aset Desa', url: (row) => `${window.location.origin}${window.location.pathname}#/verify-aset-desa?id=${encodeURIComponent(row.ID)}` }, AKSI_MAINTENANCE_ASET.tambah, AKSI_PEMINJAMAN_ASET.tambah, AKSI_ASET_DESA.hapus], create: AKSI_ASET_DESA.tambah }),
+      { id: 'batas-wilayah', label: 'Batas Wilayah', icon: 'fas fa-draw-polygon', kind: 'peta-batas' },
       tab('mutasi', 'Log Mutasi', 'fas fa-exchange-alt', 'asetMutasi', { filters: [SEARCH], actions: [AKSI_MUTASI_ASET.hapus], create: AKSI_MUTASI_ASET.tambah }),
       tab('disposal', 'Penghapusan', 'fas fa-trash-alt', 'asetDisposal', { filters: [SEARCH], actions: [AKSI_DISPOSAL_ASET.hapus], create: AKSI_DISPOSAL_ASET.tambah }),
       { id: 'peta', label: 'Peta Aset', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'asetDesaPeta' }, simple: true },

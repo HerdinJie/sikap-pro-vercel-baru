@@ -1571,6 +1571,35 @@ const AKSI_SUMBER_DANA = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusSumberDana', confirm: (row) => `Hapus sumber dana ${row.NAMA_SUMBER || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Keuangan: RAB ----------------
+const RAB_KEGIATAN_FIELDS = [
+  { key: 'rab_tahun', label: 'Tahun', type: 'number' },
+  { key: 'sumber_dana', label: 'Sumber Dana' },
+  { key: 'nama_bidang', label: 'Bidang' },
+  { key: 'nama_sub_bidang', label: 'Sub Bidang' },
+  { key: 'kode_kegiatan', label: 'Kode Kegiatan' },
+  { key: 'nama_kegiatan', label: 'Nama Kegiatan', required: true, full: true },
+  { key: 'lokasi_kegiatan', label: 'Lokasi', full: true },
+  { key: 'waktu_pelaksanaan', label: 'Waktu Pelaksanaan' },
+  { key: 'pelaksana_kegiatan', label: 'Pelaksana' },
+  { key: 'output_keluaran', label: 'Output / Keluaran', full: true },
+  { key: 'total_pagu', label: 'Total Pagu (Rp)', type: 'number' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Draft', 'Disahkan', 'Revisi'] },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_RAB_KEGIATAN = {
+  tambah: { kind: 'form', label: 'Tambah Kegiatan RAB', title: 'Tambah Kegiatan RAB', module: 'tambahRABKegiatan', fields: RAB_KEGIATAN_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Kegiatan RAB', module: 'editRABKegiatan', fields: RAB_KEGIATAN_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusRABKegiatan', confirm: (row) => `Hapus kegiatan RAB "${row.NAMA_KEGIATAN || ''}"?`, payload: (row) => ({ id: row.ID }) },
+  detail: {
+    kind: 'detail', label: 'Rincian', icon: 'fas fa-eye', title: 'Rincian RAB',
+    reads: [
+      { module: 'rabItem', label: 'Item RAB', filter: (row) => ({ id: row.ID }) },
+      { module: 'rabRealisasi', label: 'Realisasi', filter: (row) => ({ id: row.ID }) },
+    ],
+  },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1796,6 +1825,7 @@ export const MODULES = {
           },
         ],
       }),
+      tab('rab', 'RAB', 'fas fa-clipboard-list', 'rabKegiatan', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_RAB_KEGIATAN.detail, AKSI_RAB_KEGIATAN.edit, AKSI_RAB_KEGIATAN.hapus], create: AKSI_RAB_KEGIATAN.tambah }),
       tab('spp', 'SPP & SPJ', 'fas fa-file-signature', 'spp', {
         columns: [
           ['NO_SPP', 'No SPP'],
@@ -1891,6 +1921,11 @@ export const MODULES = {
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'posyanduDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('dashboard-kesehatan', 'Dashboard Kesehatan', 'fas fa-heart-pulse', 'posyanduKesehatanDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('imunisasi', 'Imunisasi', 'fas fa-syringe', 'imunisasiScan', { kind: 'stats' }),
+      tab('dash-pu', 'Laporan PU', 'fas fa-helmet-safety', 'posyanduPUDash', { kind: 'stats' }),
+      tab('dash-pendidikan', 'Laporan Pendidikan', 'fas fa-graduation-cap', 'posyanduPendDash', { kind: 'stats' }),
+      tab('dash-perumahan', 'Laporan Perumahan', 'fas fa-house', 'posyanduRumahDash', { kind: 'stats' }),
+      tab('dash-sosial', 'Laporan Sosial', 'fas fa-hands-helping', 'posyanduSosialDash', { kind: 'stats' }),
+      tab('dash-trantibum', 'Laporan Trantibum', 'fas fa-shield-halved', 'posyanduTrantDash', { kind: 'stats' }),
       tab('balita', 'Data Balita', 'fas fa-baby', 'posyanduBalita', { filters: [SEARCH], actions: [AKSI_BALITA.edit, AKSI_BALITA.hapus], create: AKSI_BALITA.tambah }),
       tab('pengukuran', 'Pengukuran', 'fas fa-ruler-vertical', 'posyanduUkur', { filters: [SEARCH], actions: [AKSI_PENGUKURAN.edit, AKSI_PENGUKURAN.hapus], create: AKSI_PENGUKURAN.tambah }),
       tab('ibuhamil', 'Ibu Hamil', 'fas fa-person-pregnant', 'posyanduHamil', { filters: [SEARCH], actions: [AKSI_IBU_HAMIL.edit, AKSI_IBU_HAMIL.hapus], create: AKSI_IBU_HAMIL.tambah }),

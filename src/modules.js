@@ -1776,6 +1776,23 @@ const AKSI_PIUTANG_BUMDES = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPiutangBumdes', confirm: (row) => `Hapus piutang dari ${row.DARI || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Perjalanan Dinas: laporan ----------------
+const LAPORAN_PERJADIN_FIELDS = [
+  { key: 'hasil', label: 'Hasil Kegiatan', type: 'textarea', required: true, full: true, rows: 4 },
+  { key: 'masalah', label: 'Masalah', type: 'textarea', full: true, rows: 3 },
+  { key: 'solusi', label: 'Solusi', type: 'textarea', full: true, rows: 3 },
+  { key: 'saran', label: 'Saran', type: 'textarea', full: true, rows: 3 },
+]
+const AKSI_LAPORAN_PERJADIN = {
+  isi: {
+    kind: 'form', label: 'Isi Laporan', icon: 'fas fa-file-signature', title: 'Laporan Perjalanan Dinas',
+    module: 'simpanLaporanPerjadin',
+    fields: LAPORAN_PERJADIN_FIELDS,
+    payload: (v, row) => ({ data: { id_spt: row.ID, hasil: v.hasil, masalah: v.masalah, solusi: v.solusi, saran: v.saran } }),
+    submitLabel: 'Simpan Laporan',
+  },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1939,6 +1956,7 @@ export const MODULES = {
         create: AKSI_SPT.tambah,
         actions: [{ kind: 'delete', label: 'Hapus SPT', icon: 'fas fa-trash', module: 'hapusSptPerjadin', confirm: (row) => `Hapus SPT ${row.NO_SURAT || row.ID || ''}? File PDF terkait juga dihapus.`, payload: (row) => ({ id: row.ID }) }],
       }),
+      tab('laporan', 'Laporan Perjalanan', 'fas fa-book-open', 'perjadinSpt', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_LAPORAN_PERJADIN.isi] }),
       tab('pegawai', 'Data Pegawai', 'fas fa-users', 'masterPegawai', { filters: [SEARCH], actions: [AKSI_PEGAWAI.edit, AKSI_PEGAWAI.hapus], create: AKSI_PEGAWAI.tambah }),
     ],
   },

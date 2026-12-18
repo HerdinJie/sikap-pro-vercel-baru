@@ -21,7 +21,7 @@ export default function RabItems({ row, onClose }) {
   const [realisasi, setRealisasi] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [formOpen, setFormOpen] = useState(false)
+  const [formItem, setFormItem] = useState(null)
   const [busy, setBusy] = useState(false)
 
   async function muat() {
@@ -49,14 +49,17 @@ export default function RabItems({ row, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [row.ID])
 
-  async function tambah(values) {
+  async function simpanItem(values) {
     setBusy(true)
     try {
-      const res = await api.moduleWrite('tambahRABItem', { data: { kegiatan_id: row.ID, ...values } })
+      const isEdit = !!(formItem && formItem.ID)
+      const res = isEdit
+        ? await api.moduleWrite('editRABItem', { id: formItem.ID, data: values })
+        : await api.moduleWrite('tambahRABItem', { data: { kegiatan_id: row.ID, ...values } })
       const r = res.result || {}
       if (r.success === false) throw new Error(r.message || 'Gagal menyimpan item')
-      toastSuccess('Item RAB ditambahkan.')
-      setFormOpen(false)
+      toastSuccess(isEdit ? 'Item RAB diperbarui.' : 'Item RAB ditambahkan.')
+      setFormItem(null)
       await muat()
     } catch (e) {
       toastError(e.message || String(e))
@@ -97,7 +100,7 @@ export default function RabItems({ row, onClose }) {
               Total item: <strong>{fmtRp(total)}</strong>
               {realisasi && realisasi.total_realisasi !== undefined ? ` · Realisasi: ${fmtRp(realisasi.total_realisasi)}` : ''}
             </div>
-            <button className="btn btn-primary" type="button" onClick={() => setFormOpen(true)}>
+            <button className="btn btn-primary" type="button" onClick={() => setFormItem({})}>
               <i className="fas fa-plus"></i> Tambah Item
             </button>
           </div>
@@ -121,7 +124,10 @@ export default function RabItems({ row, onClose }) {
                       <td>{it.SATUAN}</td>
                       <td style={{ textAlign: 'right' }}>{fmtRp(it.HARGA_SATUAN)}</td>
                       <td style={{ textAlign: 'right', fontWeight: 700 }}>{fmtRp(it.JUMLAH)}</td>
-                      <td>
+                      <td className="row-actions">
+                        <button className="btn btn-ghost btn-icon-only" type="button" title="Edit" onClick={() => setFormItem(it)}>
+                          <i className="fas fa-edit"></i>
+                        </button>
                         <button className="btn btn-ghost btn-icon-only" type="button" title="Hapus" onClick={() => hapus(it.ID)}>
                           <i className="fas fa-trash" style={{ color: 'var(--danger)' }}></i>
                         </button>
@@ -138,14 +144,16 @@ export default function RabItems({ row, onClose }) {
         </div>
       </div>
 
-      {formOpen && (
+      {formItem && (
         <FormModal
-          title="Tambah Item RAB"
+          key={formItem.ID || 'baru'}
+          title={formItem.ID ? 'Edit Item RAB' : 'Tambah Item RAB'}
           fields={ITEM_FIELDS}
+          initial={Object.fromEntries(ITEM_FIELDS.map((f) => [f.key, formItem[f.key.toUpperCase()] ?? '']))}
           busy={busy}
-          submitLabel="Simpan Item"
-          onSubmit={tambah}
-          onClose={() => setFormOpen(false)}
+          submitLabel={formItem.ID ? 'Update Item' : 'Simpan Item'}
+          onSubmit={simpanItem}
+          onClose={() => setFormItem(null)}
         />
       )}
     </div>

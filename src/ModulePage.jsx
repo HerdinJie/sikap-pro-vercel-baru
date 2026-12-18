@@ -92,6 +92,7 @@ function MetaStats({ meta, depth = 0 }) {
   )
   const scalar = entries.filter(([, v]) => typeof v !== 'object')
   const nested = entries.filter(([, v]) => typeof v === 'object' && !Array.isArray(v))
+  const arrays = Object.entries(meta).filter(([, v]) => Array.isArray(v) && v.length)
   return (
     <>
       {scalar.length > 0 && (
@@ -108,6 +109,27 @@ function MetaStats({ meta, depth = 0 }) {
         <div className="card" key={k} style={{ marginBottom: 'var(--s-md)' }}>
           <h3 style={{ textTransform: 'capitalize' }}>{prettify(k)}</h3>
           <MetaStats meta={v} depth={depth + 1} />
+        </div>
+      ))}
+      {arrays.slice(0, 8).map(([k, v]) => (
+        <div className="card" key={k} style={{ marginBottom: 'var(--s-md)' }}>
+          <h3 style={{ textTransform: 'capitalize' }}>{prettify(k)}</h3>
+          {v[0] && typeof v[0] === 'object' ? (
+            <div className="table-wrapper" style={{ margin: 0 }}>
+              <table className="data-table">
+                <thead>
+                  <tr>{Object.keys(v[0]).slice(0, 6).map((c) => <th key={c}>{prettify(c)}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {v.slice(0, 50).map((row, i) => (
+                    <tr key={i}>{Object.keys(v[0]).slice(0, 6).map((c) => <td key={c}>{fmt(c, row[c])}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="muted">{v.join(' · ')}</p>
+          )}
         </div>
       ))}
     </>

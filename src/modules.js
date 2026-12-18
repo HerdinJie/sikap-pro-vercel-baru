@@ -1175,6 +1175,12 @@ export const MODULES = {
         create: AKSI_APB.tambah,
       }),
       { id: 'rak', label: 'RAK', icon: 'fas fa-calendar-alt', kind: 'rak-editor' },
+      tab('pembantu', 'Buku Pembantu', 'fas fa-bookmark', 'keuangan', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'sumber', label: 'Sumber Dana', type: 'text' }] }),
+      tab('laporan', 'Laporan Keuangan', 'fas fa-file-invoice', 'lapKeuBulanan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('lra', 'Laporan LRA', 'fas fa-scale-balanced', 'lapLRA', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('snapshot', 'Snapshot Saldo', 'fas fa-camera', 'snapshotList', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('rekonsiliasi', 'Rekonsiliasi Bank', 'fas fa-university', 'rekonList', { fixedFilter: { status: 'all' } }),
+      tab('tutupbuku', 'Tutup Buku', 'fas fa-lock', 'pkStatus', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('spp', 'SPP & SPJ', 'fas fa-file-signature', 'spp', {
         columns: [
           ['NO_SPP', 'No SPP'],

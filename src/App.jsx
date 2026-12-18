@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import { toastInfo } from './ui.jsx'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
+import { BarCard, DoughnutCard } from './Charts.jsx'
 import ModulePage from './ModulePage.jsx'
 import PublikPage from './PublikPage.jsx'
 import WargaPage from './WargaPage.jsx'
@@ -11,26 +12,6 @@ import KiosK from './KiosK.jsx'
 import VerifyPage from './VerifyPage.jsx'
 import ReportPublikPage from './ReportPublikPage.jsx'
 import PantauPage from './PantauPage.jsx'
-
-function BarChart({ data, title, limit = 8 }) {
-  const entries = Object.entries(data || {}).slice(0, limit)
-  const max = Math.max(1, ...entries.map(([, v]) => Number(v) || 0))
-  if (!entries.length) return null
-  return (
-    <div className="card chart-card">
-      <h3>{title}</h3>
-      {entries.map(([label, value]) => (
-        <div className="bar-row" key={label}>
-          <span className="bar-label" title={label}>{label}</span>
-          <div className="bar-track">
-            <div className="bar-fill" style={{ width: `${((Number(value) || 0) / max) * 100}%` }} />
-          </div>
-          <strong>{Number(value || 0).toLocaleString('id-ID')}</strong>
-        </div>
-      ))}
-    </div>
-  )
-}
 
 function Dashboard({ startup, goTo }) {
   const dashboard = startup?.dashboard?.success ? startup.dashboard : null
@@ -251,10 +232,10 @@ function Dashboard({ startup, goTo }) {
       )}
 
       <div className="chart-grid">
-        <BarChart data={stats.umur} title="Distribusi Penduduk Berdasarkan Umur" />
-        <BarChart data={stats.rt} title="Distribusi Penduduk Berdasarkan RT" />
-        <BarChart data={stats.status_kawin} title="Status Perkawinan" limit={6} />
-        <BarChart data={stats.pekerjaan} title="Pekerjaan Teratas" limit={6} />
+        <BarCard data={stats.umur} title="Distribusi Penduduk Berdasarkan Umur" />
+        <BarCard data={stats.rt} title="Distribusi Penduduk Berdasarkan RT" />
+        <DoughnutCard data={stats.status_kawin} title="Status Perkawinan" limit={6} />
+        <BarCard data={stats.pekerjaan} title="Pekerjaan Teratas" limit={6} horizontal />
       </div>
 
       <div className="two-col">

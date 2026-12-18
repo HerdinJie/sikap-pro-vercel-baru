@@ -7,6 +7,7 @@ import WargaPage from './WargaPage.jsx'
 import DisplayTV from './DisplayTV.jsx'
 import DashboardTV from './DashboardTV.jsx'
 import KiosK from './KiosK.jsx'
+import VerifyPage from './VerifyPage.jsx'
 
 function BarChart({ data, title, limit = 8 }) {
   const entries = Object.entries(data || {}).slice(0, limit)
@@ -659,6 +660,11 @@ export default function App() {
   }
 
   if (!user) {
+    const ke = (path) => hash.indexOf(path) === 0
+    const balik = () => { window.location.hash = '' }
+    if (ke('#/verify-aset-warga')) return <VerifyPage mode="warga" onMasuk={balik} />
+    if (ke('#/verify-aset-desa')) return <VerifyPage mode="desa" onMasuk={balik} />
+    if (ke('#/verify')) return <VerifyPage mode="surat" onMasuk={balik} />
     if (hash.indexOf('#/kiosk') === 0) {
       return <KiosK onMasuk={() => { window.location.hash = '' }} />
     }

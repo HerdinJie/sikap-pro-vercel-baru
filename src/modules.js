@@ -311,6 +311,7 @@ const AKSI_PENDUDUK = {
     reads: [
       { module: 'pendudukByNik', label: 'Data Penduduk', filter: (row) => ({ nik: row.NIK }) },
       { module: 'pendudukEkstensi', label: 'Data Ekstensi (gol. darah, orang tua, paspor)', filter: (row) => ({ nik: row.NIK }) },
+      { module: 'profilWarga', label: 'Profil 360 Warga (keluarga, aset, bansos, surat, desil)', filter: (row) => ({ nik: row.NIK }) },
     ],
   },
   tambah: {

@@ -1872,7 +1872,7 @@ export const MODULES = {
       tab('kegiatan', 'Daftar Kegiatan', 'fas fa-list', 'agenda', {
         columns: COLS.agenda,
         filters: [SEARCH, { key: 'bulan', label: 'Bulan', type: 'number' }, { key: 'tahun', label: 'Tahun', type: 'number' }],
-        actions: [AKSI_AGENDA.edit, AKSI_AGENDA.hapus],
+        actions: [{ kind: 'foto-agenda', label: 'Foto', icon: 'fas fa-images' }, AKSI_AGENDA.edit, AKSI_AGENDA.hapus],
         create: AKSI_AGENDA.tambah,
       }),
       tab('pengumuman', 'Pengumuman', 'fas fa-bullhorn', 'pengumuman', {

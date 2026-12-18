@@ -1690,3 +1690,14 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 .install-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .install-banner-actions .btn { margin: 0; }
 @media (max-width: 520px) { .install-banner-actions { width: 100%; } .install-banner-actions .btn { flex: 1; } }
+
+/* Foto Agenda */
+.foto-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.foto-item { position: relative; aspect-ratio: 1/1; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-hover); }
+.foto-item img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block; }
+.foto-del {
+  position: absolute; top: 4px; right: 4px;
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 0; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.7rem;
+  display: grid; place-items: center;
+}

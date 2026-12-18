@@ -24,6 +24,7 @@ import IntegrasiPanel from './IntegrasiPanel.jsx'
 import PetaBatas from './PetaBatas.jsx'
 import BukuTabungan from './BukuTabungan.jsx'
 import FotoAgenda from './FotoAgenda.jsx'
+import AnggotaKK from './AnggotaKK.jsx'
 import AiQuery from './AiQuery.jsx'
 import QrModal from './QrModal.jsx'
 import GrafikTumbuh from './GrafikTumbuh.jsx'
@@ -347,6 +348,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [chartRow, setChartRow] = useState(null)
   const [bukuRow, setBukuRow] = useState(null)
   const [fotoRow, setFotoRow] = useState(null)
+  const [anggotaRow, setAnggotaRow] = useState(null)
   const [programRow, setProgramRow] = useState(null)
   const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
@@ -540,6 +542,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'foto-agenda') {
       setFotoRow(row)
+      return
+    }
+    if (a.kind === 'anggota-kk') {
+      setAnggotaRow(row)
       return
     }
     if (a.kind === 'program') {
@@ -1078,6 +1084,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {bukuRow && <BukuTabungan row={bukuRow} onClose={() => setBukuRow(null)} />}
 
       {fotoRow && <FotoAgenda row={fotoRow} onClose={() => setFotoRow(null)} />}
+
+      {anggotaRow && <AnggotaKK row={anggotaRow} onClose={() => setAnggotaRow(null)} />}
 
       {suratEditRow && (
         <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setSuratEditRow(null)}>

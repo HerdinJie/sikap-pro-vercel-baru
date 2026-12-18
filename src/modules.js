@@ -2043,7 +2043,7 @@ export const MODULES = {
   // ---------------- Kependudukan ----------------
   penduduk: {
     tabs: [
-      tab('kartu-keluarga', 'Kartu Keluarga', 'fas fa-house', 'kartuKeluarga', { filters: [SEARCH] }),
+      tab('kartu-keluarga', 'Kartu Keluarga', 'fas fa-house', 'kartuKeluarga', { filters: [SEARCH], actions: [{ kind: 'anggota-kk', label: 'Kelola Anggota', icon: 'fas fa-users' }] }),
       tab('buku-mutasi', 'Buku Mutasi', 'fas fa-exchange-alt', 'peristiwa', { filters: [SEARCH] }),
       tab('kia', 'KIA Terdaftar', 'fas fa-id-card', 'kiaList', { filters: [SEARCH] }),
       tab('kia-belum', 'Anak Belum KIA', 'fas fa-user-clock', 'kiaBelum', { filters: [SEARCH] }),

@@ -1743,3 +1743,9 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 }
 .data-table th.aksi-sticky { background: var(--bg-hover); z-index: 3; }
 .data-table tbody tr:hover td.aksi-sticky { background: var(--bg-hover); }
+
+/* Nilai statistik panjang tidak meluber dari kartu */
+.stat-card strong, .stat-value { overflow-wrap: anywhere; word-break: break-word; }
+.stat-card { min-width: 0; }
+.tpl-card-title, .setting-label strong { overflow-wrap: anywhere; }
+.data-table td .badge-soft { white-space: nowrap; }

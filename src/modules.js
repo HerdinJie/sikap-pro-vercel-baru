@@ -1693,12 +1693,19 @@ export const MODULES = {
   // ---------------- Agenda ----------------
   agenda: {
     tabs: [
+      { id: 'kalender', label: 'Kalender', icon: 'fas fa-calendar-days', kind: 'agenda-kalender' },
       tab('kegiatan', 'Daftar Kegiatan', 'fas fa-list', 'agenda', {
         columns: COLS.agenda,
         filters: [SEARCH, { key: 'bulan', label: 'Bulan', type: 'number' }, { key: 'tahun', label: 'Tahun', type: 'number' }],
         actions: [AKSI_AGENDA.edit, AKSI_AGENDA.hapus],
         create: AKSI_AGENDA.tambah,
       }),
+      tab('pengumuman', 'Pengumuman', 'fas fa-bullhorn', 'pengumuman', {
+        filters: [SEARCH],
+        actions: [AKSI_PENGUMUMAN.edit, AKSI_PENGUMUMAN.hapus],
+        create: AKSI_PENGUMUMAN.tambah,
+      }),
+      { id: 'dokumentasi', label: 'Dokumentasi', icon: 'fas fa-images', kind: 'agenda-dokumentasi' },
     ],
   },
 

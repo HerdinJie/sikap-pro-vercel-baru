@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from './api.js'
+import { cetakStruk } from './struk.js'
 
 const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID')
 
@@ -19,6 +20,8 @@ export default function PosKasir() {
   const [unitPilih, setUnitPilih] = useState('')
   const [tutupOpen, setTutupOpen] = useState(false)
   const [uangFisik, setUangFisik] = useState('')
+  const [bukti, setBukti] = useState(null)
+  const [waBusy, setWaBusy] = useState(false)
 
   async function muat() {
     setLoading(true)
@@ -123,23 +126,77 @@ export default function PosKasir() {
     setError('')
     setNotice('')
     try {
-      const res = await api.moduleWrite('transaksiKasir', {
-        payload: {
-          items: cart.map((c) => ({ id: c.id, nama: c.nama, harga: c.harga, qty: c.qty })),
-          metode,
-          catatan,
-        },
-      })
+      const payload = {
+        items: cart.map((c) => ({ id: c.id, nama: c.nama, harga: c.harga, qty: c.qty })),
+        metode,
+        catatan,
+      }
+      if (bukti?.base64) {
+        payload.buktiBayarBase64 = bukti.base64
+        payload.buktiBayarName = bukti.name
+        payload.buktiBayarMime = bukti.mime
+      }
+      const res = await api.moduleWrite('transaksiKasir', { payload })
       const r = res.result || {}
       if (r.success === false) throw new Error(r.message || 'Transaksi gagal')
       setHasil(r)
       setCart([])
       setCatatan('')
+      setBukti(null)
       await muat()
     } catch (e) {
       setError(e.message || String(e))
     } finally {
       setBusy(false)
+    }
+  }
+
+  function pilihBukti(ev) {
+    const file = ev.target.files?.[0]
+    ev.target.value = ''
+    if (!file) return
+    if (file.size > 1024 * 1024) {
+      setError('Bukti bayar maksimal 1 MB.')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '')
+      setBukti({ base64: dataUrl.split(',')[1], name: file.name, mime: file.type || 'image/jpeg' })
+      setError('')
+    }
+    reader.readAsDataURL(file)
+  }
+
+  async function cetakHasil() {
+    const trxId = hasil?.trxId || hasil?.ID
+    if (!trxId) return
+    try {
+      const res = await api.moduleRead('detailKasir', { id: trxId })
+      const r = res.result || {}
+      cetakStruk(r.header || { ID_TRANSAKSI: trxId, TOTAL: hasil?.total }, r.items || [])
+    } catch (e) {
+      setError('Gagal memuat detail struk: ' + (e.message || e))
+    }
+  }
+
+  async function kirimStrukWA() {
+    const trxId = hasil?.trxId || hasil?.ID
+    if (!trxId) return
+    const nomor = window.prompt('Nomor WhatsApp tujuan (contoh 08xxxxxxxxxx):')
+    if (!nomor || !nomor.trim()) return
+    setWaBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const res = await api.moduleWrite('kirimStrukWA', { id: trxId, noWaTujuan: nomor.trim() })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'Gagal mengirim struk')
+      setNotice(r.message || 'Struk dikirim ke WhatsApp.')
+    } catch (e) {
+      setError(e.message || String(e))
+    } finally {
+      setWaBusy(false)
     }
   }
 
@@ -162,7 +219,15 @@ export default function PosKasir() {
           <h3><i className="fas fa-check-circle" style={{ color: 'var(--success)' }}></i> Transaksi Berhasil</h3>
           <div className="kv"><span>ID Transaksi</span><strong>{hasil.trxId || hasil.ID || '-'}</strong></div>
           <div className="kv"><span>Total</span><strong>{fmtRp(hasil.total)}</strong></div>
-          <button className="btn btn-ghost" type="button" style={{ marginTop: 10 }} onClick={() => setHasil(null)}>Tutup</button>
+          <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+            <button className="btn btn-ghost" type="button" onClick={cetakHasil}>
+              <i className="fas fa-print"></i> Cetak Struk
+            </button>
+            <button className="btn btn-ghost" type="button" onClick={kirimStrukWA} disabled={waBusy}>
+              {waBusy ? <><i className="fas fa-spinner fa-spin"></i> Mengirim…</> : <><i className="fab fa-whatsapp"></i> Kirim WA</>}
+            </button>
+            <button className="btn btn-ghost" type="button" onClick={() => setHasil(null)}>Tutup</button>
+          </div>
         </div>
       )}
 
@@ -265,6 +330,21 @@ export default function PosKasir() {
                   <input value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Opsional" />
                 </div>
               </div>
+
+              {metode === 'QRIS' && (
+                <div className="form-field" style={{ marginTop: 10 }}>
+                  <label>Bukti Bayar QRIS (opsional, maks 1 MB)</label>
+                  <input type="file" accept="image/*" onChange={pilihBukti} />
+                  {bukti && (
+                    <div className="muted" style={{ fontSize: '0.72rem', display: 'flex', gap: 8, alignItems: 'center' }}>
+                      {bukti.name}
+                      <button className="btn btn-ghost" type="button" style={{ padding: '1px 6px', minHeight: 22 }} onClick={() => setBukti(null)}>
+                        hapus
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <button className="btn btn-primary" type="button" onClick={bayar} disabled={busy || !cart.length} style={{ marginTop: 12, width: '100%' }}>
                 {busy ? <><i className="fas fa-spinner fa-spin"></i> Memproses…</> : <><i className="fas fa-money-bill-wave"></i> Proses Pembayaran</>}

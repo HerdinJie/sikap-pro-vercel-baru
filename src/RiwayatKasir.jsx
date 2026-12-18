@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from './api.js'
+import { cetakStruk } from './struk.js'
 
 const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID')
 const hariIni = () => new Date().toISOString().slice(0, 10)
@@ -215,7 +216,12 @@ export default function RiwayatKasir() {
               )}
             </div>
             <div className="modal-footer">
-              <button className="btn btn-ghost" type="button" onClick={() => setDetail(null)}>Tutup</button>
+              {!detailLoading && !detail.error && detail.header && (
+                <button className="btn btn-ghost" type="button" onClick={() => cetakStruk(detail.header, detail.items || [])}>
+                  <i className="fas fa-print"></i> Cetak Struk
+                </button>
+              )}
+              <button className="btn btn-primary" type="button" onClick={() => setDetail(null)}>Tutup</button>
             </div>
           </div>
         </div>

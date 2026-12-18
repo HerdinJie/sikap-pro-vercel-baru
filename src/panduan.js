@@ -203,4 +203,130 @@ export const PANDUAN_SECTIONS = [
       'Gunakan tombol Excel di header modul untuk mengunduh data sesuai filter (hingga 5.000 baris).',
     ],
   },
+  {
+    judul: 'Pemerintahan & BPD',
+    isi: [
+      'Perangkat Kampung: catat Kades, Sekdes, Kaur, Kasi, staf lengkap dengan NIK, NIP, jabatan, pendidikan, SK, tupoksi, foto, dan status.',
+      'BPD: daftar anggota Badan Permusyawaratan Desa beserta periode, dapil, komisi, dan SK.',
+      'Sejarah Kampung: kronologi dan milestone dalam bentuk timeline, bisa berstatus Publik atau Draft.',
+    ],
+  },
+  {
+    judul: 'Produk Hukum',
+    isi: [
+      'Mencatat Perkam, Perkakam, SK Kepala Kampung, dan peraturan lain: jenis, nomor, tahun, tentang, tanggal ditetapkan, status, ringkasan, dasar hukum, dan link PDF.',
+      'Dokumen berstatus Berlaku tampil di halaman publik (tab Produk Hukum) bila publikasi aktif.',
+      'Gunakan ringkasan singkat agar warga mudah memahami isi peraturan.',
+    ],
+  },
+  {
+    judul: 'Perjalanan Dinas',
+    isi: [
+      'Data Pegawai: master pegawai (nama, NIK, jabatan, tingkat biaya, status) dipakai form SPT dan absensi.',
+      'SPT & SPD: buat SPT baru dengan tanggal berangkat/kembali, maksud, dasar pelaksanaan, rute, alat angkut, beban anggaran, dan daftar pegawai. Sistem membuat nomor SPT dan SPD per pegawai.',
+      'PDF SPT/SPD dan laporan dibuat backend dari template. ZIP mengunduh semua dokumen sekaligus.',
+      'Laporan: isi hasil, masalah, solusi, saran; dokumentasi maksimal 3 file.',
+    ],
+  },
+  {
+    judul: 'Sumber Dana & APBKam',
+    isi: [
+      'Sumber Dana dikelola per tahun anggaran: kode, nama, saldo awal. APBKam (pagu) diinput per kode rekening standar (BAS) dengan sumber dana.',
+      'Kode rekening 4 = pendapatan, 5 = belanja, 6 = pembiayaan. RAK dan SPP mengikuti pagu ini.',
+      'Master rekening berasal dari Perbup; jangan mengubah kode sembarangan karena semua modul keuangan merujuk ke sana.',
+    ],
+  },
+  {
+    judul: 'SPP & SPJ',
+    isi: [
+      'Alur: Buat SPP (rincian barang + pajak) → Ajukan → Verifikasi Sekdes → Setujui Kades → Cairkan Bendahara (otomatis menulis BKU) → Input SPJ (unggah dokumen).',
+      'Pajak dihitung otomatis: PPN 11%, PPh 22 (1,5% ber-NPWP / 3% tanpa), PPh 23 2%, PPh 4(2). Bruto ≤ Rp2 juta atau rekening pegawai/pembiayaan dibebaskan.',
+      'SPP berstatus Final dikunci dari edit/hapus biasa; aksi kritis memerlukan OTP.',
+      'SPJ: pilih jenis dokumen wajib (SPTB, BAHP, BAST, nota, bukti pajak, dokumentasi), unggah PDF/gambar maks 5 MB, lalu simpan.',
+    ],
+  },
+  {
+    judul: 'RAB',
+    isi: [
+      'Kegiatan RAB terhubung ke bidang/sub bidang dan sumber dana, dengan pagu total.',
+      'Kelola Item per kegiatan: kode rekening, uraian, volume, satuan, harga satuan; jumlah dihitung otomatis.',
+      'Realisasi diambil dari BKU, dibandingkan dengan pagu RAB untuk melihat sisa dan potensi over-budget.',
+    ],
+  },
+  {
+    judul: 'Tutup Buku & OTP',
+    isi: [
+      'Tutup Buku mengunci transaksi BKU dan SPP per bulan. Buka Kunci hanya untuk Sekdes/Admin dengan alasan kuat.',
+      'Kedua aksi memerlukan OTP 6 digit dari Telegram. Kode berlaku 5 menit; jika kanal gagal, kode darurat ditampilkan.',
+      'Pastikan semua SPJ bulan tersebut lengkap sebelum menutup buku.',
+    ],
+  },
+  {
+    judul: 'LRA, Snapshot, dan Rekonsiliasi Bank',
+    isi: [
+      'LRA: realisasi anggaran per rekening (pagu vs realisasi, sisa, persentase). Bisa dicetak PDF.',
+      'Snapshot Saldo: arsip saldo akhir bulan (satu bulan atau setahun). Tidak mengubah BKU.',
+      'Rekonsiliasi: unggah CSV mutasi bank, jalankan Auto Match ke BKU, cocokkan sisanya secara manual.',
+    ],
+  },
+  {
+    judul: 'Analisis & Laporan',
+    isi: [
+      'Pusat Analisis menampilkan Village Health Score, kualitas data, korelasi antar modul, alert prediktif, kepatuhan regulasi, dan benchmark kecamatan.',
+      'Time Machine menelusuri data historis 12 bulan dari snapshot (atau data live bila snapshot belum ada).',
+      'Laporan Eksekutif, Inklusi, Smart Analytics, Demografi, Ekonomi & Aset, Sektor Kampung, BUMDes & Aset, dan Bank Sampah tersedia sebagai sub-tab.',
+      'Ekspor Data mengunduh 25 modul ke Excel; Ekspor SPLP menghasilkan 3 sheet standar Satu Data Indonesia + CSV.',
+    ],
+  },
+  {
+    judul: 'Dashboard TV, Display, dan KiosK',
+    isi: [
+      'Dashboard TV (#/tv): command center untuk TV kantor — antrian, surat hari ini, saldo kas, pembangunan, kependudukan, pengumuman. Refresh 30 detik.',
+      'Display Antrian (#/display): nomor dipanggil raksasa + suara panggilan. Refresh 3 detik. Gunakan tombol bisu bila perlu.',
+      'KiosK (#/kiosk): anjungan untuk warga mengambil nomor antrian atau membuat surat mandiri. Kembali otomatis setelah 90 detik tidak dipakai.',
+    ],
+  },
+  {
+    judul: 'Audit Trail',
+    isi: [
+      'Mencatat aktivitas sistem: waktu, user, aksi, modul, keterangan, NIK terkait, dan IP.',
+      'Bisa difilter per kolom dan diekspor Excel. Hanya SEKDES/ADMIN yang dapat mengaksesnya.',
+      'Periksa berkala untuk aktivitas mencurigakan (login jam ganjil, edit massal, hapus data).',
+    ],
+  },
+  {
+    judul: 'Backup & Restore',
+    isi: [
+      'Backup menyalin seluruh spreadsheet ke Google Drive. Backup lama dibersihkan otomatis sesuai retensi.',
+      'Restore menimpa data saat ini. Pengaman: role SEKDES/ADMIN, password restore, ketik RESTORE, dan konfirmasi; sistem juga membuat safety backup dulu.',
+      'Akun user, log login, dan SETTING tidak ikut dipulihkan agar tidak menimpa konfigurasi terkini.',
+      'Jangan pernah restore dari file backup yang diunggah manual; hanya dari backup yang dibuat sistem ini.',
+    ],
+  },
+  {
+    judul: 'PWA (Install di HP/PC)',
+    isi: [
+      'Banner install muncul setelah beberapa detik; bisa ditutup selama 14 hari.',
+      'iPhone/iPad: buka di Safari → Share → Add to Home Screen.',
+      'Android: menu ⋮ → Install app / Add to Home screen.',
+      'Desktop Chrome/Edge: ikon install di address bar atau menu → Install page as app.',
+    ],
+  },
+  {
+    judul: 'Kode Klasifikasi Surat',
+    isi: [
+      'Penomoran mengikuti Permendagri 83/2022 dan Perbup Berau 41/2024. Format contoh: 001/400.12.2.1/PEM-KPB/X/2026.',
+      'Kode klasifikasi diatur per template di sheet TEMPLATE_SURAT dan bisa disinkronkan lewat menu Keuangan/Surat di GAS.',
+      'Prefix internal (A–E) hanya untuk kategori kiosk; nomor resmi tetap mengikuti kode klasifikasi.',
+    ],
+  },
+  {
+    judul: 'KIA (Kartu Identitas Anak)',
+    isi: [
+      'KIA untuk anak 0–17 tahun. Dua tampilan: anak yang belum punya KIA dan daftar KIA terdaftar.',
+      'Isi nomor KIA, tanggal terbit (masa berlaku dihitung otomatis sesuai Permendagri 2/2016), foto, dan data orang tua.',
+      'Gunakan filter usia (balita, SD, SMP/SMA) saat mendata ulang.',
+    ],
+  },
+
 ]

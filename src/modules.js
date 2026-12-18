@@ -1186,6 +1186,48 @@ const AKSI_PROFIL_BUMDES = {
   simpan: { kind: 'form', label: 'Simpan Profil', icon: 'fas fa-save', title: 'Profil BUMDes', module: 'simpanProfilBumdes', fields: PROFIL_BUMDES_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan Profil' },
 }
 
+// ---------------- Lumbung Pangan ----------------
+async function muatOpsiLumbung() {
+  const res = await api.moduleRead('lumbungKomoditas', { status: 'Aktif' }).catch(() => null)
+  const list = Array.isArray(res?.result) ? res.result : res?.result?.data || []
+  return {
+    komoditas_id: list.map((k) => ({ value: String(k.ID), label: `${k.NAMA || '-'} (${k.SATUAN || ''})` })),
+  }
+}
+
+const KOMODITAS_LUMBUNG_FIELDS = [
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'nama', label: 'Nama Komoditas', required: true },
+  { key: 'satuan', label: 'Satuan' },
+  { key: 'stok_minimum', label: 'Stok Minimum', type: 'number' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+  { key: 'urutan', label: 'Urutan', type: 'number' },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_KOMODITAS_LUMBUNG = {
+  tambah: { kind: 'form', label: 'Tambah Komoditas', title: 'Tambah Komoditas', module: 'tambahKomoditasLumbung', fields: KOMODITAS_LUMBUNG_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Komoditas', module: 'editKomoditasLumbung', fields: KOMODITAS_LUMBUNG_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusKomoditasLumbung', confirm: (row) => `Hapus komoditas ${row.NAMA || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const TRANSAKSI_LUMBUNG_FIELDS = [
+  { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
+  { key: 'jenis', label: 'Jenis', type: 'select', options: ['MASUK', 'KELUAR'], required: true },
+  { key: 'komoditas_id', label: 'Komoditas', type: 'select', options: [], required: true },
+  { key: 'sub_jenis', label: 'Sub Jenis', placeholder: 'mis. Distribusi ke Warga' },
+  { key: 'kuantitas', label: 'Kuantitas', type: 'number', required: true },
+  { key: 'nilai_total', label: 'Nilai Total (Rp)', type: 'number' },
+  { key: 'pihak', label: 'Pihak / Penerima' },
+  { key: 'nik_pihak', label: 'NIK Pihak' },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+  { key: 'bukti_url', label: 'Link Bukti', full: true },
+]
+const AKSI_TRANSAKSI_LUMBUNG = {
+  tambah: { kind: 'form', label: 'Tambah Transaksi', title: 'Tambah Transaksi Lumbung', module: 'tambahTransaksiLumbung', fields: TRANSAKSI_LUMBUNG_FIELDS, prepare: muatOpsiLumbung, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Transaksi Lumbung', module: 'editTransaksiLumbung', fields: TRANSAKSI_LUMBUNG_FIELDS, prepare: muatOpsiLumbung, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusTransaksiLumbung', confirm: (row) => `Hapus transaksi ${row.ID || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1576,8 +1618,8 @@ export const MODULES = {
   lumbung: {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'lumbungDash', { kind: 'stats' }),
-      tab('komoditas', 'Komoditas', 'fas fa-wheat-awn', 'lumbungKomoditas', { filters: [SEARCH] }),
-      tab('transaksi', 'Transaksi', 'fas fa-exchange-alt', 'lumbungTransaksi', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('komoditas', 'Komoditas', 'fas fa-wheat-awn', 'lumbungKomoditas', { filters: [SEARCH], actions: [AKSI_KOMODITAS_LUMBUNG.edit, AKSI_KOMODITAS_LUMBUNG.hapus], create: AKSI_KOMODITAS_LUMBUNG.tambah }),
+      tab('transaksi', 'Transaksi', 'fas fa-exchange-alt', 'lumbungTransaksi', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_TRANSAKSI_LUMBUNG.edit, AKSI_TRANSAKSI_LUMBUNG.hapus], create: AKSI_TRANSAKSI_LUMBUNG.tambah }),
     ],
   },
 

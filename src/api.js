@@ -17,11 +17,11 @@ function setToken(token) {
   else localStorage.removeItem('sikap_token')
 }
 
-async function apiPost(action, body = {}, { requireAuth = false } = {}) {
+async function apiPost(action, body = {}, { requireAuth = false, injectToken = true } = {}) {
   if (!API_ENDPOINT) {
     throw new Error('Endpoint API belum di-set. Isi VITE_API_ENDPOINT atau VITE_API_BASE_URL di .env')
   }
-  const token = getToken()
+  const token = injectToken ? getToken() : ''
   if (requireAuth && !token) {
     const err = new Error('Sesi tidak ada')
     err.code = 'AUTH_MISSING'
@@ -97,6 +97,25 @@ export const api = {
   },
   moduleWrite(module, payload = {}, filter = {}) {
     return apiPost('module.write', { module, payload, filter }, { requireAuth: true })
+  },
+  // Portal Warga: token warga sendiri, jangan pernah menimpa dengan token petugas.
+  wargaLogin(payload) {
+    return apiPost('warga.login', { payload }, { injectToken: false })
+  },
+  wargaRegister(payload) {
+    return apiPost('warga.register', { payload }, { injectToken: false })
+  },
+  wargaVerify(token) {
+    return apiPost('warga.verify', { token }, { injectToken: false })
+  },
+  wargaLogout(token) {
+    return apiPost('warga.logout', { token }, { injectToken: false }).catch(() => ({}))
+  },
+  wargaRead(module, token, filter = {}) {
+    return apiPost('warga.read', { module, token, filter }, { injectToken: false })
+  },
+  wargaWrite(module, token, payload = {}, filter = {}) {
+    return apiPost('warga.write', { module, token, payload, filter }, { injectToken: false })
   },
   logout() {
     return apiPost('auth.logout', {}, { requireAuth: true }).catch(() => ({}))

@@ -1957,6 +1957,7 @@ export const MODULES = {
       tab('peternak', 'Peternak', 'fas fa-cow', 'peternakList', { filters: [SEARCH], actions: [AKSI_PETERNAK.edit, AKSI_PETERNAK.hapus], create: AKSI_PETERNAK.tambah }),
       tab('pokdarwis', 'Pokdarwis', 'fas fa-mountain-sun', 'pokdarwisList', { filters: [SEARCH], actions: [AKSI_POKDARWIS.edit, AKSI_POKDARWIS.hapus], create: AKSI_POKDARWIS.tambah }),
       tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalogPublik', { filters: [SEARCH] }),
+      { id: 'harga-input', label: 'Input Harga Harian', icon: 'fas fa-pen-to-square', kind: 'harga-input' },
       tab('harga-riwayat', 'Riwayat Harga', 'fas fa-clock-rotate-left', 'riwayatHarga', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('harga-master', 'Master Komoditas', 'fas fa-list', 'masterKomoditas', { filters: [SEARCH] }),
       tab('harga-sumber', 'Master Sumber Harga', 'fas fa-tags', 'masterSumberHarga', { filters: [SEARCH] }),

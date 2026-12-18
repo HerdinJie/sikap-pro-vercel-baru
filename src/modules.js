@@ -633,6 +633,68 @@ const AKSI_ASET_DESA = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAsetDesa', confirm: (row) => `Hapus aset ${row.NAMA_ASET || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+async function muatOpsiAset() {
+  const res = await api.moduleRead('aset', { limit: 999 }).catch(() => null)
+  const list = Array.isArray(res?.result) ? res.result : res?.result?.data || []
+  return {
+    aset_id: list.map((a) => ({
+      value: a.ID,
+      label: `${a.KODE_ASET || ''} ${a.NAMA_ASET || ''}`.trim() || String(a.ID),
+    })),
+  }
+}
+
+const MUTASI_ASET_FIELDS = [
+  { key: 'aset_id', label: 'Aset', type: 'select', options: [], required: true, full: true },
+  { key: 'tanggal_mutasi', label: 'Tanggal Mutasi', type: 'date' },
+  { key: 'jenis_mutasi', label: 'Jenis Mutasi' },
+  { key: 'lokasi_baru', label: 'Lokasi Baru', required: true },
+  { key: 'rt_baru', label: 'RT Baru' },
+  { key: 'alasan', label: 'Alasan', full: true },
+  { key: 'no_berita_acara', label: 'No. Berita Acara' },
+  { key: 'bukti_url', label: 'Link Bukti', full: true },
+]
+const AKSI_MUTASI_ASET = {
+  tambah: { kind: 'form', label: 'Mutasi Tunggal', title: 'Mutasi Aset', module: 'tambahMutasiAset', fields: MUTASI_ASET_FIELDS, prepare: muatOpsiAset, submitLabel: 'Simpan Mutasi' },
+  hapus: { kind: 'delete', label: 'Hapus Log', icon: 'fas fa-trash', module: 'hapusMutasiAset', confirm: (row) => `Hapus log mutasi ${row.NAMA_ASET || row.KODE_ASET || ''}?`, payload: (row) => ({ id: row.ID, konfirmasiNama: row.NAMA_ASET || '' }) },
+}
+
+const DISPOSAL_ASET_FIELDS = [
+  { key: 'aset_id', label: 'Aset', type: 'select', options: [], required: true, full: true },
+  { key: 'tanggal_disposal', label: 'Tanggal Penghapusan', type: 'date' },
+  { key: 'no_berita_acara', label: 'No. Berita Acara' },
+  { key: 'alasan', label: 'Alasan', required: true, full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_DISPOSAL_ASET = {
+  tambah: { kind: 'form', label: 'Hapuskan Aset', title: 'Penghapusan Aset', module: 'tambahDisposalAset', fields: DISPOSAL_ASET_FIELDS, prepare: muatOpsiAset, submitLabel: 'Hapuskan' },
+  hapus: { kind: 'delete', label: 'Batalkan', icon: 'fas fa-rotate-left', module: 'hapusDisposalAset', confirm: (row) => `Batalkan penghapusan ${row.NAMA_ASET || ''}?`, payload: (row) => ({ id: row.ID, konfirmasi: row.NAMA_ASET || '' }) },
+}
+
+const MAINTENANCE_ASET_FIELDS = [
+  { key: 'tanggal', label: 'Tanggal', type: 'date' },
+  { key: 'jenis', label: 'Jenis Perawatan' },
+  { key: 'biaya', label: 'Biaya (Rp)', type: 'number' },
+  { key: 'teknisi', label: 'Teknisi' },
+  { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true },
+  { key: 'bukti_url', label: 'Link Bukti', full: true },
+]
+const AKSI_MAINTENANCE_ASET = {
+  tambah: { kind: 'form', label: 'Catat Perawatan', icon: 'fas fa-screwdriver-wrench', title: 'Catat Perawatan Aset', module: 'tambahMaintenanceAset', fields: MAINTENANCE_ASET_FIELDS, payload: (v, row) => ({ data: { aset_id: row.ID, ...v } }), submitLabel: 'Simpan' },
+}
+
+const PEMINJAMAN_ASET_FIELDS = [
+  { key: 'nama_peminjam', label: 'Nama Peminjam', required: true },
+  { key: 'nik_peminjam', label: 'NIK Peminjam' },
+  { key: 'jumlah_pinjam', label: 'Jumlah Pinjam', type: 'number' },
+  { key: 'tgl_pinjam', label: 'Tanggal Pinjam', type: 'date' },
+  { key: 'tgl_kembali_rencana', label: 'Rencana Kembali', type: 'date' },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_PEMINJAMAN_ASET = {
+  tambah: { kind: 'form', label: 'Pinjamkan', icon: 'fas fa-hand-holding', title: 'Peminjaman Aset', module: 'tambahPeminjamanAset', fields: PEMINJAMAN_ASET_FIELDS, payload: (v, row) => ({ data: { aset_id: row.ID, ...v } }), submitLabel: 'Simpan' },
+}
+
 const AKSI_PROGRAM = {
   detail: { kind: 'program', label: 'Detail', icon: 'fas fa-eye' },
 }
@@ -933,9 +995,9 @@ export const MODULES = {
   // ---------------- Aset Desa ----------------
   aset_desa: {
     tabs: [
-      tab('data', 'Data Aset', 'fas fa-building', 'aset', { filters: [SEARCH], actions: [AKSI_ASET_DESA.edit, AKSI_ASET_DESA.hapus], create: AKSI_ASET_DESA.tambah }),
-      tab('mutasi', 'Log Mutasi', 'fas fa-exchange-alt', 'asetMutasi', { filters: [SEARCH] }),
-      tab('disposal', 'Penghapusan', 'fas fa-trash-alt', 'asetDisposal', { filters: [SEARCH] }),
+      tab('data', 'Data Aset', 'fas fa-building', 'aset', { filters: [SEARCH], actions: [AKSI_ASET_DESA.edit, AKSI_MAINTENANCE_ASET.tambah, AKSI_PEMINJAMAN_ASET.tambah, AKSI_ASET_DESA.hapus], create: AKSI_ASET_DESA.tambah }),
+      tab('mutasi', 'Log Mutasi', 'fas fa-exchange-alt', 'asetMutasi', { filters: [SEARCH], actions: [AKSI_MUTASI_ASET.hapus], create: AKSI_MUTASI_ASET.tambah }),
+      tab('disposal', 'Penghapusan', 'fas fa-trash-alt', 'asetDisposal', { filters: [SEARCH], actions: [AKSI_DISPOSAL_ASET.hapus], create: AKSI_DISPOSAL_ASET.tambah }),
       { id: 'peta', label: 'Peta Aset', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'asetDesaPeta' }, simple: true },
       tab('statistik', 'Statistik Aset', 'fas fa-chart-pie', 'asetDesaStats', { kind: 'stats' }),
     ],

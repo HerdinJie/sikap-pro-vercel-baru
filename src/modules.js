@@ -1728,6 +1728,7 @@ export const MODULES = {
       tab('sejarah', 'Sejarah Kampung', 'fas fa-book-open', 'pemerintahanSejarah', { filters: [SEARCH], actions: [AKSI_SEJARAH.edit, AKSI_SEJARAH.hapus], create: AKSI_SEJARAH.tambah }),
       tab('lkd', 'Register LKD', 'fas fa-users-rectangle', 'registerLKD', { filters: [SEARCH], actions: [AKSI_LKD.edit, AKSI_LKD.hapus], create: AKSI_LKD.tambah }),
       tab('absensi', 'Absensi', 'fas fa-user-check', 'absensi', { filters: [SEARCH] }),
+      { id: 'antrian-digital', label: 'Antrian Digital', icon: 'fas fa-ticket', kind: 'antrian-petugas' },
       { id: 'absensi-harian', label: 'Input Absensi Harian', icon: 'fas fa-calendar-check', kind: 'absensi-harian' },
       tab('pengumuman', 'Pengumuman', 'fas fa-bullhorn', 'pengumuman', { filters: [SEARCH], actions: [AKSI_PENGUMUMAN.edit, AKSI_PENGUMUMAN.hapus], create: AKSI_PENGUMUMAN.tambah }),
     ],

@@ -1631,3 +1631,32 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   .kal-cell { min-height: 52px; padding: 4px; }
   .kal-chip { display: none; }
 }
+
+/* Antrian petugas */
+.antrian-aksi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: var(--s-md);
+}
+.antrian-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 74px;
+  padding: 10px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.8rem;
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
+}
+.antrian-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--sh); }
+.antrian-btn i { font-size: 1.15rem; color: var(--primary); }
+.antrian-btn.panggil { background: var(--primary); border-color: var(--primary); color: #fff; }
+.antrian-btn.panggil i { color: var(--accent); }
+.antrian-btn.sukses { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.antrian-btn.sukses i { color: var(--success); }
+.antrian-btn.bahaya { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); }
+.antrian-btn.bahaya i { color: var(--warning); }
+.antrian-btn:disabled { opacity: 0.55; }

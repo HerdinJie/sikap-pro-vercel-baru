@@ -23,6 +23,10 @@ export default function FormModal({
   const [values, setValues] = useState(() => {
     const v = {}
     fields.forEach((f) => {
+      if (f.type === 'rows') {
+        v[f.key] = Array.isArray(initial[f.key]) ? initial[f.key] : []
+        return
+      }
       if (initial[f.key] !== undefined && initial[f.key] !== null) {
         v[f.key] = String(initial[f.key])
       } else if (f.default !== undefined) {
@@ -48,6 +52,19 @@ export default function FormModal({
       }
       return next
     })
+  }
+
+  function tambahBaris(f) {
+    setValues((v) => ({
+      ...v,
+      [f.key]: [...(v[f.key] || []), Object.fromEntries((f.columns || []).map((c) => [c.key, '']))],
+    }))
+  }
+  function ubahBaris(key, idx, col, val) {
+    setValues((v) => ({ ...v, [key]: (v[key] || []).map((r, i) => (i === idx ? { ...r, [col]: val } : r)) }))
+  }
+  function hapusBaris(key, idx) {
+    setValues((v) => ({ ...v, [key]: (v[key] || []).filter((_, i) => i !== idx) }))
   }
 
   async function pilihFile(f, file) {
@@ -118,6 +135,44 @@ export default function FormModal({
                       return [...extra, ...opts].map((o) => <option key={o.value} value={o.value}>{o.label}</option>)
                     })()}
                   </select>
+                ) : f.type === 'rows' ? (
+                  <div className="rows-editor">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          {(f.columns || []).map((c) => <th key={c.key}>{c.label}</th>)}
+                          <th style={{ width: 40 }}></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {!(values[f.key] || []).length && (
+                          <tr><td colSpan={(f.columns || []).length + 1} className="empty">Belum ada baris.</td></tr>
+                        )}
+                        {(values[f.key] || []).map((row, i) => (
+                          <tr key={i}>
+                            {(f.columns || []).map((c) => (
+                              <td key={c.key}>
+                                <input
+                                  type={c.type || 'text'}
+                                  value={row[c.key] ?? ''}
+                                  onChange={(e) => ubahBaris(f.key, i, c.key, e.target.value)}
+                                  style={{ margin: 0, padding: '5px 7px', fontSize: '0.78rem' }}
+                                />
+                              </td>
+                            ))}
+                            <td>
+                              <button className="btn btn-ghost btn-icon-only" type="button" onClick={() => hapusBaris(f.key, i)} title="Hapus baris">
+                                <i className="fas fa-trash" style={{ color: 'var(--danger)' }}></i>
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <button className="btn btn-ghost" type="button" onClick={() => tambahBaris(f)} style={{ marginTop: 8, minHeight: 32 }}>
+                      <i className="fas fa-plus"></i> Tambah Baris
+                    </button>
+                  </div>
                 ) : f.type === 'file' ? (
                   <div>
                     <input

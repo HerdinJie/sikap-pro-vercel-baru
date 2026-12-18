@@ -385,6 +385,15 @@ const SPP_FIELDS = [
   { key: 'kena_pph22', label: 'Kena PPh 22', type: 'checkbox' },
   { key: 'kena_pph23', label: 'Kena PPh 23', type: 'checkbox' },
   { key: 'punya_npwp', label: 'Punya NPWP', type: 'checkbox', default: true },
+  {
+    key: 'items', label: 'Rincian Barang / Belanja', type: 'rows', full: true,
+    columns: [
+      { key: 'nama_barang', label: 'Nama Barang' },
+      { key: 'volume', label: 'Vol', type: 'number' },
+      { key: 'satuan', label: 'Satuan' },
+      { key: 'harga_satuan', label: 'Harga', type: 'number' },
+    ],
+  },
 ]
 const _sppStatus = (r) => String(r.STATUS || '').toUpperCase()
 function sppPayload(v) {
@@ -405,7 +414,15 @@ function sppPayload(v) {
       kena_pph23: !!v.kena_pph23,
       punya_npwp: !!v.punya_npwp,
       is_inklusif: true,
-      items: [],
+      items: (Array.isArray(v.items) ? v.items : [])
+        .filter((it) => String(it.nama_barang || '').trim())
+        .map((it) => ({
+          nama_barang: it.nama_barang,
+          volume: Number(it.volume) || 0,
+          satuan: it.satuan || '',
+          harga_satuan: Number(it.harga_satuan) || 0,
+          jumlah: (Number(it.volume) || 0) * (Number(it.harga_satuan) || 0),
+        })),
     },
   }
 }

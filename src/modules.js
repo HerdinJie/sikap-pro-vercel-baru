@@ -1896,6 +1896,12 @@ export const MODULES = {
   // ---------------- Kependudukan ----------------
   penduduk: {
     tabs: [
+      tab('kartu-keluarga', 'Kartu Keluarga', 'fas fa-house', 'kartuKeluarga', { filters: [SEARCH] }),
+      tab('buku-mutasi', 'Buku Mutasi', 'fas fa-exchange-alt', 'peristiwa', { filters: [SEARCH] }),
+      tab('kia', 'KIA Terdaftar', 'fas fa-id-card', 'kiaList', { filters: [SEARCH] }),
+      tab('kia-belum', 'Anak Belum KIA', 'fas fa-user-clock', 'kiaBelum', { filters: [SEARCH] }),
+      tab('analitik', 'Kecerdasan Data', 'fas fa-brain', 'pendudukStats', { kind: 'stats' }),
+      tab('kualitas', 'Kualitas Data', 'fas fa-shield-alt', 'kualitasBadge', { kind: 'stats' }),
       tab('data-penduduk', 'Data Penduduk', 'fas fa-users', 'penduduk', {
         columns: COLS.penduduk,
         filters: [SEARCH, { key: 'rt', label: 'RT', type: 'text' }, { key: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['', 'Laki-laki', 'Perempuan'] }],
@@ -1913,6 +1919,8 @@ export const MODULES = {
         actions: [AKSI_BANSOS.edit, AKSI_BANSOS.hapus],
         create: AKSI_BANSOS.tambah,
       }),
+      tab('laporan', 'Laporan Penyaluran', 'fas fa-chart-pie', 'bansosStat', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('usulan', 'Rekap Usulan per RT', 'fas fa-clipboard-list', 'bansosUsulan', { kind: 'stats' }),
     ],
   },
 
@@ -2040,6 +2048,7 @@ export const MODULES = {
       tab('kas', 'Kas Bank Sampah', 'fas fa-wallet', 'sampahKas', { filters: [SEARCH], actions: [AKSI_KAS_SAMPAH.edit, AKSI_KAS_SAMPAH.hapus], create: AKSI_KAS_SAMPAH.tambah }),
       tab('penjualan', 'Penjualan', 'fas fa-truck', 'sampahJual', { filters: [SEARCH], actions: [AKSI_JUAL_SAMPAH.edit, AKSI_JUAL_SAMPAH.hapus], create: AKSI_JUAL_SAMPAH.tambah }),
       tab('penjemputan', 'Penjemputan', 'fas fa-motorcycle', 'sampahJemput', { filters: [SEARCH], actions: [AKSI_JEMPUT_SAMPAH.proses, AKSI_JEMPUT_SAMPAH.selesai, AKSI_JEMPUT_SAMPAH.edit, AKSI_JEMPUT_SAMPAH.hapus], create: AKSI_JEMPUT_SAMPAH.tambah }),
+      tab('stok', 'Stok Sampah', 'fas fa-cubes', 'stokSampah', { kind: 'stats' }),
       tab('jenis', 'Jenis Sampah', 'fas fa-tags', 'sampahJenis', { filters: [SEARCH], actions: [AKSI_JENIS_SAMPAH.edit, AKSI_JENIS_SAMPAH.hapus], create: AKSI_JENIS_SAMPAH.tambah }),
     ],
   },

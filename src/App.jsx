@@ -20,6 +20,7 @@ function Dashboard({ startup, goTo }) {
   const badges = dashboard?.badges || {}
   const alerts = Array.isArray(dashboard?.alerts) ? dashboard.alerts : []
   const user = startup?.user || dashboard?.user || {}
+  const role = user?.role || 'WARGA'
 
   const [ringkasan, setRingkasan] = useState(null)
   const [ringkasanErr, setRingkasanErr] = useState('')

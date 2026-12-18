@@ -84,7 +84,7 @@ function normalizeSimple(result) {
   return out
 }
 
-export default function GisMap({ read, simple = false }) {
+export default function GisMap({ read, simple = false, pdf = false }) {
   const elRef = useRef(null)
   const mapRef = useRef(null)
   const layersRef = useRef({})
@@ -357,6 +357,25 @@ export default function GisMap({ read, simple = false }) {
       )}
 
       <div className={`map-panel ${panelOpen ? '' : 'hidden'}`}>
+        {pdf && (
+          <button className="btn btn-primary" type="button" style={{ minHeight: 32, fontSize: '0.76rem' }}
+            onClick={async () => {
+              try {
+                const res = await api.moduleWrite('gisPdf', {})
+                const r = res.result || {}
+                if (r.success === false) throw new Error(r.message || 'Gagal membuat PDF')
+                if (r.url) window.open(r.url, '_blank')
+                else if (r.base64) {
+                  const bin = atob(r.base64); const arr = new Uint8Array(bin.length)
+                  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i)
+                  const u = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }))
+                  window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 120000)
+                }
+              } catch (e) { setError(e.message || String(e)) }
+            }}>
+            <i className="fas fa-file-pdf"></i> Cetak Laporan PDF
+          </button>
+        )}
         <div className="map-panel-title">
           <span><i className="fas fa-map"></i> Kontrol Peta</span>
           <button className="btn btn-ghost" style={{ padding: '2px 8px', minHeight: 26 }} type="button" onClick={() => setPanelOpen(false)}>

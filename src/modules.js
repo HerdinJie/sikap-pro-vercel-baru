@@ -2188,6 +2188,7 @@ export const MODULES = {
       { id: 'tanya-ai', label: 'Tanya AI', icon: 'fas fa-wand-magic-sparkles', kind: 'ai-query' },
       tab('timemachine', 'Time Machine', 'fas fa-clock-rotate-left', 'lapTimeMachine', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('tren', 'Tren Multi-Tahun', 'fas fa-arrow-trend-up', 'lapTren', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      { id: 'cetak-eksekutif', label: 'Cetak Eksekutif', icon: 'fas fa-file-pdf', kind: 'static', create: { kind: 'form', label: 'Generate PDF Eksekutif', title: 'Laporan Eksekutif PDF', module: 'generateEksekutifPdf', openPdf: true, submitLabel: 'Generate PDF', fields: [{ key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) }] }, content: [['Laporan Eksekutif', 'PDF ringkasan demografi, keuangan, program, dan SDGs dari data terkini.']] },
       { id: 'report-builder', label: 'Report Builder', icon: 'fas fa-table-columns', kind: 'report-builder' },
     ],
   },
@@ -2195,7 +2196,7 @@ export const MODULES = {
   // ---------------- Peta Terpadu ----------------
   gis: {
     tabs: [
-      { id: 'peta', label: 'Peta Terpadu', icon: 'fas fa-map-location-dot', kind: 'map', read: { module: 'gisPeta' } },
+      { id: 'peta', label: 'Peta Terpadu', icon: 'fas fa-map-location-dot', kind: 'map', read: { module: 'gisPeta' }, pdf: true },
     ],
   },
 
@@ -2206,6 +2207,7 @@ export const MODULES = {
       tab('buku-mutasi', 'Buku Mutasi', 'fas fa-exchange-alt', 'peristiwa', { filters: [SEARCH], create: AKSI_MUTASI.tambah }),
       tab('kia', 'KIA Terdaftar', 'fas fa-id-card', 'kiaList', { filters: [SEARCH] }),
       tab('kia-belum', 'Anak Belum KIA', 'fas fa-user-clock', 'kiaBelum', { filters: [SEARCH] }),
+      { id: 'impor-penduduk', label: 'Impor Excel', icon: 'fas fa-file-import', kind: 'impor-penduduk' },
       tab('analitik', 'Kecerdasan Data', 'fas fa-brain', 'pendudukStats', { kind: 'stats' }),
       { id: 'tanya-ai', label: 'Tanya AI', icon: 'fas fa-wand-magic-sparkles', kind: 'ai-query' },
       tab('kualitas', 'Kualitas Data', 'fas fa-shield-alt', 'kualitasBadge', { kind: 'stats' }),

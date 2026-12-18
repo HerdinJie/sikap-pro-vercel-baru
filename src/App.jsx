@@ -577,6 +577,10 @@ export default function App() {
   const user = startup?.user || startup?.dashboard?.user || null
   const role = user?.role || 'WARGA'
   const startupBadges = startup?.dashboard?.badges || {}
+  const qCari = searchQ.trim().toLowerCase()
+  const menuCocok = qCari.length >= 2
+    ? MENU_CONFIG.filter((m) => m.roles.includes(role) && (m.label.toLowerCase().includes(qCari) || m.key.includes(qCari))).slice(0, 5)
+    : []
 
   useEffect(() => {
     if (themeDark) {
@@ -906,7 +910,25 @@ export default function App() {
               onFocus={() => setSearchOpen(true)}
               onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
             />
-            <div className={`search-results ${searchOpen && searchRes ? 'show' : ''}`} id="searchResults">
+            <div className={`search-results ${searchOpen && (searchRes || menuCocok.length) ? 'show' : ''}`} id="searchResults">
+              {menuCocok.length > 0 && (
+                <div>
+                  <div className="search-group">Navigasi Menu</div>
+                  {menuCocok.map((m) => (
+                    <div
+                      className="search-item"
+                      key={m.key}
+                      onMouseDown={() => {
+                        setActive(m.key)
+                        setSearchOpen(false)
+                        setSearchQ('')
+                      }}
+                    >
+                      <div className="search-item-name"><i className={m.icon} style={{ marginRight: 8, color: 'var(--primary)' }}></i>{m.label}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
               {searchRes && Object.entries(searchRes).map(([group, list]) => {
                 if (!Array.isArray(list) || !list.length) return null
                 const target = { penduduk: 'penduduk', surat: 'surat', arsipSurat: 'surat', aset: 'aset', umkm: 'ekonomi' }[group] || 'dashboard'

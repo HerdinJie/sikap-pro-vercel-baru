@@ -817,7 +817,7 @@ const PRODUK_HUKUM_FIELDS = [
       summary: (r) => [r.status, r.pesan].filter(Boolean).join(': ').slice(0, 260),
     },
   },
-  { key: 'link_pdf', label: 'Link PDF', full: true },
+  { key: 'link_pdf', label: 'Dokumen PDF (unggah)', type: 'upload', uploadModule: 'uploadArsipHukum', accept: 'application/pdf,image/*', full: true },
   { key: 'keterangan', label: 'Keterangan', full: true },
 ]
 const AKSI_PRODUK_HUKUM = {
@@ -933,7 +933,7 @@ const UMKM_FIELDS = [
   { key: 'kontak', label: 'Kontak' },
   { key: 'alamat_usaha', label: 'Alamat Usaha', full: true },
   { key: 'koordinat_gps', label: 'Koordinat GPS', full: true },
-  { key: 'link_sk', label: 'Link SK', full: true },
+  { key: 'link_sk', label: 'SK (unggah PDF/gambar)', type: 'upload', uploadModule: 'uploadSkEkonomi', full: true },
   { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
 ]
 const AKSI_UMKM = {
@@ -1995,6 +1995,29 @@ export const MODULES = {
         create: AKSI_APB.tambah,
       }),
       { id: 'rak', label: 'RAK', icon: 'fas fa-calendar-alt', kind: 'rak-editor' },
+      {
+        id: 'cetak-nominatif', label: 'Cetak Nominatif', icon: 'fas fa-print', kind: 'static',
+        create: {
+          kind: 'form', label: 'Cetak Daftar Gaji', title: 'Cetak Daftar Gaji', module: 'pdfGaji', openPdf: true, submitLabel: 'Generate PDF',
+          fields: [
+            { key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) },
+            { key: 'bulan', label: 'Bulan', type: 'number', default: String(new Date().getMonth() + 1) },
+            { key: 'jenis', label: 'Jenis', type: 'select', options: ['siltap', 'bpd', 'rt'] },
+          ],
+        },
+        content: [['Cetak Daftar Gaji', 'Pilih tahun, bulan, dan jenis nominatif. PDF dibuat dari data nominatif yang sudah tersimpan.']],
+      },
+      {
+        id: 'cetak-hadir', label: 'Cetak Daftar Hadir', icon: 'fas fa-clipboard-user', kind: 'static',
+        create: {
+          kind: 'form', label: 'Cetak Daftar Hadir', title: 'Cetak Daftar Hadir', module: 'pdfHadir', openPdf: true, submitLabel: 'Generate PDF',
+          fields: [
+            { key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) },
+            { key: 'bulan', label: 'Bulan', type: 'number', default: String(new Date().getMonth() + 1) },
+          ],
+        },
+        content: [['Cetak Daftar Hadir', 'Daftar hadir perangkat untuk pembayaran siltap pada periode terpilih.']],
+      },
       tab('nominatif-siltap', 'Nominatif Siltap', 'fas fa-users', 'nominatifSiltap', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('nominatif-bpd', 'Nominatif BPD', 'fas fa-landmark', 'nominatifBpd', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('nominatif-rt', 'Nominatif RT', 'fas fa-house', 'nominatifRt', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),

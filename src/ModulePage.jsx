@@ -657,7 +657,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       setBusyId(id)
       setNotice(null)
       try {
-        const res = await api.moduleWrite(a.module, a.payload ? a.payload(row) : { id: row.ID })
+        const res = await api.moduleWrite(a.module, a.payload ? a.payload(row, filter) : { id: row.ID })
         const r = res.result || {}
         if (r.success === false) throw new Error(r.message || 'Gagal membuat PDF')
         bukaPdfHasil(r)

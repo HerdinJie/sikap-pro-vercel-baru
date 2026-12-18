@@ -79,6 +79,8 @@ export default function FormModal({
         base64Data: dataUrl.split(',')[1],
         mimeType: file.type || 'application/octet-stream',
         fileName: file.name,
+        namaFile: file.name,
+        originalName: file.name,
       })
       const r = res.result
       const url = typeof r === 'string' ? r : (r && (r.url || r.URL)) || ''

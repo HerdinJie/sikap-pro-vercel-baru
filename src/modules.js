@@ -1510,6 +1510,53 @@ const AKSI_JEMPUT_SAMPAH = {
   selesai: { kind: 'module', label: 'Tandai Selesai', icon: 'fas fa-check', module: 'statusJemput', confirm: 'Tandai penjemputan ini selesai?', payload: (r) => ({ id: r.ID, status: 'Selesai', petugas: r.PETUGAS || '' }), show: (r) => ['Menunggu', 'Dijemput'].includes(String(r.STATUS || '')) },
 }
 
+// ---------------- Perjalanan Dinas: SPT ----------------
+const SPT_FIELDS = [
+  { key: 'tgl_berangkat', label: 'Tanggal Berangkat', type: 'date', required: true },
+  { key: 'tgl_kembali', label: 'Tanggal Kembali', type: 'date', required: true },
+  { key: 'maksud_perjalanan', label: 'Maksud Perjalanan', required: true, full: true },
+  { key: 'dasar_pelaksanaan', label: 'Dasar Pelaksanaan', full: true },
+  { key: 'kategori_rute', label: 'Kategori Rute', type: 'select', options: ['', 'Dalam Daerah', 'Luar Daerah'] },
+  { key: 'alat_angkut', label: 'Alat Angkut', type: 'select', options: ['', 'Speed Boat', 'Mobil', 'Pesawat', 'Motor', 'Lainnya'] },
+  { key: 'kota_asal', label: 'Kota Asal' },
+  { key: 'kota_tujuan', label: 'Kota Tujuan' },
+  { key: 'tempat_kegiatan', label: 'Tempat Kegiatan', full: true },
+  { key: 'beban_anggaran', label: 'Beban Anggaran', type: 'select', options: ['APBKampung', 'Dana Desa', 'Bantuan', 'Lainnya'] },
+  { key: 'link_surat_undangan', label: 'Link Surat Undangan', full: true },
+  {
+    key: 'pegawai', label: 'Pegawai yang Mengikuti (min. 1)', type: 'rows', full: true,
+    columns: [
+      { key: 'nama', label: 'Nama' },
+      { key: 'nik', label: 'NIK' },
+      { key: 'jabatan', label: 'Jabatan' },
+    ],
+  },
+]
+const AKSI_SPT = {
+  tambah: {
+    kind: 'form', label: 'Buat SPT Baru', title: 'Buat Surat Perintah Tugas', module: 'tambahSptPerjadin', submitLabel: 'Simpan SPT',
+    fields: SPT_FIELDS,
+    payload: (v) => ({
+      data: {
+        tgl_berangkat: v.tgl_berangkat,
+        tgl_kembali: v.tgl_kembali,
+        dasar_pelaksanaan: v.dasar_pelaksanaan,
+        maksud_perjalanan: v.maksud_perjalanan,
+        kategori_rute: v.kategori_rute,
+        kota_asal: v.kota_asal,
+        kota_tujuan: v.kota_tujuan,
+        tempat_kegiatan: v.tempat_kegiatan,
+        alat_angkut: v.alat_angkut,
+        beban_anggaran: v.beban_anggaran,
+        link_surat_undangan: v.link_surat_undangan,
+        pegawai: (Array.isArray(v.pegawai) ? v.pegawai : [])
+          .filter((x) => String(x.nama || '').trim())
+          .map((x) => ({ id: x.id || '', nama: x.nama, nik: x.nik || '', jabatan: x.jabatan || '' })),
+      },
+    }),
+  },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1660,6 +1707,7 @@ export const MODULES = {
     tabs: [
       tab('spt', 'SPT & SPD', 'fas fa-file-signature', 'perjadinSpt', {
         filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }],
+        create: AKSI_SPT.tambah,
         actions: [{ kind: 'delete', label: 'Hapus SPT', icon: 'fas fa-trash', module: 'hapusSptPerjadin', confirm: (row) => `Hapus SPT ${row.NO_SURAT || row.ID || ''}? File PDF terkait juga dihapus.`, payload: (row) => ({ id: row.ID }) }],
       }),
       tab('pegawai', 'Data Pegawai', 'fas fa-users', 'masterPegawai', { filters: [SEARCH], actions: [AKSI_PEGAWAI.edit, AKSI_PEGAWAI.hapus], create: AKSI_PEGAWAI.tambah }),

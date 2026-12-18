@@ -279,7 +279,32 @@ const PENDUDUK_FIELDS = [
   { key: 'Alamat Lengkap', label: 'Alamat Lengkap', full: true },
   { key: 'Keterangan', label: 'Keterangan', full: true },
 ]
+const PENDUDUK_TAMBAH_FIELDS = [
+  { key: 'nik', label: 'NIK', required: true, placeholder: '16 digit' },
+  { key: 'nama', label: 'Nama Lengkap', required: true },
+  { key: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['Laki-Laki', 'Perempuan'] },
+  { key: 'status_perkawinan', label: 'Status Perkawinan', type: 'select', options: ['Belum Kawin', 'Kawin', 'Cerai Hidup', 'Cerai Mati'] },
+  { key: 'tempat_lahir', label: 'Tempat Lahir' },
+  { key: 'tanggal_lahir', label: 'Tanggal Lahir', type: 'date' },
+  { key: 'agama', label: 'Agama' },
+  { key: 'pendidikan', label: 'Pendidikan Terakhir' },
+  { key: 'pekerjaan', label: 'Pekerjaan' },
+  { key: 'kewarganegaraan', label: 'Kewarganegaraan', default: 'WNI' },
+  { key: 'kedudukan', label: 'Kedudukan Dalam Keluarga', type: 'select', options: ['Kepala Keluarga', 'Istri', 'Anak Kandung', 'Anak Tiri', 'Famili Lain', 'Cucu', 'Menantu', 'Lainnya'] },
+  { key: 'nomor_kk', label: 'Nomor KK' },
+  { key: 'alamat', label: 'Alamat Lengkap', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+
 const AKSI_PENDUDUK = {
+  detail: {
+    kind: 'detail', label: 'Detail', icon: 'fas fa-eye', title: 'Detail Penduduk',
+    reads: [
+      { module: 'pendudukByNik', label: 'Data Penduduk', filter: (row) => ({ nik: row.NIK }) },
+      { module: 'pendudukEkstensi', label: 'Data Ekstensi (gol. darah, orang tua, paspor)', filter: (row) => ({ nik: row.NIK }) },
+    ],
+  },
+  tambah: { kind: 'form', label: 'Tambah Penduduk', title: 'Tambah Penduduk Baru', module: 'tambahPenduduk', fields: PENDUDUK_TAMBAH_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan Penduduk' },
   edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Data Penduduk', module: 'updatePenduduk', fields: PENDUDUK_FIELDS, payload: (v, row) => ({ nik: row.NIK, data: v }), submitLabel: 'Simpan Perubahan' },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPenduduk', confirm: (row) => `Hapus permanen ${row['Nama Lengkap/Panggilan'] || ''} (${row.NIK})? Tindakan ini tidak bisa dibatalkan.`, payload: (row) => ({ nik: row.NIK }) },
 }
@@ -582,7 +607,8 @@ export const MODULES = {
       tab('data-penduduk', 'Data Penduduk', 'fas fa-users', 'penduduk', {
         columns: COLS.penduduk,
         filters: [SEARCH, { key: 'rt', label: 'RT', type: 'text' }, { key: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['', 'Laki-laki', 'Perempuan'] }],
-        actions: [AKSI_PENDUDUK.edit, AKSI_PENDUDUK.hapus],
+        actions: [AKSI_PENDUDUK.detail, AKSI_PENDUDUK.edit, AKSI_PENDUDUK.hapus],
+        create: AKSI_PENDUDUK.tambah,
       }),
     ],
   },

@@ -66,9 +66,10 @@ function buildDetailSection(label, result, mode) {
     return { label, table: { cols, rows: n.rows.slice(0, 50) } }
   }
   if (n.meta && typeof n.meta === 'object') {
-    const rows = Object.entries(n.meta)
-      .filter(([k, v]) => !['success', 'message', 'error', 'raw'].includes(k) && v !== null && v !== undefined && typeof v !== 'object')
-      .slice(0, 14)
+    const src = n.meta.data && typeof n.meta.data === 'object' && !Array.isArray(n.meta.data) ? n.meta.data : n.meta
+    const rows = Object.entries(src)
+      .filter(([k, v]) => !['success', 'message', 'error', 'raw'].includes(k) && v !== null && v !== undefined && v !== '' && typeof v !== 'object')
+      .slice(0, 24)
       .map(([k, v]) => [k, fmt(k, v)])
     if (rows.length) return { label, rows }
   }

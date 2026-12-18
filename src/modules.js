@@ -1957,6 +1957,7 @@ export const MODULES = {
       tab('kia', 'KIA Terdaftar', 'fas fa-id-card', 'kiaList', { filters: [SEARCH] }),
       tab('kia-belum', 'Anak Belum KIA', 'fas fa-user-clock', 'kiaBelum', { filters: [SEARCH] }),
       tab('analitik', 'Kecerdasan Data', 'fas fa-brain', 'pendudukStats', { kind: 'stats' }),
+      { id: 'tanya-ai', label: 'Tanya AI', icon: 'fas fa-wand-magic-sparkles', kind: 'ai-query' },
       tab('kualitas', 'Kualitas Data', 'fas fa-shield-alt', 'kualitasBadge', { kind: 'stats' }),
       tab('data-penduduk', 'Data Penduduk', 'fas fa-users', 'penduduk', {
         columns: COLS.penduduk,

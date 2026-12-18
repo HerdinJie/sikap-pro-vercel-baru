@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from './api.js'
+import AiQuery from './AiQuery.jsx'
 
 const TABS = [
   { id: 'apbkam', label: 'Transparansi Anggaran', icon: 'fa-chart-pie', kat: 'Transparansi & Hukum', module: 'apbkam' },
@@ -185,6 +186,10 @@ export default function PublikPage({ onMasuk }) {
               <h1>Jelajahi Kampung</h1>
               <p>Data dan layanan publik {info?.nama || 'kampung'} — transparansi anggaran, hukum, ekonomi, pangan, dan pembangunan.</p>
             </section>
+
+            <div style={{ marginBottom: 'var(--s-lg)' }}>
+              <AiQuery context="pemandu" />
+            </div>
 
             {KATEGORI.map((kat) => {
               const items = tabs.filter((t) => t.kat === kat)

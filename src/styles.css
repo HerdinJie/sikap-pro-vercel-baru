@@ -1660,3 +1660,13 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 .antrian-btn.bahaya { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); }
 .antrian-btn.bahaya i { color: var(--warning); }
 .antrian-btn:disabled { opacity: 0.55; }
+
+.auth-help-link {
+  display: block;
+  margin: 10px auto 0;
+  border: 0; background: transparent;
+  color: var(--primary);
+  font-size: 0.8rem; font-weight: 600;
+  padding: 4px 8px; border-radius: 6px;
+}
+.auth-help-link:hover { background: var(--bg-hover); }

@@ -434,6 +434,13 @@ function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack, o
           )}
 
           {err && <p className="err" style={{ marginTop: '12px' }}>{err}</p>}
+        <button
+          type="button"
+          className="auth-help-link"
+          onClick={() => toastInfo('Hubungi Sekretaris Kampung atau Admin untuk reset password. Password tidak bisa direset sendiri demi keamanan akun.')}
+        >
+          <i className="fas fa-question-circle"></i> Lupa password?
+        </button>
         {onPublik && (
           <button type="button" className="btn btn-ghost" style={{ width: '100%', marginTop: 10 }} onClick={onPublik}>
             <i className="fas fa-globe"></i> Jelajahi halaman publik

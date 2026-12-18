@@ -1,41 +1,44 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
 import { MODULES, MENU_CONFIG, TAB_GROUPS } from './modules.js'
-import GisMap from './GisMap.jsx'
-import SuratBuilder from './SuratBuilder.jsx'
-import FormModal from './FormModal.jsx'
-import RakEditor from './RakEditor.jsx'
-import DetailModal from './DetailModal.jsx'
 import { muatXLSX } from './xlsx.js'
-import SpjForm from './SpjForm.jsx'
-import PosKasir from './PosKasir.jsx'
-import RiwayatKasir from './RiwayatKasir.jsx'
-import ProgramDetail from './ProgramDetail.jsx'
-import AbsensiPanel from './AbsensiPanel.jsx'
-import PusatPublik from './PusatPublik.jsx'
-import ReportBuilder from './ReportBuilder.jsx'
-import { AgendaKalender, AgendaDokumentasi } from './AgendaExtras.jsx'
-import HargaInput from './HargaInput.jsx'
-import AntrianPetugas from './AntrianPetugas.jsx'
-import EksporData from './EksporData.jsx'
-import BackupPanel from './BackupPanel.jsx'
-import RabItems from './RabItems.jsx'
-import IntegrasiPanel from './IntegrasiPanel.jsx'
-import SKGenerator from './SKGenerator.jsx'
-import AncModal from './AncModal.jsx'
-import SdidtkModal from './SdidtkModal.jsx'
-import KartuNasabah from './KartuNasabah.jsx'
-import PetaBatas from './PetaBatas.jsx'
-import BukuTabungan from './BukuTabungan.jsx'
-import FotoAgenda from './FotoAgenda.jsx'
-import AnggotaKK from './AnggotaKK.jsx'
-import ScanKtp from './ScanKtp.jsx'
 import AiQuery from './AiQuery.jsx'
-import QrModal from './QrModal.jsx'
-import GrafikTumbuh from './GrafikTumbuh.jsx'
-import OtpAction from './OtpAction.jsx'
 import { confirmDialog } from './ui.jsx'
-import RekonsiliasiPanel from './RekonsiliasiPanel.jsx'
+
+// Komponen berat dimuat sesuai kebutuhan agar halaman awal ringan.
+const GisMap = lazy(() => import('./GisMap.jsx'))
+const SuratBuilder = lazy(() => import('./SuratBuilder.jsx'))
+const RakEditor = lazy(() => import('./RakEditor.jsx'))
+const PosKasir = lazy(() => import('./PosKasir.jsx'))
+const RiwayatKasir = lazy(() => import('./RiwayatKasir.jsx'))
+const EksporData = lazy(() => import('./EksporData.jsx'))
+const ReportBuilder = lazy(() => import('./ReportBuilder.jsx'))
+const HargaInput = lazy(() => import('./HargaInput.jsx'))
+const AntrianPetugas = lazy(() => import('./AntrianPetugas.jsx'))
+const BackupPanel = lazy(() => import('./BackupPanel.jsx'))
+const PetaBatas = lazy(() => import('./PetaBatas.jsx'))
+const ProgramDetail = lazy(() => import('./ProgramDetail.jsx'))
+const AncModal = lazy(() => import('./AncModal.jsx'))
+const SdidtkModal = lazy(() => import('./SdidtkModal.jsx'))
+const KartuNasabah = lazy(() => import('./KartuNasabah.jsx'))
+const BukuTabungan = lazy(() => import('./BukuTabungan.jsx'))
+const FotoAgenda = lazy(() => import('./FotoAgenda.jsx'))
+const SKGenerator = lazy(() => import('./SKGenerator.jsx'))
+const PusatPublik = lazy(() => import('./PusatPublik.jsx'))
+const RekonsiliasiPanel = lazy(() => import('./RekonsiliasiPanel.jsx'))
+const FormModal = lazy(() => import('./FormModal.jsx'))
+const DetailModal = lazy(() => import('./DetailModal.jsx'))
+const OtpAction = lazy(() => import('./OtpAction.jsx'))
+const SpjForm = lazy(() => import('./SpjForm.jsx'))
+const AbsensiPanel = lazy(() => import('./AbsensiPanel.jsx'))
+const ScanKtp = lazy(() => import('./ScanKtp.jsx'))
+const RabItems = lazy(() => import('./RabItems.jsx'))
+const GrafikTumbuh = lazy(() => import('./GrafikTumbuh.jsx'))
+const IntegrasiPanel = lazy(() => import('./IntegrasiPanel.jsx'))
+const QrModal = lazy(() => import('./QrModal.jsx'))
+const AnggotaKK = lazy(() => import('./AnggotaKK.jsx'))
+const AgendaKalender = lazy(() => import('./AgendaExtras.jsx').then((m) => ({ default: m.AgendaKalender })))
+const AgendaDokumentasi = lazy(() => import('./AgendaExtras.jsx').then((m) => ({ default: m.AgendaDokumentasi })))
 
 // ------------------------------------------------------------
 // Filter awal: tahun/bulan otomatis terisi periode berjalan bila tab memilikinya.
@@ -920,6 +923,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         </div>
       )}
 
+      <Suspense fallback={<div className="skeleton skeleton-card"></div>}>
       {currentTab?.kind === 'static' && (
         <div style={{ display: 'grid', gap: 'var(--s-md)' }}>
           {(currentTab.content || []).map(([title, text]) => (
@@ -1191,6 +1195,9 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         </>
       )}
 
+      </Suspense>
+
+      <Suspense fallback={null}>
       {otpState && (
         <OtpAction
           title={otpState.action.label}
@@ -1315,6 +1322,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
           }}
         />
       )}
+      </Suspense>
     </section>
   )
 }

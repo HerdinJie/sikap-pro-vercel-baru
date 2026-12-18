@@ -21,6 +21,8 @@ import EksporData from './EksporData.jsx'
 import BackupPanel from './BackupPanel.jsx'
 import RabItems from './RabItems.jsx'
 import AiQuery from './AiQuery.jsx'
+import QrModal from './QrModal.jsx'
+import GrafikTumbuh from './GrafikTumbuh.jsx'
 import OtpAction from './OtpAction.jsx'
 import { confirmDialog } from './ui.jsx'
 import RekonsiliasiPanel from './RekonsiliasiPanel.jsx'
@@ -301,6 +303,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [spjRow, setSpjRow] = useState(null)
   const [rabRow, setRabRow] = useState(null)
   const [suratEditRow, setSuratEditRow] = useState(null)
+  const [qrState, setQrState] = useState(null)
+  const [chartRow, setChartRow] = useState(null)
   const [programRow, setProgramRow] = useState(null)
   const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
@@ -465,6 +469,14 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'surat-edit') {
       setSuratEditRow(row)
+      return
+    }
+    if (a.kind === 'qr') {
+      setQrState({ title: a.title || a.label, url: a.url(row) })
+      return
+    }
+    if (a.kind === 'chart') {
+      setChartRow(row)
       return
     }
     if (a.kind === 'program') {
@@ -903,6 +915,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       )}
 
       {rabRow && <RabItems row={rabRow} onClose={() => setRabRow(null)} />}
+
+      {qrState && <QrModal title={qrState.title} url={qrState.url} onClose={() => setQrState(null)} />}
+
+      {chartRow && <GrafikTumbuh row={chartRow} onClose={() => setChartRow(null)} />}
 
       {suratEditRow && (
         <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setSuratEditRow(null)}>

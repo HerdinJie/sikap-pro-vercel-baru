@@ -1321,11 +1321,17 @@ const AKSI_PEGAWAI = {
 }
 
 // ---------------- Aset Warga: 7 kategori ----------------
-const buatAksiAsetWarga = (label, prefix, fields) => ({
-  tambah: { kind: 'form', label: 'Tambah ' + label, title: 'Tambah ' + label, module: 'tambahAset' + prefix, fields, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
-  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit ' + label, module: 'editAset' + prefix, fields, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
-  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAset' + prefix, confirm: (row) => `Hapus ${label.toLowerCase()}?`, payload: (row) => ({ id: row.ID }) },
-})
+const buatAksiAsetWarga = (label, prefix, fields) => {
+  const tipe = prefix.toLowerCase()
+  const urlQr = (row) =>
+    `${window.location.origin}${window.location.pathname}#/verify-aset-warga?type=${encodeURIComponent(tipe)}&id=${encodeURIComponent(row.ID)}`
+  return {
+    tambah: { kind: 'form', label: 'Tambah ' + label, title: 'Tambah ' + label, module: 'tambahAset' + prefix, fields, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+    edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit ' + label, module: 'editAset' + prefix, fields, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+    hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAset' + prefix, confirm: (row) => `Hapus ${label.toLowerCase()}?`, payload: (row) => ({ id: row.ID }) },
+    qr: { kind: 'qr', label: 'QR', icon: 'fas fa-qrcode', title: 'QR Verifikasi ' + label, url: urlQr },
+  }
+}
 
 const ASET_RUMAH_FIELDS = [
   { key: 'nik_kepala_keluarga', label: 'NIK Kepala Keluarga' },
@@ -2028,7 +2034,7 @@ export const MODULES = {
       tab('dash-perumahan', 'Laporan Perumahan', 'fas fa-house', 'posyanduRumahDash', { kind: 'stats' }),
       tab('dash-sosial', 'Laporan Sosial', 'fas fa-hands-helping', 'posyanduSosialDash', { kind: 'stats' }),
       tab('dash-trantibum', 'Laporan Trantibum', 'fas fa-shield-halved', 'posyanduTrantDash', { kind: 'stats' }),
-      tab('balita', 'Data Balita', 'fas fa-baby', 'posyanduBalita', { filters: [SEARCH], actions: [AKSI_BALITA.edit, AKSI_BALITA.hapus], create: AKSI_BALITA.tambah }),
+      tab('balita', 'Data Balita', 'fas fa-baby', 'posyanduBalita', { filters: [SEARCH], actions: [{ kind: 'chart', label: 'Grafik Pertumbuhan', icon: 'fas fa-chart-line' }, AKSI_BALITA.edit, AKSI_BALITA.hapus], create: AKSI_BALITA.tambah }),
       tab('pengukuran', 'Pengukuran', 'fas fa-ruler-vertical', 'posyanduUkur', { filters: [SEARCH], actions: [AKSI_PENGUKURAN.edit, AKSI_PENGUKURAN.hapus], create: AKSI_PENGUKURAN.tambah }),
       tab('ibuhamil', 'Ibu Hamil', 'fas fa-person-pregnant', 'posyanduHamil', { filters: [SEARCH], actions: [AKSI_IBU_HAMIL.edit, AKSI_IBU_HAMIL.hapus], create: AKSI_IBU_HAMIL.tambah }),
       tab('kejadian', 'Log Kejadian', 'fas fa-exclamation-triangle', 'posyanduKejadian', { filters: [SEARCH], actions: [AKSI_KEJADIAN.edit, AKSI_KEJADIAN.hapus], create: AKSI_KEJADIAN.tambah }),
@@ -2073,13 +2079,13 @@ export const MODULES = {
   aset: {
     tabs: [
       { id: 'peta', label: 'Peta Aset', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'asetWargaPeta' }, simple: true },
-      tab('rumah', 'Rumah', 'fas fa-home', 'asetRumah', { filters: [SEARCH], actions: [AKSI_ASET_RUMAH.edit, AKSI_ASET_RUMAH.hapus], create: AKSI_ASET_RUMAH.tambah }),
-      tab('lahan', 'Lahan', 'fas fa-seedling', 'asetLahan', { filters: [SEARCH], actions: [AKSI_ASET_LAHAN.edit, AKSI_ASET_LAHAN.hapus], create: AKSI_ASET_LAHAN.tambah }),
-      tab('tambak', 'Tambak', 'fas fa-water', 'asetTambak', { filters: [SEARCH], actions: [AKSI_ASET_TAMBAK.edit, AKSI_ASET_TAMBAK.hapus], create: AKSI_ASET_TAMBAK.tambah }),
-      tab('ternak', 'Ternak', 'fas fa-paw', 'asetTernak', { filters: [SEARCH], actions: [AKSI_ASET_TERNAK.edit, AKSI_ASET_TERNAK.hapus], create: AKSI_ASET_TERNAK.tambah }),
-      tab('alat-produksi', 'Alat Produksi', 'fas fa-tools', 'asetAlatProduksi', { filters: [SEARCH], actions: [AKSI_ASET_ALAT_PRODUKSI.edit, AKSI_ASET_ALAT_PRODUKSI.hapus], create: AKSI_ASET_ALAT_PRODUKSI.tambah }),
-      tab('transportasi', 'Transportasi', 'fas fa-ship', 'asetTransportasi', { filters: [SEARCH], actions: [AKSI_ASET_TRANSPORTASI.edit, AKSI_ASET_TRANSPORTASI.hapus], create: AKSI_ASET_TRANSPORTASI.tambah }),
-      tab('alat-tangkap', 'Alat Tangkap', 'fas fa-fish', 'asetAlatTangkap', { filters: [SEARCH], actions: [AKSI_ASET_ALAT_TANGKAP.edit, AKSI_ASET_ALAT_TANGKAP.hapus], create: AKSI_ASET_ALAT_TANGKAP.tambah }),
+      tab('rumah', 'Rumah', 'fas fa-home', 'asetRumah', { filters: [SEARCH], actions: [AKSI_ASET_RUMAH.edit, AKSI_ASET_RUMAH.qr, AKSI_ASET_RUMAH.hapus], create: AKSI_ASET_RUMAH.tambah }),
+      tab('lahan', 'Lahan', 'fas fa-seedling', 'asetLahan', { filters: [SEARCH], actions: [AKSI_ASET_LAHAN.edit, AKSI_ASET_LAHAN.qr, AKSI_ASET_LAHAN.hapus], create: AKSI_ASET_LAHAN.tambah }),
+      tab('tambak', 'Tambak', 'fas fa-water', 'asetTambak', { filters: [SEARCH], actions: [AKSI_ASET_TAMBAK.edit, AKSI_ASET_TAMBAK.qr, AKSI_ASET_TAMBAK.hapus], create: AKSI_ASET_TAMBAK.tambah }),
+      tab('ternak', 'Ternak', 'fas fa-paw', 'asetTernak', { filters: [SEARCH], actions: [AKSI_ASET_TERNAK.edit, AKSI_ASET_TERNAK.qr, AKSI_ASET_TERNAK.hapus], create: AKSI_ASET_TERNAK.tambah }),
+      tab('alat-produksi', 'Alat Produksi', 'fas fa-tools', 'asetAlatProduksi', { filters: [SEARCH], actions: [AKSI_ASET_ALAT_PRODUKSI.edit, AKSI_ASET_ALAT_PRODUKSI.qr, AKSI_ASET_ALAT_PRODUKSI.hapus], create: AKSI_ASET_ALAT_PRODUKSI.tambah }),
+      tab('transportasi', 'Transportasi', 'fas fa-ship', 'asetTransportasi', { filters: [SEARCH], actions: [AKSI_ASET_TRANSPORTASI.edit, AKSI_ASET_TRANSPORTASI.qr, AKSI_ASET_TRANSPORTASI.hapus], create: AKSI_ASET_TRANSPORTASI.tambah }),
+      tab('alat-tangkap', 'Alat Tangkap', 'fas fa-fish', 'asetAlatTangkap', { filters: [SEARCH], actions: [AKSI_ASET_ALAT_TANGKAP.edit, AKSI_ASET_ALAT_TANGKAP.qr, AKSI_ASET_ALAT_TANGKAP.hapus], create: AKSI_ASET_ALAT_TANGKAP.tambah }),
       tab('peminjaman', 'Peminjaman Aset', 'fas fa-hand-holding', 'asetWargaPinjam', { filters: [SEARCH] }),
     ],
   },
@@ -2087,7 +2093,7 @@ export const MODULES = {
   // ---------------- Aset Desa ----------------
   aset_desa: {
     tabs: [
-      tab('data', 'Data Aset', 'fas fa-building', 'aset', { filters: [SEARCH], actions: [AKSI_ASET_DESA.edit, AKSI_MAINTENANCE_ASET.tambah, AKSI_PEMINJAMAN_ASET.tambah, AKSI_ASET_DESA.hapus], create: AKSI_ASET_DESA.tambah }),
+      tab('data', 'Data Aset', 'fas fa-building', 'aset', { filters: [SEARCH], actions: [AKSI_ASET_DESA.edit, { kind: 'qr', label: 'QR Verifikasi', icon: 'fas fa-qrcode', title: 'QR Aset Desa', url: (row) => `${window.location.origin}${window.location.pathname}#/verify-aset-desa?id=${encodeURIComponent(row.ID)}` }, AKSI_MAINTENANCE_ASET.tambah, AKSI_PEMINJAMAN_ASET.tambah, AKSI_ASET_DESA.hapus], create: AKSI_ASET_DESA.tambah }),
       tab('mutasi', 'Log Mutasi', 'fas fa-exchange-alt', 'asetMutasi', { filters: [SEARCH], actions: [AKSI_MUTASI_ASET.hapus], create: AKSI_MUTASI_ASET.tambah }),
       tab('disposal', 'Penghapusan', 'fas fa-trash-alt', 'asetDisposal', { filters: [SEARCH], actions: [AKSI_DISPOSAL_ASET.hapus], create: AKSI_DISPOSAL_ASET.tambah }),
       { id: 'peta', label: 'Peta Aset', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'asetDesaPeta' }, simple: true },

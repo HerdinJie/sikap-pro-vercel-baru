@@ -946,6 +946,7 @@ export const MODULES = {
       tab('ringkasan', 'Ringkasan & Tren', 'fas fa-chart-pie', 'bumdesDash', { kind: 'stats' }),
       tab('unit', 'Unit Usaha', 'fas fa-store', 'bumdesUnit', { filters: [SEARCH], actions: [AKSI_UNIT_BUMDES.edit, AKSI_UNIT_BUMDES.hapus], create: AKSI_UNIT_BUMDES.tambah }),
       { id: 'kasir', label: 'Kasir (POS)', icon: 'fas fa-cash-register', kind: 'pos' },
+      { id: 'riwayat-pos', label: 'Riwayat Kasir', icon: 'fas fa-receipt', kind: 'pos-riwayat' },
       tab('kas', 'Kas', 'fas fa-wallet', 'bumdesKas', { filters: [SEARCH], actions: [AKSI_KAS_BUMDES.edit, AKSI_KAS_BUMDES.hapus], create: AKSI_KAS_BUMDES.tambah }),
       tab('aset', 'Aset Tetap', 'fas fa-laptop-house', 'bumdesAset', { filters: [SEARCH] }),
     ],

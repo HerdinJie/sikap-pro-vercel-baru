@@ -905,6 +905,101 @@ const AKSI_POKDAKAN = buatAksiPelaku('Pokdakan', 'tambahPokdakan', 'editPokdakan
 const AKSI_PETERNAK = buatAksiPelaku('Kelompok Ternak', 'tambahPeternak', 'editPeternak', 'hapusPeternak', PETERNAK_FIELDS)
 const AKSI_POKDARWIS = buatAksiPelaku('Pokdarwis', 'tambahPokdarwis', 'editPokdarwis', 'hapusPokdarwis', POKDARWIS_FIELDS)
 
+// ---------------- Posyandu: pengukuran, perumahan, PU, sosial ----------------
+const buatAksiCrud = (label, modTambah, modEdit, modHapus, fields, opts = {}) => ({
+  tambah: { kind: 'form', label: 'Tambah ' + label, title: 'Tambah ' + label, module: modTambah, fields, prepare: opts.prepare, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit ' + label, module: modEdit, fields, prepare: opts.prepare, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: modHapus, confirm: (row) => `Hapus ${label.toLowerCase()} ${row.NAMA || row.NAMA_KK || row.NAMA_INFRASTRUKTUR || ''}?`, payload: (row) => ({ id: row.ID }) },
+})
+
+async function muatOpsiBalita() {
+  const res = await api.moduleRead('posyanduBalita', { limit: 999, status: 'Aktif' }).catch(() => null)
+  const list = Array.isArray(res?.result) ? res.result : res?.result?.data || []
+  return {
+    balita_id: list.map((b) => ({ value: String(b.ID), label: `${b.NAMA || '-'} (${b.NIK || '-'}) · ${b.RT || ''}` })),
+  }
+}
+
+const PENGUKURAN_FIELDS = [
+  { key: 'balita_id', label: 'Balita', type: 'select', options: [], required: true, full: true },
+  { key: 'tanggal', label: 'Tanggal Ukur', type: 'date', required: true },
+  { key: 'bb', label: 'Berat Badan (kg)', type: 'number' },
+  { key: 'tb', label: 'Tinggi Badan (cm)', type: 'number' },
+  { key: 'lila', label: 'LiLA (cm)', type: 'number' },
+  { key: 'lingkar_kepala', label: 'Lingkar Kepala (cm)', type: 'number' },
+  { key: 'status_bb_u', label: 'Status BB/U', type: 'select', options: ['', 'Normal', 'Kurang', 'Sangat Kurang', 'Lebih'] },
+  { key: 'status_tb_u', label: 'Status TB/U', type: 'select', options: ['', 'Normal', 'Pendek', 'Sangat Pendek', 'Tinggi'] },
+  { key: 'status_bb_tb', label: 'Status BB/TB', type: 'select', options: ['', 'Normal', 'Kurus', 'Sangat Kurus', 'Gemuk'] },
+  { key: 'bgm', label: 'BGM', type: 'select', options: ['Tidak', 'Ya'] },
+  { key: 'vitamin_a', label: 'Vitamin A', type: 'select', options: ['Tidak', 'Ya'] },
+  { key: 'sirup_besi', label: 'Sirup Besi', type: 'select', options: ['Tidak', 'Ya'] },
+  { key: 'oralit', label: 'Oralit', type: 'select', options: ['Tidak', 'Ya'] },
+  { key: 'imunisasi', label: 'Imunisasi' },
+  { key: 'catatan', label: 'Catatan', type: 'textarea', full: true },
+]
+const AKSI_PENGUKURAN = buatAksiCrud('Pengukuran', 'tambahPengukuran', 'editPengukuran', 'hapusPengukuran', PENGUKURAN_FIELDS, { prepare: muatOpsiBalita })
+
+const PERUMAHAN_FIELDS = [
+  { key: 'nik_kk', label: 'NIK KK' },
+  { key: 'nama_kk', label: 'Nama KK', required: true },
+  { key: 'rt', label: 'RT' },
+  { key: 'status_kepemilikan', label: 'Status Kepemilikan' },
+  { key: 'luas_bangunan', label: 'Luas Bangunan (m²)', type: 'number' },
+  { key: 'luas_tanah', label: 'Luas Tanah (m²)', type: 'number' },
+  { key: 'jenis_dinding', label: 'Jenis Dinding' },
+  { key: 'jenis_atap', label: 'Jenis Atap' },
+  { key: 'jenis_lantai', label: 'Jenis Lantai' },
+  { key: 'sumber_air', label: 'Sumber Air' },
+  { key: 'sanitasi', label: 'Sanitasi' },
+  { key: 'daya_listrik', label: 'Daya Listrik' },
+  { key: 'jumlah_penghuni', label: 'Jumlah Penghuni', type: 'number' },
+  { key: 'klasifikasi', label: 'Klasifikasi', type: 'select', options: ['', 'Layak Huni', 'Kurang Layak', 'Tidak Layak'] },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'koordinat_gps', label: 'Koordinat GPS', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_PERUMAHAN = buatAksiCrud('Data Rumah', 'tambahPerumahan', 'editPerumahan', 'hapusPerumahan', PERUMAHAN_FIELDS)
+
+const PU_FIELDS = [
+  { key: 'nama_infrastruktur', label: 'Nama Infrastruktur', required: true, full: true },
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'sub_kategori', label: 'Sub Kategori' },
+  { key: 'lokasi', label: 'Lokasi' },
+  { key: 'rt', label: 'RT' },
+  { key: 'tahun_buat', label: 'Tahun Buat' },
+  { key: 'sumber_dana', label: 'Sumber Dana' },
+  { key: 'kondisi', label: 'Kondisi', type: 'select', options: ['', 'Baik', 'Rusak Ringan', 'Rusak Berat'] },
+  { key: 'kapasitas', label: 'Kapasitas' },
+  { key: 'pemanfaat', label: 'Pemanfaat' },
+  { key: 'pengelola', label: 'Pengelola' },
+  { key: 'status', label: 'Status', type: 'select', options: ['', 'Aktif', 'Tidak Aktif'] },
+  { key: 'koordinat_gps', label: 'Koordinat GPS', full: true },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_PU = buatAksiCrud('Infrastruktur', 'tambahPU', 'editPU', 'hapusPU', PU_FIELDS)
+
+const SOSIAL_FIELDS = [
+  { key: 'nik', label: 'NIK' },
+  { key: 'nama', label: 'Nama', required: true },
+  { key: 'kategori', label: 'Kategori', type: 'select', options: ['Disabilitas', 'Lansia', 'Fakir Miskin', 'Anak Yatim', 'Lainnya'] },
+  { key: 'jenis_disabilitas', label: 'Jenis Disabilitas' },
+  { key: 'tingkat_disabilitas', label: 'Tingkat Disabilitas' },
+  { key: 'tanggal_lahir', label: 'Tanggal Lahir', type: 'date' },
+  { key: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['', 'Laki-Laki', 'Perempuan'] },
+  { key: 'rt', label: 'RT' },
+  { key: 'kebutuhan_bantuan', label: 'Kebutuhan Bantuan' },
+  { key: 'status_bantuan', label: 'Status Bantuan' },
+  { key: 'nama_pengasuh', label: 'Nama Pengasuh' },
+  { key: 'hubungan_pengasuh', label: 'Hubungan Pengasuh' },
+  { key: 'status', label: 'Status', type: 'select', options: ['', 'Aktif', 'Nonaktif'] },
+  { key: 'status_dtks', label: 'Status DTKS' },
+  { key: 'nik_dtks', label: 'NIK DTKS' },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_SOSIAL = buatAksiCrud('Data Sosial', 'tambahSosial', 'editSosial', 'hapusSosial', SOSIAL_FIELDS)
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1164,15 +1259,15 @@ export const MODULES = {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'posyanduDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('balita', 'Data Balita', 'fas fa-baby', 'posyanduBalita', { filters: [SEARCH], actions: [AKSI_BALITA.edit, AKSI_BALITA.hapus], create: AKSI_BALITA.tambah }),
-      tab('pengukuran', 'Pengukuran', 'fas fa-ruler-vertical', 'posyanduUkur', { filters: [SEARCH] }),
+      tab('pengukuran', 'Pengukuran', 'fas fa-ruler-vertical', 'posyanduUkur', { filters: [SEARCH], actions: [AKSI_PENGUKURAN.edit, AKSI_PENGUKURAN.hapus], create: AKSI_PENGUKURAN.tambah }),
       tab('ibuhamil', 'Ibu Hamil', 'fas fa-person-pregnant', 'posyanduHamil', { filters: [SEARCH], actions: [AKSI_IBU_HAMIL.edit, AKSI_IBU_HAMIL.hapus], create: AKSI_IBU_HAMIL.tambah }),
       tab('kejadian', 'Log Kejadian', 'fas fa-exclamation-triangle', 'posyanduKejadian', { filters: [SEARCH], actions: [AKSI_KEJADIAN.edit, AKSI_KEJADIAN.hapus], create: AKSI_KEJADIAN.tambah }),
       tab('poskamling', 'Pos Kamling', 'fas fa-shield-alt', 'posyanduKamling', { filters: [SEARCH], actions: [AKSI_POSKAMLING.edit, AKSI_POSKAMLING.hapus], create: AKSI_POSKAMLING.tambah }),
       tab('linmas', 'Anggota Linmas', 'fas fa-user-shield', 'posyanduLinmas', { filters: [SEARCH] }),
-      tab('sosial', 'Data Sosial', 'fas fa-hands-helping', 'posyanduSosial', { filters: [SEARCH] }),
+      tab('sosial', 'Data Sosial', 'fas fa-hands-helping', 'posyanduSosial', { filters: [SEARCH], actions: [AKSI_SOSIAL.edit, AKSI_SOSIAL.hapus], create: AKSI_SOSIAL.tambah }),
       tab('bantuan', 'Penyaluran Bantuan', 'fas fa-box-open', 'posyanduBantuan', { filters: [SEARCH] }),
-      tab('rumah', 'Data Rumah', 'fas fa-home', 'posyanduRumah', { filters: [SEARCH] }),
-      tab('pu', 'Infrastruktur', 'fas fa-hard-hat', 'posyanduPU', { filters: [SEARCH] }),
+      tab('rumah', 'Data Rumah', 'fas fa-home', 'posyanduRumah', { filters: [SEARCH], actions: [AKSI_PERUMAHAN.edit, AKSI_PERUMAHAN.hapus], create: AKSI_PERUMAHAN.tambah }),
+      tab('pu', 'Infrastruktur', 'fas fa-hard-hat', 'posyanduPU', { filters: [SEARCH], actions: [AKSI_PU.edit, AKSI_PU.hapus], create: AKSI_PU.tambah }),
       tab('anak', 'Data Anak', 'fas fa-child', 'posyanduAnak', { filters: [SEARCH] }),
       tab('kegiatan', 'Kegiatan Pendidikan', 'fas fa-book-open', 'posyanduKegiatan', { filters: [SEARCH] }),
       tab('perpustakaan', 'Perpustakaan', 'fas fa-book', 'posyanduPustaka', { filters: [SEARCH] }),

@@ -142,13 +142,15 @@ export default function GisMap({ read, simple = false }) {
         if (simple) {
           rawRef.current = normalizeSimple(result)
         } else {
+          // Backend membungkus layer di dalam { success, data: {...} }.
+          const isi = (result && result.data) ? result.data : (result || {})
           rawRef.current = {
-            pembangunan: result?.pembangunan || [],
-            pengaduan: result?.pengaduan || [],
-            aset_desa: result?.aset_desa || [],
-            aset_warga: result?.aset_warga || [],
-            umkm: result?.umkm || [],
-            bencana: result?.bencana || [],
+            pembangunan: isi.pembangunan || [],
+            pengaduan: isi.pengaduan || [],
+            aset_desa: isi.aset_desa || [],
+            aset_warga: isi.aset_warga || [],
+            umkm: isi.umkm || [],
+            bencana: isi.bencana || [],
           }
           return api.moduleRead('gisChoropleth')
         }

@@ -763,7 +763,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
       <div className="page-header">
         <div>
-          <div className="page-title">{currentTab?.label || ''}</div>
+          <div className="page-title">{menuMeta?.label || currentTab?.label || ''}</div>
           <div className="page-desc">{currentTab?.note || 'Data langsung dari backend Apps Script.'}</div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

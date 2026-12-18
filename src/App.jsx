@@ -70,6 +70,61 @@ function Dashboard({ startup, goTo }) {
     ['spt_hari_ini', 'fa-route', 'perjalanan dinas hari ini', 'perjadin', 'info'],
   ].filter(([key]) => Number(ringkasan?.[key]) > 0)
 
+  const [pengumuman, setPengumuman] = useState([])
+  const [agenda7, setAgenda7] = useState([])
+  const [sektor, setSektor] = useState(null)
+
+  useEffect(() => {
+    let cancelled = false
+    const now = new Date()
+    const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+    api
+      .moduleRead('pengumumanAktif')
+      .then((r) => {
+        if (cancelled) return
+        const list = Array.isArray(r?.result) ? r.result : r?.result?.data || []
+        const urut = { Mendesak: 0, Penting: 1 }
+        setPengumuman(list.slice().sort((a, b) => (urut[a.PRIORITAS] ?? 2) - (urut[b.PRIORITAS] ?? 2)).slice(0, 3))
+      })
+      .catch(() => {})
+
+    api
+      .moduleRead('agendaBulan', { tahun: now.getFullYear(), bulan: now.getMonth() + 1 })
+      .then((r) => {
+        if (cancelled) return
+        const list = Array.isArray(r?.result?.data) ? r.result.data : []
+        const today = new Date()
+        today.setHours(0, 0, 0, 0)
+        const limit = new Date(today.getTime() + 7 * 86400000)
+        const t0 = ymd(today)
+        const t1 = ymd(limit)
+        const next = list
+          .filter((x) => {
+            if (String(x.STATUS || '') === 'Dibatalkan') return false
+            const mulai = String(x.TANGGAL_MULAI || '').slice(0, 10)
+            const selesai = String(x.TANGGAL_SELESAI || mulai).slice(0, 10)
+            return selesai >= t0 && mulai <= t1
+          })
+          .sort((a, b) => String(a.TANGGAL_MULAI).localeCompare(String(b.TANGGAL_MULAI)))
+        setAgenda7(next.slice(0, 6))
+      })
+      .catch(() => {})
+
+    api
+      .moduleRead('sektorKampung')
+      .then((r) => {
+        if (cancelled) return
+        const s = r?.result?.sektor ?? r?.result
+        if (s && typeof s === 'object') setSektor(s)
+      })
+      .catch(() => {})
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const cards = [
     ['Total Penduduk', stats.totalPenduduk],
     ['Total KK', stats.totalKK],
@@ -124,6 +179,60 @@ function Dashboard({ startup, goTo }) {
           </div>
         ))}
       </div>
+
+      <div className="two-col">
+        <div className="card">
+          <h3><i className="fas fa-bullhorn"></i> Pengumuman</h3>
+          {!pengumuman.length && <p className="muted">Belum ada pengumuman aktif.</p>}
+          {pengumuman.map((p, i) => (
+            <div className="activity" key={i}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <strong>{p.JUDUL}</strong>
+                <span className="badge-soft">{p.PRIORITAS || 'Biasa'}</span>
+              </div>
+              <div className="muted" style={{ whiteSpace: 'pre-wrap' }}>{String(p.ISI || '').slice(0, 220)}</div>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <h3><i className="fas fa-calendar-days"></i> Agenda 7 Hari ke Depan</h3>
+          {!agenda7.length && <p className="muted">Tidak ada kegiatan dalam 7 hari ke depan.</p>}
+          {agenda7.map((a, i) => (
+            <div className="activity" key={i}>
+              <span className="muted">{String(a.TANGGAL_MULAI || '').slice(0, 10)}</span>
+              <div><strong>{a.JUDUL_KEGIATAN}</strong></div>
+              <div className="muted">{[a.KATEGORI, a.TEMPAT].filter(Boolean).join(' · ') || '-'}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {sektor && (
+        <div className="stat-grid" style={{ marginTop: 'var(--s-md)' }}>
+          {[
+            ['Kesehatan', 'fa-heart-pulse', sektor.kesehatan, [['balita', 'Balita'], ['stunting', 'Stunting'], ['ibu_hamil', 'Ibu Hamil'], ['ibu_risiko', 'Ibu Risiko']]],
+            ['Bank Sampah', 'fa-recycle', sektor.banksampah, [['nasabah_aktif', 'Nasabah'], ['stok_kg', 'Stok (kg)'], ['penjemputan_menunggu', 'Penjemputan']]],
+            ['Sosial', 'fa-hands-helping', sektor.sosial, [['total', 'Terdata'], ['fakir_miskin', 'Fakir Miskin'], ['disabilitas', 'Disabilitas'], ['lansia', 'Lansia']]],
+            ['Infrastruktur', 'fa-hard-hat', sektor.infra, [['pu_total', 'Infra'], ['pu_rusak', 'Rusak'], ['rumah_total', 'Rumah'], ['rtlh', 'RTLH']]],
+          ].map(([title, icon, obj, items]) => (
+            <div className="card" key={title} style={{ borderLeft: '4px solid var(--accent)' }}>
+              <h3 style={{ fontSize: '0.9rem' }}><i className={`fas ${icon}`}></i> {title}</h3>
+              {obj ? (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, fontSize: '0.78rem' }}>
+                  {items.map(([k, label]) => (
+                    <div key={k}>
+                      <div className="muted">{label}</div>
+                      <strong>{Number(obj[k] || 0).toLocaleString('id-ID')}</strong>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="muted">Data tidak tersedia.</p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       {alerts.length > 0 && (
         <div className="card alert-card">

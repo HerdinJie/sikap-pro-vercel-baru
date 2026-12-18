@@ -767,6 +767,40 @@ const AKSI_PRODUK_HUKUM = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusProdukHukum', confirm: (row) => `Hapus produk hukum "${row.TENTANG || row.NOMOR || ''}"?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Layanan Surat: undangan massal ----------------
+const AKSI_UNDANGAN_MASSAL = {
+  kind: 'form',
+  label: 'Buat Undangan Massal',
+  title: 'Cetak Undangan Banyak',
+  module: 'undanganMassal',
+  submitLabel: 'Generate Undangan',
+  fields: [
+    { key: 'acara', label: 'Nama Acara', required: true, full: true },
+    { key: 'hari', label: 'Hari' },
+    { key: 'tanggal_acara', label: 'Tanggal Acara' },
+    { key: 'waktu_acara', label: 'Waktu' },
+    { key: 'tempat_acara', label: 'Tempat' },
+    { key: 'agenda', label: 'Agenda Acara', type: 'textarea', full: true },
+    { key: 'catatan', label: 'Catatan', full: true },
+    {
+      key: 'penerima', label: 'Daftar Penerima', type: 'rows', full: true,
+      columns: [
+        { key: 'nama', label: 'Nama Penerima' },
+        { key: 'keterangan', label: 'Keterangan' },
+      ],
+    },
+  ],
+  payload: (v) => ({
+    data_acara: {
+      hari: v.hari || '', tanggal_acara: v.tanggal_acara || '', waktu_acara: v.waktu_acara || '',
+      tempat_acara: v.tempat_acara || '', acara: v.acara || '', agenda: v.agenda || '', catatan: v.catatan || '',
+    },
+    penerima: (Array.isArray(v.penerima) ? v.penerima : [])
+      .filter((x) => String(x.nama || '').trim())
+      .map((x) => ({ nama: String(x.nama).trim(), keterangan: String(x.keterangan || '').trim() })),
+  }),
+}
+
 // ---------------- Indeks Desa & Kelola User ----------------
 const AKSI_INDEKS_INPUT = {
   kind: 'form',
@@ -1756,6 +1790,7 @@ export const MODULES = {
           { kind: 'module', label: 'Batalkan', icon: 'fas fa-times', module: 'setStatusAntri', confirm: 'Batalkan antrian ini?', payload: (r) => ({ id: r.ID, status: 'Batal' }), show: (r) => String(r.STATUS || '') === 'Menunggu' },
         ],
       }),
+      { id: 'undangan-massal', label: 'Undangan Massal', icon: 'fas fa-envelopes-bulk', kind: 'static', create: AKSI_UNDANGAN_MASSAL, content: [['Cetak Undangan Banyak', 'Isi data acara sekali, tambahkan daftar penerima, sistem membuat PDF undangan untuk semua penerima dengan nomor surat yang sama. Hasil tersimpan di Arsip Surat.']] },
       tab('approval', 'Approval', 'fas fa-clipboard-check', 'surat', {
         columns: COLS.surat,
         fixedFilter: { status_mode: 'MENUNGGU_SEKDES' },

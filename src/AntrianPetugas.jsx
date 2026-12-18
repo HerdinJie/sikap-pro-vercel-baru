@@ -27,6 +27,8 @@ export default function AntrianPetugas() {
   const [formOpen, setFormOpen] = useState(false)
   const [formErr, setFormErr] = useState('')
   const [loket, setLoket] = useState('1')
+  const [laporan, setLaporan] = useState(null)
+  const [lapLoading, setLapLoading] = useState(false)
 
   const aktif = events.find((e) => st(e) === 'AKTIF')
   const draft = events.filter((e) => st(e) === 'DRAFT')
@@ -75,6 +77,20 @@ export default function AntrianPetugas() {
       clearInterval(t)
     }
   }, [aktif?.ID])
+
+  async function bukaLaporan(ev) {
+    setLaporan({ event: ev })
+    setLapLoading(true)
+    try {
+      const res = await api.moduleRead('antrianLaporan', { eventId: ev.ID })
+      const r = res.result || {}
+      setLaporan({ event: ev, data: r })
+    } catch (e) {
+      setLaporan({ event: ev, data: { success: false, message: e.message || String(e) } })
+    } finally {
+      setLapLoading(false)
+    }
+  }
 
   async function jalankan(fn, payload, pesan) {
     setBusy(true)
@@ -139,6 +155,9 @@ export default function AntrianPetugas() {
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn btn-ghost" type="button" onClick={() => bukaLaporan(aktif)}>
+                <i className="fas fa-chart-bar"></i> Laporan
+              </button>
               <button className="btn btn-ghost" type="button" disabled={busy} onClick={async () => {
                 if (await confirmDialog({ title: 'Selesaikan Event', message: 'Selesaikan event antrian ini?', type: 'warning', confirmText: 'Ya, Selesaikan' })) {
                   jalankan('antrianSelesaiEvent', { id: aktif.ID })
@@ -256,6 +275,9 @@ export default function AntrianPetugas() {
                 <strong>{e.NAMA_EVENT}</strong>
                 <div className="muted" style={{ fontSize: '0.75rem' }}>{String(e.TANGGAL || '').slice(0, 10)} · {e.STATUS}</div>
               </div>
+              <button className="btn btn-ghost btn-icon-only" type="button" title="Laporan" onClick={() => bukaLaporan(e)}>
+                <i className="fas fa-chart-bar"></i>
+              </button>
               <button className="btn btn-ghost btn-icon-only" type="button" disabled={busy} onClick={async () => {
                 if (await confirmDialog({ title: 'Hapus Event', message: `Hapus event "${e.NAMA_EVENT}"?`, type: 'danger', confirmText: 'Ya, Hapus' })) {
                   jalankan('antrianHapus', { id: e.ID })
@@ -265,6 +287,51 @@ export default function AntrianPetugas() {
               </button>
             </div>
           ))}
+        </div>
+      )}
+
+      {laporan && (
+        <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setLaporan(null)}>
+          <div className="modal-dialog" style={{ maxWidth: 760 }}>
+            <div className="modal-header">
+              <div>
+                <h3 style={{ margin: 0 }}>Laporan Event</h3>
+                <div className="muted" style={{ fontSize: '0.75rem' }}>{laporan.event?.NAMA_EVENT} · {String(laporan.event?.TANGGAL || '').slice(0, 10)}</div>
+              </div>
+              <button type="button" className="modal-close" onClick={() => setLaporan(null)}>&times;</button>
+            </div>
+            <div className="modal-body">
+              {lapLoading && <div className="skeleton skeleton-card"></div>}
+              {!lapLoading && laporan.data && laporan.data.success === false && <div className="alert-box err">{laporan.data.message}</div>}
+              {!lapLoading && laporan.data && laporan.data.ringkasan && (
+                <>
+                  <div className="stat-grid" style={{ marginBottom: 10 }}>
+                    <div className="card stat-card"><span className="stat-label">Total Diambil</span><strong>{Number(laporan.data.ringkasan.total_diambil || 0).toLocaleString('id-ID')}</strong></div>
+                    <div className="card stat-card"><span className="stat-label">Hadir</span><strong style={{ color: 'var(--success)' }}>{Number(laporan.data.ringkasan.hadir || 0).toLocaleString('id-ID')}</strong></div>
+                    <div className="card stat-card"><span className="stat-label">Belum Terlayani</span><strong style={{ color: 'var(--warning)' }}>{Number(laporan.data.ringkasan.belum_terlayani || 0).toLocaleString('id-ID')}</strong></div>
+                    <div className="card stat-card"><span className="stat-label">Kehadiran</span><strong>{Number(laporan.data.ringkasan.persen_kehadiran || 0)}%</strong></div>
+                  </div>
+                  <div className="kv"><span>Rata-rata tunggu</span><strong>{Math.round(Number(laporan.data.ringkasan.rata_tunggu_detik || 0))} detik</strong></div>
+                  <div className="kv"><span>Rata-rata layan</span><strong>{Math.round(Number(laporan.data.ringkasan.rata_layan_detik || 0))} detik</strong></div>
+                </>
+              )}
+              {!lapLoading && Array.isArray(laporan.data?.peserta) && laporan.data.peserta.length > 0 && (
+                <div className="table-wrapper" style={{ marginTop: 10 }}>
+                  <table className="data-table">
+                    <thead><tr><th>Nomor</th><th>Nama</th><th>Status</th><th>Loket</th></tr></thead>
+                    <tbody>
+                      {laporan.data.peserta.slice(0, 100).map((x, i) => (
+                        <tr key={i}><td>{x.NOMOR}</td><td>{x.NAMA || '-'}</td><td>{x.STATUS || '-'}</td><td>{x.LOKET || '-'}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+            <div className="modal-footer">
+              <button className="btn btn-ghost" type="button" onClick={() => setLaporan(null)}>Tutup</button>
+            </div>
+          </div>
         </div>
       )}
 

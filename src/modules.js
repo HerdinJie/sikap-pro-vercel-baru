@@ -2007,6 +2007,7 @@ export const MODULES = {
         create: AKSI_PENGUMUMAN.tambah,
       }),
       { id: 'dokumentasi', label: 'Dokumentasi', icon: 'fas fa-images', kind: 'agenda-dokumentasi' },
+      { id: 'pengingat', label: 'Pengingat', icon: 'fas fa-bell', kind: 'pengingat-agenda' },
     ],
   },
 

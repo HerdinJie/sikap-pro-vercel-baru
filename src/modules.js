@@ -1617,6 +1617,27 @@ const AKSI_TP_POSYANDU = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusTPPosyandu', confirm: (row) => `Hapus TP ${row.NAMA || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Aset Warga: peminjaman ----------------
+const PINJAM_ASET_FIELDS = [
+  { key: 'aset_sumber_tabel', label: 'Jenis Aset', type: 'select', options: ['KEPEMILIKAN_RUMAH', 'KEPEMILIKAN_LAHAN', 'KEPEMILIKAN_TAMBAK', 'KEPEMILIKAN_ALAT_PRODUKSI', 'KEPEMILIKAN_TRANSPORTASI', 'KEPEMILIKAN_ALAT_TANGKAP'], required: true },
+  { key: 'aset_id', label: 'ID Aset', required: true },
+  { key: 'nik_pemilik', label: 'NIK Pemilik', required: true },
+  { key: 'nik_peminjam', label: 'NIK Peminjam', required: true },
+  { key: 'nama_peminjam', label: 'Nama Peminjam', required: true },
+  { key: 'hp_peminjam', label: 'HP Peminjam' },
+  { key: 'jenis_transaksi', label: 'Jenis', type: 'select', options: ['PINJAM', 'SEWA'] },
+  { key: 'jumlah', label: 'Jumlah', type: 'number' },
+  { key: 'tgl_mulai', label: 'Tanggal Mulai', type: 'date', required: true },
+  { key: 'tgl_selesai_rencana', label: 'Rencana Kembali', type: 'date' },
+  { key: 'satuan_tarif', label: 'Satuan Tarif', type: 'select', options: ['', 'HARI', 'BULAN', 'TAHUN'] },
+  { key: 'tarif', label: 'Tarif (Rp)', type: 'number' },
+  { key: 'denda_per_hari', label: 'Denda / Hari (Rp)', type: 'number' },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_PINJAM_ASET = {
+  tambah: { kind: 'form', label: 'Tambah Peminjaman', title: 'Peminjaman / Sewa Aset Warga', module: 'tambahPinjamAsetWarga', fields: PINJAM_ASET_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+}
+
 // ---------------- Bank Sampah: kas, penjualan, penjemputan ----------------
 const KAS_SAMPAH_FIELDS = [
   { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
@@ -2314,7 +2335,7 @@ export const MODULES = {
       tab('alat-produksi', 'Alat Produksi', 'fas fa-tools', 'asetAlatProduksi', { filters: [SEARCH], actions: [AKSI_ASET_ALAT_PRODUKSI.edit, AKSI_ASET_ALAT_PRODUKSI.qr, AKSI_ASET_ALAT_PRODUKSI.hapus], create: AKSI_ASET_ALAT_PRODUKSI.tambah }),
       tab('transportasi', 'Transportasi', 'fas fa-ship', 'asetTransportasi', { filters: [SEARCH], actions: [AKSI_ASET_TRANSPORTASI.edit, AKSI_ASET_TRANSPORTASI.qr, AKSI_ASET_TRANSPORTASI.hapus], create: AKSI_ASET_TRANSPORTASI.tambah }),
       tab('alat-tangkap', 'Alat Tangkap', 'fas fa-fish', 'asetAlatTangkap', { filters: [SEARCH], actions: [AKSI_ASET_ALAT_TANGKAP.edit, AKSI_ASET_ALAT_TANGKAP.qr, AKSI_ASET_ALAT_TANGKAP.hapus], create: AKSI_ASET_ALAT_TANGKAP.tambah }),
-      tab('peminjaman', 'Peminjaman Aset', 'fas fa-hand-holding', 'asetWargaPinjam', { filters: [SEARCH] }),
+      tab('peminjaman', 'Peminjaman Aset', 'fas fa-hand-holding', 'asetWargaPinjam', { filters: [SEARCH], create: AKSI_PINJAM_ASET.tambah }),
     ],
   },
 

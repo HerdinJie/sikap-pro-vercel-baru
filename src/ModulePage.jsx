@@ -684,7 +684,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
       {currentTab?.kind === 'backup-panel' && <BackupPanel />}
 
-      {currentTab?.kind === 'ai-query' && <AiQuery context="penduduk" />}
+      {currentTab?.kind === 'ai-query' && <AiQuery context={moduleKey === 'ekonomi' ? 'ekonomi' : 'penduduk'} />}
 
       {!['static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query'].includes(currentTab?.kind) && (
         <>

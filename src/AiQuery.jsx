@@ -23,7 +23,9 @@ export default function AiQuery({ context = 'penduduk' }) {
     try {
       const res = context === 'penduduk'
         ? await api.moduleRead('aiPenduduk', { question: q.trim() })
-        : await api.publicRead('pemandu', { pertanyaan: q.trim() })
+        : context === 'ekonomi'
+          ? await api.moduleRead('aiAdvisor', { question: q.trim(), historyJson: '[]' })
+          : await api.publicRead('pemandu', { pertanyaan: q.trim() })
       const r = res.result || {}
       if (r.success === false) throw new Error(r.message || 'AI gagal memproses pertanyaan')
       setHasil(r)
@@ -38,11 +40,13 @@ export default function AiQuery({ context = 'penduduk' }) {
 
   return (
     <div className="card">
-      <h3><i className="fas fa-wand-magic-sparkles"></i> {context === 'penduduk' ? 'Tanya AI Data Penduduk' : 'Pemandu Kampung AI'}</h3>
+      <h3><i className="fas fa-wand-magic-sparkles"></i> {context === 'penduduk' ? 'Tanya AI Data Penduduk' : context === 'ekonomi' ? 'AI Economic Advisor' : 'Pemandu Kampung AI'}</h3>
       <p className="muted" style={{ fontSize: '0.82rem' }}>
         {context === 'penduduk'
           ? 'Contoh: "Berapa jumlah nelayan di RT 02?" atau "Siapa saja perempuan yang belum kawin di RT 01?"'
-          : 'Tanya seputar data publik kampung: jumlah penduduk, anggaran, UMKM, pembangunan.'}
+          : context === 'ekonomi'
+            ? 'Contoh: "Bagaimana kesehatan kas BUMDes?" atau "Produk apa yang paling laris 30 hari terakhir?"'
+            : 'Tanya seputar data publik kampung: jumlah penduduk, anggaran, UMKM, pembangunan.'}
       </p>
       {error && <div className="alert-box err"><i className="fas fa-triangle-exclamation"></i> {error}</div>}
       <div className="form-field">

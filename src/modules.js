@@ -1978,6 +1978,7 @@ export const MODULES = {
       }),
       tab('laporan', 'Laporan Penyaluran', 'fas fa-chart-pie', 'bansosStat', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('usulan', 'Rekap Usulan per RT', 'fas fa-clipboard-list', 'bansosUsulan', { kind: 'stats' }),
+      tab('audit-ai', 'Audit AI', 'fas fa-robot', 'bansosAudit', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
     ],
   },
 
@@ -2025,6 +2026,7 @@ export const MODULES = {
       tab('peternak', 'Peternak', 'fas fa-cow', 'peternakList', { filters: [SEARCH], actions: [AKSI_PETERNAK.edit, AKSI_PETERNAK.hapus], create: AKSI_PETERNAK.tambah }),
       tab('pokdarwis', 'Pokdarwis', 'fas fa-mountain-sun', 'pokdarwisList', { filters: [SEARCH], actions: [AKSI_POKDARWIS.edit, AKSI_POKDARWIS.hapus], create: AKSI_POKDARWIS.tambah }),
       tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalogPublik', { filters: [SEARCH] }),
+      { id: 'ai-advisor', label: 'AI Advisor', icon: 'fas fa-robot', kind: 'ai-query' },
       { id: 'harga-input', label: 'Input Harga Harian', icon: 'fas fa-pen-to-square', kind: 'harga-input' },
       tab('harga-riwayat', 'Riwayat Harga', 'fas fa-clock-rotate-left', 'riwayatHarga', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('harga-master', 'Master Komoditas', 'fas fa-list', 'masterKomoditas', { filters: [SEARCH] }),

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
-import { MODULES } from './modules.js'
+import { MODULES, MENU_CONFIG } from './modules.js'
 import GisMap from './GisMap.jsx'
 import SuratBuilder from './SuratBuilder.jsx'
 import FormModal from './FormModal.jsx'
@@ -270,7 +270,7 @@ function muatXLSX() {
 // ------------------------------------------------------------
 // Komponen utama
 // ------------------------------------------------------------
-export default function ModulePage({ moduleKey }) {
+export default function ModulePage({ moduleKey, onNavigate }) {
   const def = MODULES[moduleKey] || { tabs: [] }
   const tabs = def.tabs || []
   const [activeTab, setActiveTab] = useState(tabs[0]?.id || '')
@@ -517,8 +517,28 @@ export default function ModulePage({ moduleKey }) {
     return <div className="card"><div className="empty-state"><i className="fas fa-plug"></i><span className="state-title">Modul ini belum tersambung ke API.</span></div></div>
   }
 
+  const menuMeta = MENU_CONFIG.find((m) => m.key === moduleKey)
+
   return (
     <section className="animate-fade">
+      <div className="breadcrumb">
+        <button type="button" className="bc-link" onClick={() => onNavigate && onNavigate('dashboard')}>
+          <i className="fas fa-home"></i> Dashboard
+        </button>
+        {menuMeta && (
+          <>
+            <i className="fas fa-chevron-right bc-sep"></i>
+            <span>{menuMeta.label}</span>
+          </>
+        )}
+        {currentTab && (
+          <>
+            <i className="fas fa-chevron-right bc-sep"></i>
+            <span className="bc-current">{currentTab.label}</span>
+          </>
+        )}
+      </div>
+
       <div className="page-header">
         <div>
           <div className="page-title">{currentTab?.label || ''}</div>

@@ -483,6 +483,7 @@ export default function App() {
   const [displayPanelOpen, setDisplayPanelOpen] = useState(false)
   const [userDropdownOpen, setUserDropdownOpen] = useState(false)
   const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''))
+  const [appColor, setAppColor] = useState(() => localStorage.getItem('sidak-app-color') || 'blue')
   const [searchQ, setSearchQ] = useState('')
   const [searchRes, setSearchRes] = useState(null)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -525,6 +526,13 @@ export default function App() {
     if (sidebarMini) localStorage.setItem('sidak-sidebar', 'mini')
     else localStorage.setItem('sidak-sidebar', 'wide')
   }, [sidebarMini])
+
+  useEffect(() => {
+    const html = document.documentElement
+    if (appColor && appColor !== 'blue') html.setAttribute('data-app-color', appColor)
+    else html.removeAttribute('data-app-color')
+    localStorage.setItem('sidak-app-color', appColor)
+  }, [appColor])
 
   useEffect(() => {
     const onHash = () => setHash(window.location.hash)
@@ -743,6 +751,18 @@ export default function App() {
               <i className="fas fa-circle-half-stroke" id="contrastIcon"></i>
               <span id="contrastLabel">Kontras: {contrastHigh ? 'Tinggi' : 'Normal'}</span>
             </button>
+            <div className="theme-swatches" title="Tema warna aplikasi">
+              {[['blue', 'Biru & Emas'], ['green', 'Hijau'], ['red', 'Merah Marun'], ['purple', 'Ungu']].map(([c, label]) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={`theme-swatch ${c} ${appColor === c ? 'active' : ''}`}
+                  title={label}
+                  aria-label={label}
+                  onClick={() => setAppColor(c)}
+                />
+              ))}
+            </div>
           </div>
           <button className="theme-btn display-panel-toggle" onClick={() => setDisplayPanelOpen(!displayPanelOpen)} id="displayPanelBtn">
             <i className="fas fa-palette" id="displayPanelIcon"></i>
@@ -850,7 +870,7 @@ export default function App() {
           {active === 'dashboard' ? (
             <Dashboard startup={startup} goTo={setActive} />
           ) : (
-            <ModulePage key={active} moduleKey={active} />
+            <ModulePage key={active} moduleKey={active} onNavigate={setActive} />
           )}
         </main>
       </div>

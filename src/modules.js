@@ -1103,6 +1103,42 @@ const BANTUAN_SOSIAL_FIELDS = [
 ]
 const AKSI_BANTUAN_SOSIAL = buatAksiCrud('Penyaluran Bantuan', 'tambahSosBantuan', 'editSosBantuan', 'hapusSosBantuan', BANTUAN_SOSIAL_FIELDS, { prepare: muatOpsiPenerimaSosial })
 
+// ---------------- Administrasi: BPD & Sejarah ----------------
+const BPD_FIELDS = [
+  { key: 'nama', label: 'Nama', required: true },
+  { key: 'nik', label: 'NIK' },
+  { key: 'jabatan', label: 'Jabatan' },
+  { key: 'periode', label: 'Periode' },
+  { key: 'dapil', label: 'Dapil' },
+  { key: 'komisi', label: 'Komisi' },
+  { key: 'no_sk', label: 'No SK' },
+  { key: 'tanggal_sk', label: 'Tanggal SK', type: 'date' },
+  { key: 'pendidikan', label: 'Pendidikan' },
+  { key: 'status', label: 'Status', type: 'select', options: ['', 'Aktif', 'Nonaktif'] },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_BPD = {
+  tambah: { kind: 'form', label: 'Tambah BPD', title: 'Tambah Anggota BPD', module: 'tambahBpd', fields: BPD_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Anggota BPD', module: 'editBpd', fields: BPD_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusBpd', confirm: (row) => `Hapus BPD ${row.NAMA || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const SEJARAH_FIELDS = [
+  { key: 'tahun', label: 'Tahun' },
+  { key: 'judul', label: 'Judul', required: true, full: true },
+  { key: 'kronologi', label: 'Kronologi', type: 'textarea', full: true, rows: 5 },
+  { key: 'dasar_hukum', label: 'Dasar Hukum', type: 'textarea', full: true },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'status', label: 'Status', type: 'select', options: ['Publik', 'Draft'] },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_SEJARAH = {
+  tambah: { kind: 'form', label: 'Tambah Sejarah', title: 'Tambah Sejarah Kampung', module: 'tambahSejarah', fields: SEJARAH_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Sejarah Kampung', module: 'editSejarah', fields: SEJARAH_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusSejarah', confirm: (row) => `Hapus sejarah "${row.JUDUL || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1220,6 +1256,8 @@ export const MODULES = {
       tab('inventaris', 'Inventaris', 'fas fa-warehouse', 'inventaris', { filters: [SEARCH], actions: [AKSI_INVENTARIS.edit, AKSI_INVENTARIS.hapus], create: AKSI_INVENTARIS.tambah }),
       tab('hukum', 'Produk Hukum', 'fas fa-gavel', 'produkHukum', { filters: [SEARCH], actions: [AKSI_PRODUK_HUKUM.edit, AKSI_PRODUK_HUKUM.hapus], create: AKSI_PRODUK_HUKUM.tambah }),
       tab('pemerintahan', 'Pemerintahan', 'fas fa-landmark', 'pemerintahan', { filters: [SEARCH], actions: [AKSI_PEM_PROFIL.edit, AKSI_PEM_PROFIL.hapus], create: AKSI_PEM_PROFIL.tambah }),
+      tab('bpd', 'BPD', 'fas fa-users-rectangle', 'pemerintahanBpd', { filters: [SEARCH], actions: [AKSI_BPD.edit, AKSI_BPD.hapus], create: AKSI_BPD.tambah }),
+      tab('sejarah', 'Sejarah Kampung', 'fas fa-book-open', 'pemerintahanSejarah', { filters: [SEARCH], actions: [AKSI_SEJARAH.edit, AKSI_SEJARAH.hapus], create: AKSI_SEJARAH.tambah }),
       tab('lkd', 'Register LKD', 'fas fa-users-rectangle', 'registerLKD', { filters: [SEARCH], actions: [AKSI_LKD.edit, AKSI_LKD.hapus], create: AKSI_LKD.tambah }),
       tab('absensi', 'Absensi', 'fas fa-user-check', 'absensi', { filters: [SEARCH] }),
       tab('pengumuman', 'Pengumuman', 'fas fa-bullhorn', 'pengumuman', { filters: [SEARCH], actions: [AKSI_PENGUMUMAN.edit, AKSI_PENGUMUMAN.hapus], create: AKSI_PENGUMUMAN.tambah }),

@@ -1822,8 +1822,8 @@ export const MODULES = {
   surat: {
     tabs: [
       { id: 'buat-surat', label: 'Buat Surat Baru', icon: 'fas fa-file-pen', kind: 'surat-builder' },
-      tab('arsip-surat', 'Arsip Surat', 'fas fa-folder-open', 'surat', { selectable: true, columns: COLS.surat, filters: [SEARCH, { key: 'status_mode', label: 'Status', type: 'select', options: ['', 'DRAFT', 'REVISI', 'MENUNGGU_SEKDES', 'MENUNGGU_KADES', 'SELESAI'] }] }),
-      tab('draft-surat', 'Draft & Menunggu', 'fas fa-hourglass-half', 'surat', { columns: COLS.surat, fixedFilter: { status_mode: 'DRAFT' }, actions: [AKSI_SURAT.editDraft, AKSI_SURAT.kirim] }),
+      tab('arsip-surat', 'Arsip Surat', 'fas fa-folder-open', 'surat', { selectable: true, columns: COLS.surat, actions: [{ kind: 'open', label: 'Buka PDF', icon: 'fas fa-file-pdf', url: (r) => r.LINK_FILE_PDF, show: (r) => !!r.LINK_FILE_PDF }], filters: [SEARCH, { key: 'status_mode', label: 'Status', type: 'select', options: ['', 'DRAFT', 'REVISI', 'MENUNGGU_SEKDES', 'MENUNGGU_KADES', 'SELESAI'] }] }),
+      tab('draft-surat', 'Draft & Menunggu', 'fas fa-hourglass-half', 'surat', { columns: COLS.surat, fixedFilter: { status_mode: 'DRAFT' }, actions: [{ kind: 'open', label: 'Buka PDF Draft', icon: 'fas fa-file-pdf', url: (r) => r.LINK_FILE_PDF_DRAFT, show: (r) => !!r.LINK_FILE_PDF_DRAFT }, AKSI_SURAT.editDraft, AKSI_SURAT.kirim] }),
       tab('antri-warga', 'Antri Surat Warga', 'fas fa-calendar-check', 'antriWarga', {
         filters: [{ key: 'status', label: 'Status', type: 'select', options: ['', 'Menunggu', 'Selesai', 'Batal'] }],
         actions: [

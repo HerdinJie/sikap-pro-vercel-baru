@@ -520,6 +520,11 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       setQrState({ title: a.title || a.label, url: a.url(row) })
       return
     }
+    if (a.kind === 'open') {
+      const url = a.url(row)
+      if (url) window.open(url, '_blank', 'noopener')
+      return
+    }
     if (a.kind === 'chart') {
       setChartRow(row)
       return

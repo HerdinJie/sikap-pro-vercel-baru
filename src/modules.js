@@ -1777,10 +1777,24 @@ const AKSI_SUMBER_DANA = {
 }
 
 // ---------------- Keuangan: RAB ----------------
+async function muatOpsiRAB() {
+  const res = await api.moduleRead('masterBidang').catch(() => null)
+  const r = res?.result
+  const list = Array.isArray(r) ? r : r?.data || []
+  return {
+    kode_bidang: list.map((x) => {
+      const kode = x.KODE || x.kode || ''
+      const nama = x.URAIAN || x.nama || x.NAMA || ''
+      return { value: kode + '||' + nama, label: kode + ' - ' + nama }
+    }),
+  }
+}
+
 const RAB_KEGIATAN_FIELDS = [
   { key: 'rab_tahun', label: 'Tahun', type: 'number' },
   { key: 'sumber_dana', label: 'Sumber Dana' },
-  { key: 'nama_bidang', label: 'Bidang' },
+  { key: 'kode_bidang', label: 'Bidang', type: 'select', options: [], onChange: (val) => ({ nama_bidang: String(val).split('||')[1] || '' }) },
+  { key: 'nama_bidang', label: 'Nama Bidang', readonly: true },
   { key: 'nama_sub_bidang', label: 'Sub Bidang' },
   { key: 'kode_kegiatan', label: 'Kode Kegiatan' },
   { key: 'nama_kegiatan', label: 'Nama Kegiatan', required: true, full: true },
@@ -1793,8 +1807,8 @@ const RAB_KEGIATAN_FIELDS = [
   { key: 'keterangan', label: 'Keterangan', full: true },
 ]
 const AKSI_RAB_KEGIATAN = {
-  tambah: { kind: 'form', label: 'Tambah Kegiatan RAB', title: 'Tambah Kegiatan RAB', module: 'tambahRABKegiatan', fields: RAB_KEGIATAN_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
-  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Kegiatan RAB', module: 'editRABKegiatan', fields: RAB_KEGIATAN_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  tambah: { kind: 'form', label: 'Tambah Kegiatan RAB', title: 'Tambah Kegiatan RAB', module: 'tambahRABKegiatan', fields: RAB_KEGIATAN_FIELDS, prepare: muatOpsiRAB, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Kegiatan RAB', module: 'editRABKegiatan', fields: RAB_KEGIATAN_FIELDS, prepare: muatOpsiRAB, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusRABKegiatan', confirm: (row) => `Hapus kegiatan RAB "${row.NAMA_KEGIATAN || ''}"?`, payload: (row) => ({ id: row.ID }) },
   detail: {
     kind: 'detail', label: 'Rincian', icon: 'fas fa-eye', title: 'Rincian RAB',
@@ -2269,7 +2283,15 @@ export const MODULES = {
       tab('pokdakan', 'Pokdakan', 'fas fa-fish', 'pokdakanList', { filters: [SEARCH], actions: [buatAksiDetail('pokdakanById', 'Pokdakan'), AKSI_POKDAKAN.edit, AKSI_POKDAKAN.hapus], create: AKSI_POKDAKAN.tambah }),
       tab('peternak', 'Peternak', 'fas fa-cow', 'peternakList', { filters: [SEARCH], actions: [buatAksiDetail('peternakById', 'Peternak'), AKSI_PETERNAK.edit, AKSI_PETERNAK.hapus], create: AKSI_PETERNAK.tambah }),
       tab('pokdarwis', 'Pokdarwis', 'fas fa-mountain-sun', 'pokdarwisList', { filters: [SEARCH], actions: [buatAksiDetail('pokdarwisById', 'Pokdarwis'), AKSI_POKDARWIS.edit, AKSI_POKDARWIS.hapus], create: AKSI_POKDARWIS.tambah }),
-      tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalogPublik', { filters: [SEARCH], actions: [{ kind: 'detail', label: 'Saran Harga AI', icon: 'fas fa-tags', title: 'Saran Harga AI', reads: [{ module: 'saranHargaProduk', label: 'Saran Harga', mode: 'kv', filter: (row) => ({ id: row.ID }) }] }] }),
+      tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalog', {
+        filters: [SEARCH],
+        actions: [
+          { kind: 'detail', label: 'Saran Harga AI', icon: 'fas fa-tags', title: 'Saran Harga AI', reads: [{ module: 'saranHargaProduk', label: 'Saran Harga', mode: 'kv', filter: (row) => ({ id: row.ID }) }] },
+          { kind: 'module', label: 'Tampil/Sembunyikan', icon: 'fas fa-eye', module: 'toggleKatalog', confirm: 'Ubah status tampil produk ini?', payload: (r) => ({ id: r.ID }), show: (r) => String(r.STATUS || '') !== 'Dihapus' },
+          { kind: 'module', label: 'Hapus Produk', icon: 'fas fa-trash', module: 'hapusKatalog', confirm: 'Pindahkan produk ini ke sampah?', payload: (r) => ({ id: r.ID }), show: (r) => String(r.STATUS || '') !== 'Dihapus' },
+          { kind: 'module', label: 'Pulihkan', icon: 'fas fa-rotate-left', module: 'pulihkanKatalog', confirm: 'Pulihkan produk ini?', payload: (r) => ({ id: r.ID }), show: (r) => String(r.STATUS || '') === 'Dihapus' },
+        ],
+      }),
 
       { id: 'harga-input', label: 'Input Harga Harian', icon: 'fas fa-pen-to-square', kind: 'harga-input' },
       tab('harga-riwayat', 'Riwayat Harga', 'fas fa-clock-rotate-left', 'riwayatHarga', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
@@ -2455,6 +2477,7 @@ export const MODULES = {
       { id: 'setelan', label: 'Setelan Aplikasi', icon: 'fas fa-gear', kind: 'settings', read: { module: 'settings' } },
       { id: 'backup', label: 'Backup & Restore', icon: 'fas fa-database', kind: 'backup-panel' },
       { id: 'integrasi', label: 'Uji Integrasi', icon: 'fas fa-satellite-dish', kind: 'integrasi-panel' },
+      { id: 'status-sistem', label: 'Status Sistem', icon: 'fas fa-heart-pulse', kind: 'status-sistem' },
     ],
   },
 

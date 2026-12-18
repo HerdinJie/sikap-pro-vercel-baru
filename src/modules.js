@@ -1000,6 +1000,109 @@ const SOSIAL_FIELDS = [
 ]
 const AKSI_SOSIAL = buatAksiCrud('Data Sosial', 'tambahSosial', 'editSosial', 'hapusSosial', SOSIAL_FIELDS)
 
+// ---------------- Posyandu: pendidikan, pustaka, APE, kader, pengurus, bantuan ----------------
+async function muatOpsiPenerimaSosial() {
+  const res = await api.moduleRead('posyanduSosial', { limit: 999 }).catch(() => null)
+  const list = Array.isArray(res?.result) ? res.result : res?.result?.data || []
+  return {
+    penerima_id: list.map((r) => ({ value: String(r.ID), label: `${r.NAMA || '-'} (${r.NIK || '-'})` })),
+  }
+}
+
+const PEND_ANAK_FIELDS = [
+  { key: 'nik', label: 'NIK' },
+  { key: 'nama', label: 'Nama Anak', required: true },
+  { key: 'tanggal_lahir', label: 'Tanggal Lahir', type: 'date' },
+  { key: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['', 'Laki-Laki', 'Perempuan'] },
+  { key: 'status_pendidikan', label: 'Status Pendidikan' },
+  { key: 'jenjang', label: 'Jenjang' },
+  { key: 'nama_sekolah', label: 'Nama Sekolah' },
+  { key: 'nama_orangtua', label: 'Nama Orang Tua' },
+  { key: 'rt', label: 'RT' },
+  { key: 'status', label: 'Status', type: 'select', options: ['', 'Aktif', 'Tidak Aktif'] },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_PEND_ANAK = buatAksiCrud('Data Anak', 'tambahPendAnak', 'editPendAnak', 'hapusPendAnak', PEND_ANAK_FIELDS)
+
+const PEND_KEGIATAN_FIELDS = [
+  { key: 'tanggal', label: 'Tanggal', type: 'date' },
+  { key: 'nama_kegiatan', label: 'Nama Kegiatan', required: true },
+  { key: 'jenis_kegiatan', label: 'Jenis Kegiatan' },
+  { key: 'peserta', label: 'Peserta' },
+  { key: 'jumlah_peserta', label: 'Jumlah Peserta', type: 'number' },
+  { key: 'lokasi', label: 'Lokasi' },
+  { key: 'penanggung_jawab', label: 'Penanggung Jawab' },
+  { key: 'catatan', label: 'Catatan', type: 'textarea', full: true },
+]
+const AKSI_PEND_KEGIATAN = buatAksiCrud('Kegiatan Pendidikan', 'tambahPendKegiatan', 'editPendKegiatan', 'hapusPendKegiatan', PEND_KEGIATAN_FIELDS)
+
+const PUSTAKA_FIELDS = [
+  { key: 'judul', label: 'Judul Buku', required: true },
+  { key: 'pengarang', label: 'Pengarang' },
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'jumlah_total', label: 'Jumlah Total', type: 'number' },
+  { key: 'jumlah_tersedia', label: 'Jumlah Tersedia', type: 'number' },
+  { key: 'kondisi', label: 'Kondisi' },
+  { key: 'lokasi', label: 'Lokasi' },
+  { key: 'tahun_terbit', label: 'Tahun Terbit' },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_PUSTAKA = buatAksiCrud('Buku', 'tambahPustaka', 'editPustaka', 'hapusPustaka', PUSTAKA_FIELDS)
+
+const APE_FIELDS = [
+  { key: 'nama_ape', label: 'Nama APE', required: true },
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'jumlah', label: 'Jumlah', type: 'number' },
+  { key: 'kondisi', label: 'Kondisi' },
+  { key: 'lokasi', label: 'Lokasi' },
+  { key: 'tanggal_pengadaan', label: 'Tanggal Pengadaan', type: 'date' },
+  { key: 'sumber', label: 'Sumber' },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_APE = buatAksiCrud('APE', 'tambahAPE', 'editAPE', 'hapusAPE', APE_FIELDS)
+
+const KADER_FIELDS = [
+  { key: 'nik', label: 'NIK' },
+  { key: 'nama', label: 'Nama Kader', required: true },
+  { key: 'bidang_spm', label: 'Bidang SPM', type: 'select', options: ['', 'Kesehatan', 'Pendidikan', 'Pekerjaan Umum', 'Perumahan Rakyat', 'Trantibumlinmas', 'Sosial'] },
+  { key: 'no_hp', label: 'No HP' },
+  { key: 'rt', label: 'RT' },
+  { key: 'no_sk', label: 'No SK' },
+  { key: 'tanggal_sk', label: 'Tanggal SK', type: 'date' },
+  { key: 'status', label: 'Status', type: 'select', options: ['', 'Aktif', 'Nonaktif'] },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_KADER = buatAksiCrud('Kader', 'tambahKader', 'editKader', 'hapusKader', KADER_FIELDS)
+
+const PENGURUS_FIELDS = [
+  { key: 'nik', label: 'NIK' },
+  { key: 'nama', label: 'Nama Pengurus', required: true },
+  { key: 'jabatan', label: 'Jabatan', type: 'select', options: ['', 'Ketua', 'Sekretaris', 'Bendahara', 'Ketua Bidang'] },
+  { key: 'bidang', label: 'Bidang' },
+  { key: 'no_hp', label: 'No HP' },
+  { key: 'rt', label: 'RT' },
+  { key: 'no_sk', label: 'No SK' },
+  { key: 'tanggal_sk', label: 'Tanggal SK', type: 'date' },
+  { key: 'status', label: 'Status', type: 'select', options: ['', 'Aktif', 'Nonaktif'] },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_PENGURUS = buatAksiCrud('Pengurus', 'tambahPengurus', 'editPengurus', 'hapusPengurus', PENGURUS_FIELDS)
+
+const BANTUAN_SOSIAL_FIELDS = [
+  { key: 'penerima_id', label: 'Penerima', type: 'select', options: [], required: true, full: true },
+  { key: 'nik_penerima', label: 'NIK Penerima' },
+  { key: 'nama_penerima', label: 'Nama Penerima' },
+  { key: 'tanggal_salur', label: 'Tanggal Salur', type: 'date' },
+  { key: 'jenis_bantuan', label: 'Jenis Bantuan' },
+  { key: 'nilai_bantuan', label: 'Nilai Bantuan (Rp)', type: 'number' },
+  { key: 'sumber_dana', label: 'Sumber Dana' },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_BANTUAN_SOSIAL = buatAksiCrud('Penyaluran Bantuan', 'tambahSosBantuan', 'editSosBantuan', 'hapusSosBantuan', BANTUAN_SOSIAL_FIELDS, { prepare: muatOpsiPenerimaSosial })
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1271,15 +1374,15 @@ export const MODULES = {
       tab('poskamling', 'Pos Kamling', 'fas fa-shield-alt', 'posyanduKamling', { filters: [SEARCH], actions: [AKSI_POSKAMLING.edit, AKSI_POSKAMLING.hapus], create: AKSI_POSKAMLING.tambah }),
       tab('linmas', 'Anggota Linmas', 'fas fa-user-shield', 'posyanduLinmas', { filters: [SEARCH] }),
       tab('sosial', 'Data Sosial', 'fas fa-hands-helping', 'posyanduSosial', { filters: [SEARCH], actions: [AKSI_SOSIAL.edit, AKSI_SOSIAL.hapus], create: AKSI_SOSIAL.tambah }),
-      tab('bantuan', 'Penyaluran Bantuan', 'fas fa-box-open', 'posyanduBantuan', { filters: [SEARCH] }),
+      tab('bantuan', 'Penyaluran Bantuan', 'fas fa-box-open', 'posyanduBantuan', { filters: [SEARCH], actions: [AKSI_BANTUAN_SOSIAL.edit, AKSI_BANTUAN_SOSIAL.hapus], create: AKSI_BANTUAN_SOSIAL.tambah }),
       tab('rumah', 'Data Rumah', 'fas fa-home', 'posyanduRumah', { filters: [SEARCH], actions: [AKSI_PERUMAHAN.edit, AKSI_PERUMAHAN.hapus], create: AKSI_PERUMAHAN.tambah }),
       tab('pu', 'Infrastruktur', 'fas fa-hard-hat', 'posyanduPU', { filters: [SEARCH], actions: [AKSI_PU.edit, AKSI_PU.hapus], create: AKSI_PU.tambah }),
-      tab('anak', 'Data Anak', 'fas fa-child', 'posyanduAnak', { filters: [SEARCH] }),
-      tab('kegiatan', 'Kegiatan Pendidikan', 'fas fa-book-open', 'posyanduKegiatan', { filters: [SEARCH] }),
-      tab('perpustakaan', 'Perpustakaan', 'fas fa-book', 'posyanduPustaka', { filters: [SEARCH] }),
-      tab('ape', 'APE', 'fas fa-puzzle-piece', 'posyanduAPE', { filters: [SEARCH] }),
-      tab('kader', 'Kader', 'fas fa-user-nurse', 'posyanduKader', { filters: [SEARCH] }),
-      tab('pengurus', 'Pengurus', 'fas fa-sitemap', 'posyanduPengurus', { filters: [SEARCH] }),
+      tab('anak', 'Data Anak', 'fas fa-child', 'posyanduAnak', { filters: [SEARCH], actions: [AKSI_PEND_ANAK.edit, AKSI_PEND_ANAK.hapus], create: AKSI_PEND_ANAK.tambah }),
+      tab('kegiatan', 'Kegiatan Pendidikan', 'fas fa-book-open', 'posyanduKegiatan', { filters: [SEARCH], actions: [AKSI_PEND_KEGIATAN.edit, AKSI_PEND_KEGIATAN.hapus], create: AKSI_PEND_KEGIATAN.tambah }),
+      tab('perpustakaan', 'Perpustakaan', 'fas fa-book', 'posyanduPustaka', { filters: [SEARCH], actions: [AKSI_PUSTAKA.edit, AKSI_PUSTAKA.hapus], create: AKSI_PUSTAKA.tambah }),
+      tab('ape', 'APE', 'fas fa-puzzle-piece', 'posyanduAPE', { filters: [SEARCH], actions: [AKSI_APE.edit, AKSI_APE.hapus], create: AKSI_APE.tambah }),
+      tab('kader', 'Kader', 'fas fa-user-nurse', 'posyanduKader', { filters: [SEARCH], actions: [AKSI_KADER.edit, AKSI_KADER.hapus], create: AKSI_KADER.tambah }),
+      tab('pengurus', 'Pengurus', 'fas fa-sitemap', 'posyanduPengurus', { filters: [SEARCH], actions: [AKSI_PENGURUS.edit, AKSI_PENGURUS.hapus], create: AKSI_PENGURUS.tambah }),
     ],
   },
 

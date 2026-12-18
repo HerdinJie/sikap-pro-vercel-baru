@@ -449,7 +449,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       let catatanEkstra = ''
       if (action.after) {
         try {
-          await action.after(values, r)
+          await action.after(values, r, row)
         } catch (eAfter) {
           catatanEkstra = ' (catatan: ' + (eAfter.message || eAfter) + ')'
         }

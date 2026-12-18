@@ -153,10 +153,19 @@ const AGENDA_FIELDS = [
   { key: 'status', label: 'Status', type: 'select', options: ['Belum', 'Sedang Berlangsung', 'Selesai', 'Dibatalkan'] },
   { key: 'kategori', label: 'Kategori', type: 'select', options: ['Rapat/Musyawarah', 'Posyandu/Kesehatan', 'Gotong Royong', 'Keagamaan/Adat', 'Pelatihan', 'Lainnya'] },
   { key: 'publik', label: 'Tampil ke Warga', type: 'select', options: ['Tidak', 'Ya'] },
+  { key: 'foto_base64', label: 'Foto Dokumentasi (opsional)', type: 'file', accept: 'image/*', targets: { mime: 'foto_mime' }, full: true },
 ]
+const unggahFotoAgenda = async (v, r, row) => {
+  if (!v.foto_base64) return
+  const id = r.id || r.ID || row?.ID
+  if (!id) throw new Error('ID agenda tidak tersedia untuk unggah foto')
+  const up = await api.moduleWrite('uploadFotoAgenda', { id, base64Data: v.foto_base64, mimeType: v.foto_mime || 'image/jpeg' })
+  const ur = up.result || {}
+  if (ur.success === false) throw new Error(ur.message || 'Gagal unggah foto')
+}
 const AKSI_AGENDA = {
-  tambah: { kind: 'form', label: 'Tambah Kegiatan', title: 'Tambah Agenda', module: 'tambahAgenda', fields: AGENDA_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
-  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Agenda', module: 'editAgenda', fields: AGENDA_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  tambah: { kind: 'form', label: 'Tambah Kegiatan', title: 'Tambah Agenda', module: 'tambahAgenda', fields: AGENDA_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan', after: unggahFotoAgenda },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Agenda', module: 'editAgenda', fields: AGENDA_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update', after: unggahFotoAgenda },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAgenda', confirm: (row) => `Hapus agenda "${row.JUDUL_KEGIATAN || ''}"?`, payload: (row) => ({ id: row.ID }) },
 }
 

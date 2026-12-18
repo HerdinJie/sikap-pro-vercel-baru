@@ -841,10 +841,23 @@ export const MODULES = {
   // ---------------- Laporan ----------------
   laporan: {
     tabs: [
-      tab('bulanan', 'Laporan Bulanan', 'fas fa-calendar-alt', 'laporan', {
-        kind: 'stats',
-        filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }],
-      }),
+      tab('pusat', 'Pusat Analisis', 'fas fa-chart-line', 'lapHealth', { kind: 'stats' }),
+      tab('demografi', 'Demografi', 'fas fa-chart-pie', 'lapDemografi', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('ekonomi', 'Ekonomi & Aset', 'fas fa-chart-bar', 'lapEkonomi', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('sektor', 'Sektor Kampung', 'fas fa-th-large', 'sektorKampung', { kind: 'stats' }),
+      tab('bumdes', 'BUMDes & Aset', 'fas fa-landmark', 'bumdesDash', { kind: 'stats' }),
+      tab('banksampah', 'Bank Sampah', 'fas fa-recycle', 'sampahDash', { kind: 'stats' }),
+      tab('bulanan', 'Laporan Bulanan', 'fas fa-calendar-alt', 'laporan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
+      tab('kualitas', 'Kualitas Data', 'fas fa-shield-halved', 'lapKualitas', { kind: 'stats' }),
+      tab('kepatuhan', 'Kepatuhan Regulasi', 'fas fa-gavel', 'lapKepatuhan', { kind: 'stats' }),
+      tab('korelasi', 'Korelasi Modul', 'fas fa-diagram-project', 'lapKorelasi', { kind: 'stats' }),
+      tab('prediktif', 'Alert Prediktif', 'fas fa-triangle-exclamation', 'lapPrediktif', { kind: 'stats' }),
+      tab('benchmark', 'Benchmark Kecamatan', 'fas fa-scale-balanced', 'lapBenchmark', { kind: 'stats' }),
+      tab('anomali', 'Anomali Data', 'fas fa-bug', 'lapAnomali', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('indeks', 'Indeks Kesejahteraan', 'fas fa-chart-line', 'lapIndeks', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('insight', 'Insight', 'fas fa-lightbulb', 'lapInsight', { kind: 'stats' }),
+      tab('timemachine', 'Time Machine', 'fas fa-clock-rotate-left', 'lapTimeMachine', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
+      tab('tren', 'Tren Multi-Tahun', 'fas fa-arrow-trend-up', 'lapTren', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
     ],
   },
 

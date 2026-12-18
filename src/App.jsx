@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import { toastInfo } from './ui.jsx'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
 import ModulePage from './ModulePage.jsx'
 import PublikPage from './PublikPage.jsx'
@@ -840,7 +841,7 @@ export default function App() {
               <i className="fas fa-sync-alt"></i>
             </button>
 
-            <button type="button" className="topbar-icon-btn" id="syncBtn" onClick={() => alert('Sinkronisasi data diperbarui.')} title="Sinkronkan data">
+            <button type="button" className="topbar-icon-btn" id="syncBtn" onClick={() => toastInfo('Data dimuat ulang dari server.', 'Sinkronisasi')} title="Sinkronkan data">
               <i className="fas fa-cloud-download-alt"></i>
             </button>
 
@@ -862,7 +863,7 @@ export default function App() {
 
               <div className={`user-dropdown ${userDropdownOpen ? 'show' : ''}`} id="userDropdown" onClick={(e) => e.stopPropagation()}>
                 <div className="user-dropdown-header">Akun Saya</div>
-                <button className="user-dropdown-item" onClick={() => { alert('Fitur ganti password via profil.'); setUserDropdownOpen(false); }}>
+                <button className="user-dropdown-item" onClick={() => { toastInfo('Ganti password tersedia di menu Kelola User untuk admin.', 'Info'); setUserDropdownOpen(false); }}>
                   <i className="fas fa-key"></i>Ganti Password
                 </button>
                 <div className="user-dropdown-divider"></div>

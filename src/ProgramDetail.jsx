@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import FormModal from './FormModal.jsx'
+import { confirmDialog } from './ui.jsx'
 
 const asArray = (r) => (Array.isArray(r) ? r : Array.isArray(r?.data) ? r.data : [])
 const fmt = (v) => (v === null || v === undefined || v === '' ? '—' : String(v))
@@ -201,7 +202,7 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
 
   async function hapus(type, row) {
     const [mod, label] = HAPUS[type]
-    if (!window.confirm(`Hapus ${label} ini?`)) return
+    if (!(await confirmDialog({ title: 'Hapus Data', message: `Hapus ${label} ini?`, type: 'danger', confirmText: 'Ya, Hapus' }))) return
     setBusyId(row.ID)
     setError('')
     setNotice('')

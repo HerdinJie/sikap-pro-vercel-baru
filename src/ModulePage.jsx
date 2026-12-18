@@ -13,6 +13,7 @@ import ProgramDetail from './ProgramDetail.jsx'
 import AbsensiPanel from './AbsensiPanel.jsx'
 import PusatPublik from './PusatPublik.jsx'
 import OtpAction from './OtpAction.jsx'
+import { confirmDialog } from './ui.jsx'
 import RekonsiliasiPanel from './RekonsiliasiPanel.jsx'
 
 // ------------------------------------------------------------
@@ -172,7 +173,7 @@ function SettingsView({ result, onReload }) {
   async function simpan() {
     const jumlah = Object.keys(edits).length
     if (!jumlah) return
-    if (!window.confirm(`Simpan ${jumlah} perubahan setelan? Perubahan langsung berlaku untuk semua pengguna.`)) return
+    if (!(await confirmDialog({ title: 'Simpan Pengaturan', message: `Simpan ${jumlah} perubahan setelan?`, detail: 'Perubahan langsung berlaku untuk semua pengguna.', type: 'warning', confirmText: 'Ya, Simpan' }))) return
     setSaving(true)
     setPesan(null)
     try {
@@ -454,7 +455,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'pdf') {
       const cmsg = typeof a.confirm === 'function' ? a.confirm(row) : a.confirm
-      if (cmsg && !window.confirm(cmsg)) return
+      if (cmsg && !(await confirmDialog({ title: a.label, message: cmsg, type: 'warning' }))) return
       setBusyId(id)
       setNotice(null)
       try {
@@ -472,7 +473,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'otp') {
       const cmsg = typeof a.confirm === 'function' ? a.confirm(row) : a.confirm
-      if (cmsg && !window.confirm(cmsg)) return
+      if (cmsg && !(await confirmDialog({ title: a.label, message: cmsg, type: 'warning' }))) return
       setOtpState({ action: a, row })
       return
     }
@@ -498,7 +499,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     const id = row.ID || row.id || ''
     const confirmMsg = typeof a.confirm === 'function' ? a.confirm(row) : a.confirm
-    if (confirmMsg && !window.confirm(confirmMsg)) return
+    if (confirmMsg && !(await confirmDialog({ title: a.label, message: confirmMsg, type: a.kind === 'delete' ? 'danger' : 'warning', confirmText: a.kind === 'delete' ? 'Ya, Hapus' : 'Ya, Lanjutkan' }))) return
     let payload = a.payload ? a.payload(row) : {}
     if (a.ask) {
       const v = window.prompt(a.ask)

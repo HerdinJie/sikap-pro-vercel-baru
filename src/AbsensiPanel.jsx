@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import { confirmDialog } from './ui.jsx'
 
 const STATUS = ['Hadir', 'Izin', 'Sakit', 'Cuti', 'Alpa']
 const hariIni = () => new Date().toISOString().slice(0, 10)
@@ -76,7 +77,7 @@ export default function AbsensiPanel() {
   }
 
   async function hapusTanggal() {
-    if (!window.confirm(`Hapus semua absensi tanggal ${tanggal}?`)) return
+    if (!(await confirmDialog({ title: 'Hapus Absensi', message: `Hapus semua absensi tanggal ${tanggal}?`, type: 'danger', confirmText: 'Ya, Hapus' }))) return
     setSaving(true)
     setError('')
     setNotice('')

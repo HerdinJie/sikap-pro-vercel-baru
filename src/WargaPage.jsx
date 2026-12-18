@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
+import { confirmDialog, toastError } from './ui.jsx'
 
 const SESSION_KEY = 'sikap_warga_session_v1'
 const IDLE_MS = 30 * 60 * 1000
@@ -149,7 +150,7 @@ export default function WargaPage({ onMasuk }) {
     const timer = setInterval(() => {
       if (Date.now() - lastAktivitas.current > IDLE_MS) {
         keluarLokal()
-        window.alert('Sesi berakhir karena tidak ada aktivitas 30 menit. Silakan masuk kembali.')
+        toastError('Sesi berakhir karena tidak ada aktivitas 30 menit. Silakan masuk kembali.')
       }
     }, 30000)
     return () => {
@@ -248,7 +249,7 @@ export default function WargaPage({ onMasuk }) {
   }
 
   async function batalAntrian(id) {
-    if (!window.confirm('Batalkan antrian ini?')) return
+    if (!(await confirmDialog({ title: 'Batalkan Antrian', message: 'Batalkan antrian ini?', type: 'warning', confirmText: 'Ya, Batalkan' }))) return
     setBusy(true); setError('')
     try {
       const res = await api.wargaWrite('batalkanAntrian', sesi.token, {}, { id })

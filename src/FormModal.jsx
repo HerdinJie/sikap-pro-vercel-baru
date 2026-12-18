@@ -118,8 +118,8 @@ export default function FormModal({
     setAiBusy(f.key)
     setAiInfo((x) => ({ ...x, [f.key]: 'Menganalisis…' }))
     try {
-      const res = await api.moduleRead(tool.module, { [tool.param || 'isi']: sumber })
-      const r = res.result || {}
+      const params = tool.params ? tool.params(values) : { [tool.param || 'isi']: sumber }
+      const r = (res.result && res.result.data) ? res.result.data : (res.result || {})
       if (r.success === false) throw new Error(r.message || 'AI gagal menganalisis')
       const patch = tool.apply ? tool.apply(r, values) : {}
       if (patch && Object.keys(patch).length) setValues((v) => ({ ...v, ...patch }))

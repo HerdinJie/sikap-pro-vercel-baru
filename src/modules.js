@@ -802,7 +802,17 @@ const PRODUK_HUKUM_FIELDS = [
   { key: 'tentang', label: 'Tentang', required: true, full: true },
   { key: 'status', label: 'Status', type: 'select', options: ['Berlaku', 'Dicabut', 'Draft'] },
   { key: 'ringkasan', label: 'Ringkasan', type: 'textarea', full: true, rows: 3 },
-  { key: 'dasar_hukum', label: 'Dasar Hukum', type: 'textarea', full: true, rows: 2 },
+  {
+    key: 'dasar_hukum', label: 'Dasar Hukum', type: 'textarea', full: true, rows: 2,
+    aiTool: {
+      label: 'Cek Legalitas',
+      module: 'aiLegalitas',
+      inputKey: 'dasar_hukum',
+      params: (v) => ({ jenisSK: v.jenis || 'SK Kepala Kampung', teksMengingat: v.dasar_hukum || '' }),
+      apply: () => ({}),
+      summary: (r) => [r.status, r.pesan].filter(Boolean).join(': ').slice(0, 260),
+    },
+  },
   { key: 'link_pdf', label: 'Link PDF', full: true },
   { key: 'keterangan', label: 'Keterangan', full: true },
 ]

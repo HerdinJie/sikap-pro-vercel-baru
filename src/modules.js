@@ -852,6 +852,59 @@ const AKSI_ASET_TETAP_BUMDES = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAsetTetapBumdes', confirm: (row) => `Hapus aset ${row.NAMA_ASET || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Ekonomi: kelompok lain ----------------
+const buatAksiPelaku = (label, modulTambah, modulEdit, modulHapus, fields) => ({
+  tambah: { kind: 'form', label: 'Tambah ' + label, title: 'Tambah ' + label, module: modulTambah, fields, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit ' + label, module: modulEdit, fields, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: modulHapus, confirm: (row) => `Hapus ${label} ${row.NAMA_KELOMPOK || ''}?`, payload: (row) => ({ id: row.ID }) },
+})
+
+const BASE_KELOMPOK_FIELDS = [
+  { key: 'nama_kelompok', label: 'Nama Kelompok', required: true, full: true },
+  { key: 'nama_ketua', label: 'Nama Ketua' },
+  { key: 'nik_ketua', label: 'NIK Ketua' },
+  { key: 'jumlah_anggota', label: 'Jumlah Anggota', type: 'number' },
+  { key: 'no_sk', label: 'No. SK' },
+  { key: 'tanggal_sk', label: 'Tanggal SK', type: 'date' },
+  { key: 'rt', label: 'RT' },
+  { key: 'kontak', label: 'Kontak' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'link_sk', label: 'Link SK', full: true },
+  { key: 'koordinat_gps', label: 'Koordinat GPS', full: true },
+]
+const POKTAN_FIELDS = [
+  ...BASE_KELOMPOK_FIELDS,
+  { key: 'luas_lahan_total', label: 'Luas Lahan Total', type: 'number' },
+  { key: 'komoditas_utama', label: 'Komoditas Utama' },
+  { key: 'kapasitas_produksi', label: 'Kapasitas Produksi', type: 'number' },
+  { key: 'satuan_produksi', label: 'Satuan Produksi' },
+]
+const POKDAKAN_FIELDS = [
+  ...BASE_KELOMPOK_FIELDS,
+  { key: 'jenis_budidaya', label: 'Jenis Budidaya' },
+  { key: 'jumlah_kolam_tambak', label: 'Jumlah Kolam/Tambak', type: 'number' },
+  { key: 'luas_kolam', label: 'Luas Kolam', type: 'number' },
+  { key: 'kapasitas_produksi', label: 'Kapasitas Produksi', type: 'number' },
+]
+const PETERNAK_FIELDS = [
+  ...BASE_KELOMPOK_FIELDS,
+  { key: 'jenis_ternak', label: 'Jenis Ternak' },
+  { key: 'populasi_ternak', label: 'Populasi Ternak', type: 'number' },
+  { key: 'kondisi_kandang', label: 'Kondisi Kandang' },
+]
+const POKDARWIS_FIELDS = [
+  ...BASE_KELOMPOK_FIELDS,
+  { key: 'jenis_wisata', label: 'Jenis Wisata' },
+  { key: 'paket_wisata', label: 'Paket Wisata' },
+  { key: 'jumlah_homestay', label: 'Jumlah Homestay', type: 'number' },
+  { key: 'fasilitas', label: 'Fasilitas', type: 'textarea', full: true },
+]
+const AKSI_POKTAN = buatAksiPelaku('Kelompok Tani', 'tambahPoktan', 'editPoktan', 'hapusPoktan', POKTAN_FIELDS)
+const AKSI_POKDAKAN = buatAksiPelaku('Pokdakan', 'tambahPokdakan', 'editPokdakan', 'hapusPokdakan', POKDAKAN_FIELDS)
+const AKSI_PETERNAK = buatAksiPelaku('Kelompok Ternak', 'tambahPeternak', 'editPeternak', 'hapusPeternak', PETERNAK_FIELDS)
+const AKSI_POKDARWIS = buatAksiPelaku('Pokdarwis', 'tambahPokdarwis', 'editPokdarwis', 'hapusPokdarwis', POKDARWIS_FIELDS)
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1136,6 +1189,10 @@ export const MODULES = {
       tab('umkm', 'UMKM', 'fas fa-store', 'umkmList', { filters: [SEARCH], actions: [AKSI_UMKM.edit, AKSI_UMKM.hapus], create: AKSI_UMKM.tambah }),
       tab('nelayan', 'Kelompok Nelayan', 'fas fa-ship', 'nelayanList', { filters: [SEARCH], actions: [AKSI_NELAYAN.edit, AKSI_NELAYAN.hapus], create: AKSI_NELAYAN.tambah }),
       tab('kub', 'KUB', 'fas fa-people-group', 'kubList', { filters: [SEARCH], actions: [AKSI_KUB.edit, AKSI_KUB.hapus], create: AKSI_KUB.tambah }),
+      tab('poktan', 'Poktan', 'fas fa-seedling', 'poktanList', { filters: [SEARCH], actions: [AKSI_POKTAN.edit, AKSI_POKTAN.hapus], create: AKSI_POKTAN.tambah }),
+      tab('pokdakan', 'Pokdakan', 'fas fa-fish', 'pokdakanList', { filters: [SEARCH], actions: [AKSI_POKDAKAN.edit, AKSI_POKDAKAN.hapus], create: AKSI_POKDAKAN.tambah }),
+      tab('peternak', 'Peternak', 'fas fa-cow', 'peternakList', { filters: [SEARCH], actions: [AKSI_PETERNAK.edit, AKSI_PETERNAK.hapus], create: AKSI_PETERNAK.tambah }),
+      tab('pokdarwis', 'Pokdarwis', 'fas fa-mountain-sun', 'pokdarwisList', { filters: [SEARCH], actions: [AKSI_POKDARWIS.edit, AKSI_POKDARWIS.hapus], create: AKSI_POKDARWIS.tambah }),
       tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalogPublik', { filters: [SEARCH] }),
     ],
   },

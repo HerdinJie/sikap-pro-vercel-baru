@@ -222,15 +222,24 @@ export default function ModulePage({ moduleKey }) {
     return []
   }, [currentTab, normalized])
 
-  function openForm(action, row) {
+  async function openForm(action, row) {
+    let fields = action.fields || []
+    if (action.prepare) {
+      try {
+        const extra = await action.prepare()
+        fields = fields.map((f) => (extra[f.key] ? { ...f, options: extra[f.key] } : f))
+      } catch (_e) {
+        /* tetap buka form dengan opsi default */
+      }
+    }
     const initial = {}
-    ;(action.fields || []).forEach((f) => {
+    fields.forEach((f) => {
       let raw = action.fromRow ? action.fromRow(row, f) : row?.[String(f.key).toUpperCase()] ?? row?.[f.key]
       if (raw instanceof Object) raw = ''
       if (raw != null && f.type === 'date') raw = String(raw).slice(0, 10)
       if (raw != null) initial[f.key] = String(raw)
     })
-    setFormState({ action, row, initial, busy: false, error: '' })
+    setFormState({ action: { ...action, fields }, row, initial, busy: false, error: '' })
   }
 
   async function submitForm(values) {

@@ -5,6 +5,9 @@
 // yang ditampilkan; sisanya menyusul saat endpoint-nya dijembatani.
 // ============================================================
 
+import { api } from './api.js'
+
+
 export const MENU_CONFIG = [
   { group: 'Utama', key: 'dashboard', label: 'Dashboard', icon: 'fas fa-chart-pie', roles: ['SEKDES','ADMIN','BENDAHARA','OPERATOR','USER','WARGA','KADES','BUMDES_ADMIN','BUMDES_PENGAWAS'] },
 
@@ -281,6 +284,42 @@ const AKSI_PENDUDUK = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPenduduk', confirm: (row) => `Hapus permanen ${row['Nama Lengkap/Panggilan'] || ''} (${row.NIK})? Tindakan ini tidak bisa dibatalkan.`, payload: (row) => ({ nik: row.NIK }) },
 }
 
+// ---------------- Keuangan: Buku Kas Umum ----------------
+// Opsi select dimuat dari backend saat form dibuka (master rekening + sumber dana).
+async function muatOpsiKeuangan() {
+  const [m, s] = await Promise.all([
+    api.moduleRead('apbMaster').catch(() => null),
+    api.moduleRead('sumberDana', { tahun: new Date().getFullYear() }).catch(() => null),
+  ])
+  const master = Array.isArray(m?.result) ? m.result : m?.result?.data || []
+  const sumber = Array.isArray(s?.result) ? s.result : s?.result?.data || []
+  return {
+    kategori: master
+      .filter((r) => Number(r.LEVEL) === 4)
+      .map((r) => `${r.KODE} - ${r.URAIAN}`),
+    sumber_dana: sumber.map((r) => ({ value: r.KODE, label: `${r.KODE} - ${r.NAMA_SUMBER}` })),
+  }
+}
+
+const BKU_FIELDS = [
+  { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
+  { key: 'no_bukti', label: 'No Bukti' },
+  { key: 'uraian', label: 'Uraian', required: true, full: true },
+  { key: 'jenis', label: 'Jenis', type: 'select', options: ['PENERIMAAN', 'PENGELUARAN'], required: true },
+  { key: 'nominal', label: 'Nominal (Rp)', type: 'number', required: true },
+  { key: 'kategori', label: 'Kode Rekening', type: 'select', options: [] },
+  { key: 'sumber_dana', label: 'Sumber Dana', type: 'select', options: [] },
+  { key: 'status', label: 'Status', type: 'select', options: ['Draft', 'Final'] },
+  { key: 'link_bukti', label: 'Link Bukti', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_BKU = {
+  tambah: { kind: 'form', label: 'Tambah Transaksi', title: 'Tambah Transaksi Kas', module: 'tambahBKU', fields: BKU_FIELDS, prepare: muatOpsiKeuangan, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Transaksi Kas', module: 'editBKU', fields: BKU_FIELDS, prepare: muatOpsiKeuangan, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  final: { kind: 'module', label: 'Sahkan (Final)', icon: 'fas fa-check-circle', module: 'finalBKU', confirm: 'Sahkan transaksi ini sebagai Final?', payload: (row) => ({ id: row.ID, status: 'Final' }), show: (row) => String(row.STATUS || '').toLowerCase() !== 'final' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusBKU', confirm: (row) => `Hapus transaksi "${row.URAIAN || ''}"?`, payload: (row) => ({ id: row.ID }), show: (row) => String(row.STATUS || '').toLowerCase() !== 'final' },
+}
+
 const COLS = {
   penduduk: [
     ['NIK', 'NIK'],
@@ -393,6 +432,8 @@ export const MODULES = {
     tabs: [
       tab('bku', 'Buku Kas Umum', 'fas fa-book', 'keuangan', {
         filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'jenis', label: 'Jenis', type: 'select', options: ['', 'PENERIMAAN', 'PENGELUARAN'] }],
+        actions: [AKSI_BKU.final, AKSI_BKU.edit, AKSI_BKU.hapus],
+        create: AKSI_BKU.tambah,
       }),
     ],
   },

@@ -435,6 +435,33 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       setProgramRow(row)
       return
     }
+    if (a.kind === 'pdf') {
+      const cmsg = typeof a.confirm === 'function' ? a.confirm(row) : a.confirm
+      if (cmsg && !window.confirm(cmsg)) return
+      setBusyId(id)
+      setNotice(null)
+      try {
+        const res = await api.moduleWrite(a.module, a.payload ? a.payload(row) : { id: row.ID })
+        const r = res.result || {}
+        if (r.success === false) throw new Error(r.message || 'Gagal membuat PDF')
+        if (r.base64) {
+          const bin = atob(r.base64)
+          const arr = new Uint8Array(bin.length)
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i)
+          const url = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }))
+          window.open(url, '_blank')
+          setTimeout(() => URL.revokeObjectURL(url), 120000)
+        } else if (r.url) {
+          window.open(r.url, '_blank')
+        }
+        setNotice({ type: 'ok', text: `${a.label}: ${r.message || 'PDF dibuat.'}` })
+      } catch (e) {
+        setNotice({ type: 'err', text: `${a.label} gagal: ${e.message || e}` })
+      } finally {
+        setBusyId('')
+      }
+      return
+    }
     if (a.kind === 'otp') {
       const cmsg = typeof a.confirm === 'function' ? a.confirm(row) : a.confirm
       if (cmsg && !window.confirm(cmsg)) return

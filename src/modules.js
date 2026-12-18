@@ -1399,6 +1399,9 @@ export const MODULES = {
         stats: { module: 'sppStats', filterKey: 'tahun' },
         actions: [
           AKSI_SPP.detail, AKSI_SPP.spj,
+          { kind: 'pdf', label: 'PDF SPP', icon: 'fas fa-file-pdf', module: 'pdfSPP', confirm: 'Buat PDF SPP untuk baris ini?', payload: (r) => ({ id: r.ID }) },
+          { kind: 'pdf', label: 'SPTB', icon: 'fas fa-file-invoice', module: 'pdfSPTB', confirm: 'Buat PDF SPTB?', payload: (r) => ({ id: r.ID }) },
+          { kind: 'pdf', label: 'Kwitansi', icon: 'fas fa-receipt', module: 'pdfKwitansi', confirm: 'Buat PDF Kwitansi?', payload: (r) => ({ id: r.ID }) },
           AKSI_SPP.ajukan, AKSI_SPP.verifikasi, AKSI_SPP.tolakVerif,
           AKSI_SPP.setujui, AKSI_SPP.tolakSetuju, AKSI_SPP.cairkan,
           AKSI_SPP.edit, AKSI_SPP.hapus,

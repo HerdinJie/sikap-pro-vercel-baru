@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
 import { cetakStruk } from './struk.js'
 
@@ -22,6 +22,9 @@ export default function PosKasir() {
   const [uangFisik, setUangFisik] = useState('')
   const [bukti, setBukti] = useState(null)
   const [waBusy, setWaBusy] = useState(false)
+  const [scanBusy, setScanBusy] = useState(false)
+  const fileProdukRef = useRef(null)
+  const fileStrukRef = useRef(null)
 
   async function muat() {
     setLoading(true)
@@ -168,6 +171,60 @@ export default function PosKasir() {
     reader.readAsDataURL(file)
   }
 
+  async function scan(mode, file) {
+    if (!file) return
+    setScanBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const fr = new FileReader()
+        fr.onload = () => resolve(String(fr.result || ''))
+        fr.onerror = () => reject(new Error('Gagal membaca file'))
+        fr.readAsDataURL(file)
+      })
+      const res = await api.moduleWrite(mode === 'produk' ? 'scanProdukPOS' : 'scanStrukPOS', {
+        base64Data: dataUrl.split(',')[1],
+        mimeType: file.type || 'image/jpeg',
+      })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'AI gagal membaca gambar')
+      const cocok = (nm) => {
+        const q = String(nm || '').toLowerCase().trim()
+        if (!q) return null
+        return katalog.find((p) => {
+          const pn = String(p.NAMA_PRODUK || '').toLowerCase()
+          return pn.includes(q) || q.includes(pn)
+        }) || null
+      }
+      if (mode === 'produk') {
+        const nama = r.nama || r.nama_produk || ''
+        const found = cocok(nama)
+        if (found) {
+          tambah(found)
+          setNotice(`Produk dikenali: ${found.NAMA_PRODUK} → masuk keranjang.`)
+        } else {
+          setNotice(`Produk terdeteksi: ${nama || '-'} (tidak ada di katalog).`)
+        }
+      } else {
+        const items = Array.isArray(r.items) ? r.items : Array.isArray(r.data) ? r.data : []
+        let n = 0
+        items.forEach((it) => {
+          const found = cocok(it.nama || it.NAMA)
+          if (!found) return
+          const qty = Math.max(1, Number(it.qty) || 1)
+          for (let i = 0; i < qty; i++) tambah(found)
+          n++
+        })
+        setNotice(`${n} item dari struk dimasukkan ke keranjang.`)
+      }
+    } catch (e) {
+      setError(e.message || String(e))
+    } finally {
+      setScanBusy(false)
+    }
+  }
+
   async function cetakHasil() {
     const trxId = hasil?.trxId || hasil?.ID
     if (!trxId) return
@@ -268,6 +325,16 @@ export default function PosKasir() {
                 <div className="filter-group grow">
                   <label className="filter-label">Cari Produk</label>
                   <input className="filter-input" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Nama produk…" />
+                </div>
+                <div className="filter-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button className="btn btn-ghost" type="button" disabled={scanBusy} onClick={() => fileProdukRef.current && fileProdukRef.current.click()}>
+                    <i className={`fas ${scanBusy ? 'fa-spinner fa-spin' : 'fa-camera'} `}></i> Scan Produk
+                  </button>
+                  <button className="btn btn-ghost" type="button" disabled={scanBusy} onClick={() => fileStrukRef.current && fileStrukRef.current.click()}>
+                    <i className={`fas ${scanBusy ? 'fa-spinner fa-spin' : 'fa-receipt'} `}></i> Scan Struk
+                  </button>
+                  <input ref={fileProdukRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => { scan('produk', e.target.files?.[0]); e.target.value = '' }} />
+                  <input ref={fileStrukRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => { scan('struk', e.target.files?.[0]); e.target.value = '' }} />
                 </div>
               </div>
               <div className="pos-produk-grid">

@@ -1875,7 +1875,7 @@ export const MODULES = {
           },
         ],
       }),
-      tab('rab', 'RAB', 'fas fa-clipboard-list', 'rabKegiatan', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_RAB_KEGIATAN.detail, AKSI_RAB_KEGIATAN.edit, AKSI_RAB_KEGIATAN.hapus], create: AKSI_RAB_KEGIATAN.tambah }),
+      tab('rab', 'RAB', 'fas fa-clipboard-list', 'rabKegiatan', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [{ kind: 'rab-items', label: 'Kelola Item', icon: 'fas fa-list-check' }, AKSI_RAB_KEGIATAN.detail, AKSI_RAB_KEGIATAN.edit, AKSI_RAB_KEGIATAN.hapus], create: AKSI_RAB_KEGIATAN.tambah }),
       tab('spp', 'SPP & SPJ', 'fas fa-file-signature', 'spp', {
         columns: [
           ['NO_SPP', 'No SPP'],

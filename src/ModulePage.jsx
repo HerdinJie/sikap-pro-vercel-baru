@@ -19,6 +19,7 @@ import HargaInput from './HargaInput.jsx'
 import AntrianPetugas from './AntrianPetugas.jsx'
 import EksporData from './EksporData.jsx'
 import BackupPanel from './BackupPanel.jsx'
+import RabItems from './RabItems.jsx'
 import OtpAction from './OtpAction.jsx'
 import { confirmDialog } from './ui.jsx'
 import RekonsiliasiPanel from './RekonsiliasiPanel.jsx'
@@ -296,6 +297,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [detailState, setDetailState] = useState(null)
   const [exporting, setExporting] = useState(false)
   const [spjRow, setSpjRow] = useState(null)
+  const [rabRow, setRabRow] = useState(null)
   const [programRow, setProgramRow] = useState(null)
   const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
@@ -437,6 +439,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'spj') {
       setSpjRow(row)
+      return
+    }
+    if (a.kind === 'rab-items') {
+      setRabRow(row)
       return
     }
     if (a.kind === 'program') {
@@ -849,6 +855,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
           onClose={() => setFormState(null)}
         />
       )}
+
+      {rabRow && <RabItems row={rabRow} onClose={() => setRabRow(null)} />}
 
       {detailState && (
         <DetailModal

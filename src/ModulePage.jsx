@@ -742,7 +742,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
             <span>{menuMeta.label}</span>
           </>
         )}
-        {currentTab && (
+        {currentTab && (!menuMeta || currentTab.label !== menuMeta.label) && (
           <>
             <i className="fas fa-chevron-right bc-sep"></i>
             <span className="bc-current">{currentTab.label}</span>

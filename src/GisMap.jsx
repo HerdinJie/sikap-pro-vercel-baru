@@ -103,7 +103,8 @@ export default function GisMap({ read, simple = false }) {
   // Init peta sekali.
   useEffect(() => {
     if (!elRef.current || mapRef.current) return
-    const map = L.map(elRef.current, { zoomControl: true }).setView([2.11, 117.8], 12)
+    const map = L.map(elRef.current, { zoomControl: false }).setView([2.11, 117.8], 12)
+    L.control.zoom({ position: 'bottomleft' }).addTo(map)
     const satelit = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       { attribution: '&copy; Esri', maxZoom: 19 },

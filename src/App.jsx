@@ -475,6 +475,7 @@ export default function App() {
   const [displayPanelOpen, setDisplayPanelOpen] = useState(false)
   const [userDropdownOpen, setUserDropdownOpen] = useState(false)
   const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''))
+  const [liveBadges, setLiveBadges] = useState(null)
   const [appColor, setAppColor] = useState(() => localStorage.getItem('sidak-app-color') || 'blue')
   const [searchQ, setSearchQ] = useState('')
   const [searchRes, setSearchRes] = useState(null)
@@ -482,7 +483,7 @@ export default function App() {
 
   const user = startup?.user || startup?.dashboard?.user || null
   const role = user?.role || 'WARGA'
-  const menuBadges = startup?.dashboard?.badges || {}
+  const startupBadges = startup?.dashboard?.badges || {}
 
   useEffect(() => {
     if (themeDark) {
@@ -531,6 +532,28 @@ export default function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+
+  // Polling badge notifikasi tiap 60 detik (sama seperti GAS).
+  useEffect(() => {
+    if (!user) return
+    let cancelled = false
+    async function muat() {
+      try {
+        const res = await api.moduleRead('countBadges')
+        if (cancelled) return
+        const r = res.result || {}
+        setLiveBadges(r.badges || r)
+      } catch (_e) {
+        /* diamkan; badge lama tetap tampil */
+      }
+    }
+    muat()
+    const t = setInterval(muat, 60000)
+    return () => {
+      cancelled = true
+      clearInterval(t)
+    }
+  }, [user])
 
   // Auto-logout idle 15 menit (menyamakan perilaku GAS).
   useEffect(() => {
@@ -727,8 +750,8 @@ export default function App() {
                 >
                   <i className={m.icon}></i>
                   <span>{m.label}</span>
-                  {Number(menuBadges[m.key]) > 0 && (
-                    <span className="menu-badge">{Number(menuBadges[m.key]) > 99 ? '99+' : menuBadges[m.key]}</span>
+                  {Number((liveBadges || startupBadges)[m.key]) > 0 && (
+                    <span className="menu-badge">{Number((liveBadges || startupBadges)[m.key]) > 99 ? '99+' : (liveBadges || startupBadges)[m.key]}</span>
                   )}
                 </li>
               )),

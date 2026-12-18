@@ -1629,14 +1629,7 @@ export const MODULES = {
   // ---------------- Link Publik ----------------
   pusatpublik: {
     tabs: [
-      {
-        id: 'publik', label: 'Link Publik', icon: 'fas fa-share-nodes', kind: 'static',
-        content: [
-          ['Halaman publik GAS', 'Aplikasi asli menyediakan halaman publik terpisah: Publik (Jelajahi Kampung), Warga (Portal Warga), KiosK (Anjungan Layanan Mandiri), Display (Antrian), DashboardTV (Command Center), PublicReport, ReportBuilder, PantauAnggaran, dan halaman verifikasi surat/aset.'],
-          ['Status di versi Vercel', 'Halaman-halaman tersebut sedang diport bertahap. Yang sudah tersedia di frontend ini: seluruh modul internal di sidebar, termasuk Peta Terpadu dan Laporan.'],
-          ['Catatan', 'Link publik tidak memuat token sesi pegawai. Untuk sementara, akses publik tetap dilayani dari deployment GAS asli sampai port selesai.'],
-        ],
-      },
+      { id: 'publik', label: 'Link Publik', icon: 'fas fa-share-nodes', kind: 'pusat-publik' },
     ],
   },
 }

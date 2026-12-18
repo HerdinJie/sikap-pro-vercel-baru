@@ -31,6 +31,8 @@ export default function StatusSistem() {
   const [data, setData] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [aksiBusy, setAksiBusy] = useState('')
+  const [benchmark, setBenchmark] = useState(null)
 
   async function muat() {
     setLoading(true)
@@ -54,17 +56,54 @@ export default function StatusSistem() {
     muat()
   }, [])
 
+  async function jalankanAksi(fn, label) {
+    setAksiBusy(label)
+    try {
+      const res = await api.moduleWrite(fn, {})
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'Gagal')
+      if (fn === 'benchmarkSistem') setBenchmark(r)
+      else setError('')
+      if (fn === 'bersihkanCache') setError('')
+    } catch (e) {
+      setError(e.message || String(e))
+    } finally {
+      setAksiBusy('')
+    }
+  }
+
   if (loading) return <div className="skeleton skeleton-card"></div>
 
   return (
     <div>
       <div className="filter-bar">
         <div className="muted" style={{ fontSize: '0.82rem', alignSelf: 'center' }}>Status trigger dan layanan sistem (baca-saja).</div>
-        <div className="filter-actions">
+        <div className="filter-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn btn-ghost" type="button" onClick={muat}><i className="fas fa-sync-alt"></i> Muat Ulang</button>
+          <button className="btn btn-ghost" type="button" onClick={() => jalankanAksi('benchmarkSistem', 'benchmark')} disabled={!!aksiBusy}>
+            {aksiBusy === 'benchmark' ? <><i className="fas fa-spinner fa-spin"></i> Mengukur…</> : <><i className="fas fa-stopwatch"></i> Benchmark</>}
+          </button>
+          <button className="btn btn-ghost" type="button" onClick={() => jalankanAksi('bersihkanCache', 'cache')} disabled={!!aksiBusy}>
+            {aksiBusy === 'cache' ? <><i className="fas fa-spinner fa-spin"></i> Membersihkan…</> : <><i className="fas fa-broom"></i> Bersihkan Cache</>}
+          </button>
         </div>
       </div>
       {error && <div className="alert-box err">{error}</div>}
+      {benchmark && Array.isArray(benchmark.results) && (
+        <div className="card" style={{ marginBottom: 'var(--s-md)' }}>
+          <h3><i className="fas fa-stopwatch"></i> Hasil Benchmark · total {Number(benchmark.total_ms || 0).toLocaleString('id-ID')} ms</h3>
+          <div className="table-wrapper" style={{ margin: 0 }}>
+            <table className="data-table">
+              <thead><tr><th>Fungsi</th><th style={{ textAlign: 'right' }}>Waktu (ms)</th></tr></thead>
+              <tbody>
+                {benchmark.results.map((x, i) => (
+                  <tr key={i}><td>{x.nama || x.fungsi || x.name}</td><td style={{ textAlign: 'right' }}>{Number(x.ms || x.waktu || 0).toLocaleString('id-ID')}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
       <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}>
         {SUMBER.map(([label, mod, ikon]) => {
           const v = data[mod]

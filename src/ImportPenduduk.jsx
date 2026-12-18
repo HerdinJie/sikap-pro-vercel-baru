@@ -9,6 +9,7 @@ export default function ImportPenduduk() {
   const [busy, setBusy] = useState(false)
   const [hasil, setHasil] = useState(null)
   const [error, setError] = useState('')
+  const [tplBusy, setTplBusy] = useState(false)
 
   async function pilih(ev) {
     const file = ev.target.files?.[0]
@@ -59,6 +60,23 @@ export default function ImportPenduduk() {
     }
   }
 
+  async function unduhTemplate() {
+    setTplBusy(true)
+    setError('')
+    try {
+      const res = await api.moduleWrite('templateImporPenduduk', {})
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'Gagal membuat template')
+      if (r.url) window.open(r.url, '_blank')
+      else toastSuccess('Template dibuat di Drive.')
+    } catch (e) {
+      setError(e.message || String(e))
+      toastError(e.message || String(e))
+    } finally {
+      setTplBusy(false)
+    }
+  }
+
   const headers = rows?.[0] ? Object.keys(rows[0]) : []
 
   return (
@@ -79,10 +97,15 @@ export default function ImportPenduduk() {
           )}
         </div>
       )}
-      <label className="btn btn-primary" style={{ margin: 0, cursor: 'pointer' }}>
-        <i className="fas fa-upload"></i> Pilih File Excel/CSV
-        <input type="file" accept=".xlsx,.xls,.csv" style={{ display: 'none' }} onChange={pilih} disabled={busy} />
-      </label>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <label className="btn btn-primary" style={{ margin: 0, cursor: 'pointer' }}>
+          <i className="fas fa-upload"></i> Pilih File Excel/CSV
+          <input type="file" accept=".xlsx,.xls,.csv" style={{ display: 'none' }} onChange={pilih} disabled={busy} />
+        </label>
+        <button className="btn btn-ghost" type="button" onClick={unduhTemplate} disabled={tplBusy}>
+          {tplBusy ? <><i className="fas fa-spinner fa-spin"></i> Menyiapkan…</> : <><i className="fas fa-download"></i> Unduh Template</>}
+        </button>
+      </div>
 
       {rows && (
         <div style={{ marginTop: 14 }}>

@@ -1253,6 +1253,21 @@ const AKSI_PEMBANGUNAN = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPembangunan', confirm: (row) => `Hapus proyek ${row.NAMA_PROYEK || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Perjalanan Dinas: master pegawai ----------------
+const PEGAWAI_FIELDS = [
+  { key: 'nama', label: 'Nama Pegawai', required: true },
+  { key: 'nik', label: 'NIK' },
+  { key: 'jabatan', label: 'Jabatan' },
+  { key: 'tingkat_biaya', label: 'Tingkat Biaya' },
+  { key: 'urutan', label: 'Urutan', type: 'number' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+]
+const AKSI_PEGAWAI = {
+  tambah: { kind: 'form', label: 'Tambah Pegawai', title: 'Tambah Pegawai', module: 'tambahPegawaiMaster', fields: PEGAWAI_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Pegawai', module: 'editPegawaiMaster', fields: PEGAWAI_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPegawaiMaster', confirm: (row) => `Hapus pegawai ${row.NAMA || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1401,7 +1416,11 @@ export const MODULES = {
   // ---------------- Perjalanan Dinas ----------------
   perjadin: {
     tabs: [
-      tab('spt', 'SPT & SPD', 'fas fa-file-signature', 'perjadinSpt', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('spt', 'SPT & SPD', 'fas fa-file-signature', 'perjadinSpt', {
+        filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }],
+        actions: [{ kind: 'delete', label: 'Hapus SPT', icon: 'fas fa-trash', module: 'hapusSptPerjadin', confirm: (row) => `Hapus SPT ${row.NO_SURAT || row.ID || ''}? File PDF terkait juga dihapus.`, payload: (row) => ({ id: row.ID }) }],
+      }),
+      tab('pegawai', 'Data Pegawai', 'fas fa-users', 'masterPegawai', { filters: [SEARCH], actions: [AKSI_PEGAWAI.edit, AKSI_PEGAWAI.hapus], create: AKSI_PEGAWAI.tambah }),
     ],
   },
 

@@ -154,6 +154,133 @@ const AKSI_AGENDA = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAgenda', confirm: (row) => `Hapus agenda "${row.JUDUL_KEGIATAN || ''}"?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Administrasi ----------------
+const SURAT_AGENDA_FIELDS = [
+  { key: 'jenis', label: 'Jenis', type: 'select', options: ['Masuk', 'Keluar'], required: true },
+  { key: 'tanggal', label: 'Tanggal Agenda', type: 'date', required: true },
+  { key: 'no_surat', label: 'Nomor Surat' },
+  { key: 'tanggal_surat', label: 'Tanggal Surat', type: 'date' },
+  { key: 'asal_tujuan', label: 'Pengirim / Tujuan', full: true },
+  { key: 'perihal', label: 'Perihal', required: true, full: true },
+  { key: 'sifat', label: 'Sifat', type: 'select', options: ['Biasa', 'Penting', 'Segera', 'Rahasia'] },
+  { key: 'lampiran_url', label: 'Link Lampiran' },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_SURAT_AGENDA = {
+  tambah: { kind: 'form', label: 'Tambah Surat', title: 'Tambah Surat Masuk/Keluar', module: 'tambahSuratAgenda', fields: SURAT_AGENDA_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Surat Agenda', module: 'editSuratAgenda', fields: SURAT_AGENDA_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusSuratAgenda', confirm: (row) => `Hapus surat "${row.PERIHAL || row.NO_SURAT || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const TAMU_FIELDS = [
+  { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
+  { key: 'nama_tamu', label: 'Nama Tamu', required: true },
+  { key: 'jam_masuk', label: 'Jam Masuk', type: 'time' },
+  { key: 'jam_keluar', label: 'Jam Keluar', type: 'time' },
+  { key: 'nik_tamu', label: 'NIK Tamu' },
+  { key: 'instansi', label: 'Instansi' },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'tujuan', label: 'Tujuan', full: true },
+  { key: 'bertemu_dengan', label: 'Bertemu Dengan' },
+  { key: 'keterangan', label: 'Keterangan' },
+]
+const AKSI_TAMU = {
+  tambah: { kind: 'form', label: 'Tambah Tamu', title: 'Tambah Buku Tamu', module: 'tambahBukuTamu', fields: TAMU_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Buku Tamu', module: 'editBukuTamu', fields: TAMU_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusBukuTamu', confirm: (row) => `Hapus tamu "${row.NAMA_TAMU || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const EKSPEDISI_FIELDS = [
+  { key: 'tanggal_kirim', label: 'Tanggal Kirim', type: 'date', required: true },
+  { key: 'no_surat', label: 'Nomor Surat' },
+  { key: 'tujuan', label: 'Tujuan', required: true },
+  { key: 'perihal', label: 'Perihal', full: true },
+  { key: 'penerima', label: 'Penerima' },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_EKSPEDISI = {
+  tambah: { kind: 'form', label: 'Tambah Ekspedisi', title: 'Tambah Agenda Ekspedisi', module: 'tambahEkspedisi', fields: EKSPEDISI_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Ekspedisi', module: 'editEkspedisi', fields: EKSPEDISI_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusEkspedisi', confirm: (row) => `Hapus ekspedisi ke "${row.TUJUAN || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const INVENTARIS_FIELDS = [
+  { key: 'kode_aset', label: 'Kode Aset' },
+  { key: 'nama_aset', label: 'Nama Aset', required: true },
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'jumlah', label: 'Jumlah', type: 'number' },
+  { key: 'satuan', label: 'Satuan' },
+  { key: 'tahun_perolehan', label: 'Tahun Perolehan' },
+  { key: 'asal_usul', label: 'Asal Usul' },
+  { key: 'kondisi', label: 'Kondisi', type: 'select', options: ['Baik', 'Rusak Ringan', 'Rusak Berat'] },
+  { key: 'nilai_perkiraan', label: 'Nilai Perkiraan (Rp)', type: 'number' },
+  { key: 'lokasi', label: 'Lokasi' },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_INVENTARIS = {
+  tambah: { kind: 'form', label: 'Tambah Inventaris', title: 'Tambah Inventaris', module: 'tambahInventaris', fields: INVENTARIS_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Inventaris', module: 'editInventaris', fields: INVENTARIS_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusInventaris', confirm: (row) => `Hapus inventaris "${row.NAMA_ASET || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const LKD_FIELDS = [
+  { key: 'nama_lkd', label: 'Nama LKD', required: true },
+  { key: 'jenis_lkd', label: 'Jenis LKD' },
+  { key: 'nomor_sk', label: 'Nomor SK' },
+  { key: 'tanggal_sk', label: 'Tanggal SK', type: 'date' },
+  { key: 'masa_bakti', label: 'Masa Bakti' },
+  { key: 'ketua', label: 'Ketua' },
+  { key: 'alamat_sekretariat', label: 'Alamat Sekretariat', full: true },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_LKD = {
+  tambah: { kind: 'form', label: 'Tambah LKD', title: 'Tambah Register LKD', module: 'tambahRegisterLKD', fields: LKD_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Register LKD', module: 'editRegisterLKD', fields: LKD_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusRegisterLKD', confirm: (row) => `Hapus LKD "${row.NAMA_LKD || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const PEM_PROFIL_FIELDS = [
+  { key: 'nama', label: 'Nama', required: true },
+  { key: 'nik', label: 'NIK' },
+  { key: 'nip', label: 'NIP' },
+  { key: 'jabatan', label: 'Jabatan' },
+  { key: 'pendidikan', label: 'Pendidikan' },
+  { key: 'no_sk', label: 'Nomor SK' },
+  { key: 'tanggal_sk', label: 'Tanggal SK', type: 'date' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+  { key: 'tupoksi', label: 'Tupoksi', type: 'textarea', full: true },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_PEM_PROFIL = {
+  tambah: { kind: 'form', label: 'Tambah Perangkat', title: 'Tambah Perangkat Kampung', module: 'tambahPemerintahanProfil', fields: PEM_PROFIL_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Perangkat Kampung', module: 'editPemerintahanProfil', fields: PEM_PROFIL_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPemerintahanProfil', confirm: (row) => `Hapus perangkat "${row.NAMA || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
+// ---------------- Kependudukan ----------------
+// Key field = header persis MASTER_DATA, karena updatePenduduk memetakan per nama header.
+const PENDUDUK_FIELDS = [
+  { key: 'Nama Lengkap/Panggilan', label: 'Nama Lengkap', required: true },
+  { key: 'Jenis Kelamin', label: 'Jenis Kelamin', type: 'select', options: ['Laki-Laki', 'Perempuan'] },
+  { key: 'Status Perkawinan', label: 'Status Perkawinan', type: 'select', options: ['Belum Kawin', 'Kawin', 'Cerai Hidup', 'Cerai Mati'] },
+  { key: 'Tempat Lahir', label: 'Tempat Lahir' },
+  { key: 'Tanggal Lahir', label: 'Tanggal Lahir', type: 'date' },
+  { key: 'Agama', label: 'Agama' },
+  { key: 'Pendidikan Terakhir', label: 'Pendidikan Terakhir' },
+  { key: 'Pekerjaan', label: 'Pekerjaan' },
+  { key: 'Kewarganegaraan', label: 'Kewarganegaraan' },
+  { key: 'Kedudukan Dalam Keluarga', label: 'Kedudukan Dalam Keluarga' },
+  { key: 'Nomor KK', label: 'Nomor KK' },
+  { key: 'Alamat Lengkap', label: 'Alamat Lengkap', full: true },
+  { key: 'Keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_PENDUDUK = {
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Data Penduduk', module: 'updatePenduduk', fields: PENDUDUK_FIELDS, payload: (v, row) => ({ nik: row.NIK, data: v }), submitLabel: 'Simpan Perubahan' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPenduduk', confirm: (row) => `Hapus permanen ${row['Nama Lengkap/Panggilan'] || ''} (${row.NIK})? Tindakan ini tidak bisa dibatalkan.`, payload: (row) => ({ nik: row.NIK }) },
+}
+
 const COLS = {
   penduduk: [
     ['NIK', 'NIK'],
@@ -218,13 +345,13 @@ export const MODULES = {
   // ---------------- Administrasi ----------------
   administrasi: {
     tabs: [
-      tab('sukel', 'Surat Masuk/Keluar', 'fas fa-envelope', 'suratAgenda', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }] }),
-      tab('tamu', 'Buku Tamu', 'fas fa-user-friends', 'bukuTamu', { filters: [SEARCH] }),
-      tab('ekspedisi', 'Agenda Ekspedisi', 'fas fa-paper-plane', 'ekspedisi', { filters: [SEARCH] }),
-      tab('inventaris', 'Inventaris', 'fas fa-warehouse', 'inventaris', { filters: [SEARCH] }),
+      tab('sukel', 'Surat Masuk/Keluar', 'fas fa-envelope', 'suratAgenda', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_SURAT_AGENDA.edit, AKSI_SURAT_AGENDA.hapus], create: AKSI_SURAT_AGENDA.tambah }),
+      tab('tamu', 'Buku Tamu', 'fas fa-user-friends', 'bukuTamu', { filters: [SEARCH], actions: [AKSI_TAMU.edit, AKSI_TAMU.hapus], create: AKSI_TAMU.tambah }),
+      tab('ekspedisi', 'Agenda Ekspedisi', 'fas fa-paper-plane', 'ekspedisi', { filters: [SEARCH], actions: [AKSI_EKSPEDISI.edit, AKSI_EKSPEDISI.hapus], create: AKSI_EKSPEDISI.tambah }),
+      tab('inventaris', 'Inventaris', 'fas fa-warehouse', 'inventaris', { filters: [SEARCH], actions: [AKSI_INVENTARIS.edit, AKSI_INVENTARIS.hapus], create: AKSI_INVENTARIS.tambah }),
       tab('hukum', 'Produk Hukum', 'fas fa-gavel', 'produkHukum', { filters: [SEARCH] }),
-      tab('pemerintahan', 'Pemerintahan', 'fas fa-landmark', 'pemerintahan', { filters: [SEARCH] }),
-      tab('lkd', 'Register LKD', 'fas fa-users-rectangle', 'registerLKD', { filters: [SEARCH] }),
+      tab('pemerintahan', 'Pemerintahan', 'fas fa-landmark', 'pemerintahan', { filters: [SEARCH], actions: [AKSI_PEM_PROFIL.edit, AKSI_PEM_PROFIL.hapus], create: AKSI_PEM_PROFIL.tambah }),
+      tab('lkd', 'Register LKD', 'fas fa-users-rectangle', 'registerLKD', { filters: [SEARCH], actions: [AKSI_LKD.edit, AKSI_LKD.hapus], create: AKSI_LKD.tambah }),
       tab('absensi', 'Absensi', 'fas fa-user-check', 'absensi', { filters: [SEARCH] }),
       tab('pengumuman', 'Pengumuman', 'fas fa-bullhorn', 'pengumuman', { filters: [SEARCH] }),
     ],
@@ -293,6 +420,7 @@ export const MODULES = {
       tab('data-penduduk', 'Data Penduduk', 'fas fa-users', 'penduduk', {
         columns: COLS.penduduk,
         filters: [SEARCH, { key: 'rt', label: 'RT', type: 'text' }, { key: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['', 'Laki-laki', 'Perempuan'] }],
+        actions: [AKSI_PENDUDUK.edit, AKSI_PENDUDUK.hapus],
       }),
     ],
   },

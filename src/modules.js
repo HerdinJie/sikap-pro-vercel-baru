@@ -1708,6 +1708,33 @@ const AKSI_SPT = {
   },
 }
 
+// ---------------- Kependudukan: buku mutasi ----------------
+const MUTASI_FIELDS = [
+  { key: 'jenis', label: 'Jenis Peristiwa', type: 'select', required: true, options: ['LAHIR', 'MATI', 'PINDAH_DATANG', 'PINDAH_PERG1', 'NIKAH', 'CERAI'] },
+  { key: 'nik_subjek', label: 'NIK Warga Utama', required: true },
+  { key: 'nama_subjek', label: 'Nama Warga Utama' },
+  { key: 'nik_terkait', label: 'NIK Terkait (ibu / pasangan)' },
+  { key: 'tanggal_peristiwa', label: 'Tanggal Peristiwa', type: 'date' },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+  { key: 'nama_bayi', label: 'Nama Bayi (khusus LAHIR)' },
+  { key: 'jenis_kelamin', label: 'Jenis Kelamin Bayi', type: 'select', options: ['', 'Laki-Laki', 'Perempuan'] },
+  { key: 'tanggal_lahir', label: 'Tanggal Lahir Bayi', type: 'date' },
+  { key: 'tempat_lahir', label: 'Tempat Lahir Bayi' },
+]
+const AKSI_MUTASI = {
+  tambah: {
+    kind: 'form', label: 'Catat Peristiwa', title: 'Catat Peristiwa Mutasi',
+    module: 'catatPeristiwaN', fields: MUTASI_FIELDS, submitLabel: 'Simpan Peristiwa',
+    payload: (v) => ({
+      jenis: v.jenis, nik_subjek: v.nik_subjek, nama_subjek: v.nama_subjek || '',
+      nik_terkait: v.nik_terkait || '', tanggal_peristiwa: v.tanggal_peristiwa || '',
+      keterangan: v.keterangan || '', nama_bayi: v.nama_bayi || '',
+      jenis_kelamin: v.jenis_kelamin || '', tanggal_lahir: v.tanggal_lahir || '',
+      tempat_lahir: v.tempat_lahir || '',
+    }),
+  },
+}
+
 // ---------------- Keuangan: sumber dana ----------------
 const SUMBER_DANA_FIELDS = [
   { key: 'kode', label: 'Kode', required: true },
@@ -2132,7 +2159,7 @@ export const MODULES = {
   penduduk: {
     tabs: [
       tab('kartu-keluarga', 'Kartu Keluarga', 'fas fa-house', 'kartuKeluarga', { filters: [SEARCH], actions: [{ kind: 'anggota-kk', label: 'Kelola Anggota', icon: 'fas fa-users' }, AKSI_KK_INFO.edit] }),
-      tab('buku-mutasi', 'Buku Mutasi', 'fas fa-exchange-alt', 'peristiwa', { filters: [SEARCH] }),
+      tab('buku-mutasi', 'Buku Mutasi', 'fas fa-exchange-alt', 'peristiwa', { filters: [SEARCH], create: AKSI_MUTASI.tambah }),
       tab('kia', 'KIA Terdaftar', 'fas fa-id-card', 'kiaList', { filters: [SEARCH] }),
       tab('kia-belum', 'Anak Belum KIA', 'fas fa-user-clock', 'kiaBelum', { filters: [SEARCH] }),
       tab('analitik', 'Kecerdasan Data', 'fas fa-brain', 'pendudukStats', { kind: 'stats' }),

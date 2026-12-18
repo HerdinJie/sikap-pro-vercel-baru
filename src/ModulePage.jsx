@@ -265,6 +265,40 @@ function SettingsView({ result, onReload }) {
   )
 }
 
+// --- Helper merge PDF & unduh ZIP dari base64 ---
+function base64KeBytes(b64) {
+  const bin = atob(b64)
+  const arr = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i)
+  return arr
+}
+function muatPdfLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib)
+  if (window._pdfLibPromise) return window._pdfLibPromise
+  window._pdfLibPromise = new Promise((resolve, reject) => {
+    const sc = document.createElement('script')
+    sc.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'
+    sc.onload = () => resolve(window.PDFLib)
+    sc.onerror = () => {
+      window._pdfLibPromise = null
+      reject(new Error('Gagal memuat library PDF (butuh koneksi).'))
+    }
+    document.head.appendChild(sc)
+  })
+  return window._pdfLibPromise
+}
+function unduhBlob(nama, bytes, mime) {
+  const blob = new Blob([bytes], { type: mime })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nama
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  setTimeout(() => URL.revokeObjectURL(url), 120000)
+}
+
 // Buka PDF hasil aksi tulis: utamakan base64 (file privat), fallback URL.
 function bukaPdfHasil(r) {
   if (!r) return
@@ -299,6 +333,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [statsData, setStatsData] = useState(null)
   const [detailState, setDetailState] = useState(null)
   const [exporting, setExporting] = useState(false)
+  const [dipilih, setDipilih] = useState({})
+  const [bulkBusy, setBulkBusy] = useState(false)
   const [sort, setSort] = useState({ key: '', dir: 'asc' })
   const [spjRow, setSpjRow] = useState(null)
   const [rabRow, setRabRow] = useState(null)
@@ -566,6 +602,67 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     currentTab?.read?.module &&
     !['settings', 'static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat'].includes(currentTab?.kind)
 
+  const idBaris = (row) => String(row.ID ?? row.id ?? '')
+  const jumlahDipilih = Object.keys(dipilih).filter((k) => dipilih[k]).length
+  function togglePilih(id) {
+    setDipilih((d) => ({ ...d, [id]: !d[id] }))
+  }
+  function togglePilihSemua() {
+    const semua = rowsTampil.map(idBaris).filter(Boolean)
+    const semuaTerpilih = semua.length > 0 && semua.every((id) => dipilih[id])
+    const next = {}
+    if (!semuaTerpilih) semua.forEach((id) => { next[id] = true })
+    setDipilih(next)
+  }
+
+  async function mergeSurat() {
+    const ids = Object.keys(dipilih).filter((k) => dipilih[k])
+    if (!ids.length) return
+    if (ids.length > 10) { setNotice({ type: 'err', text: 'Maksimal 10 surat untuk merge PDF.' }); return }
+    setBulkBusy(true)
+    setNotice(null)
+    try {
+      const res = await api.moduleWrite('mergeSuratPdf', { ids })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'Gagal mengambil PDF')
+      const list = Array.isArray(r.data) ? r.data : []
+      if (!list.length) throw new Error('Tidak ada PDF yang bisa digabung')
+      const PDFLib = await muatPdfLib()
+      const merged = await PDFLib.PDFDocument.create()
+      for (const item of list) {
+        const doc = await PDFLib.PDFDocument.load(base64KeBytes(item.base64))
+        const pages = await merged.copyPages(doc, doc.getPageIndices())
+        pages.forEach((pg) => merged.addPage(pg))
+      }
+      const bytes = await merged.save()
+      unduhBlob(`Merge_Surat_${new Date().toISOString().slice(0, 10)}.pdf`, bytes, 'application/pdf')
+      setNotice({ type: 'ok', text: `${list.length} surat digabung menjadi satu PDF.` })
+    } catch (e) {
+      setNotice({ type: 'err', text: 'Merge gagal: ' + (e.message || e) })
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
+  async function unduhZip() {
+    const ids = Object.keys(dipilih).filter((k) => dipilih[k])
+    if (!ids.length) return
+    if (ids.length > 20) { setNotice({ type: 'err', text: 'Maksimal 20 surat untuk ZIP.' }); return }
+    setBulkBusy(true)
+    setNotice(null)
+    try {
+      const res = await api.moduleWrite('zipSuratArsip', { ids })
+      const r = res.result || {}
+      if (r.success === false || !r.data) throw new Error(r.message || 'Gagal membuat ZIP')
+      unduhBlob(r.fileName || 'Arsip_Surat.zip', base64KeBytes(r.data), 'application/zip')
+      setNotice({ type: 'ok', text: `ZIP berisi ${r.totalFiles || ids.length} surat diunduh${r.missing ? ` (${r.missing} gagal diambil)` : ''}.` })
+    } catch (e) {
+      setNotice({ type: 'err', text: 'ZIP gagal: ' + (e.message || e) })
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
   async function eksporExcel() {
     if (!currentTab?.read?.module) return
     setExporting(true)
@@ -783,10 +880,32 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
                   {(normalized.rows.length > 0 || currentTab?.kind === 'table') && (
                     <>
+                      {currentTab?.selectable && jumlahDipilih > 0 && (
+                        <div className="alert-box info" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                          <strong>{jumlahDipilih} surat dipilih</strong>
+                          <button className="btn btn-primary" type="button" onClick={mergeSurat} disabled={bulkBusy}>
+                            {bulkBusy ? <><i className="fas fa-spinner fa-spin"></i> Memproses…</> : <><i className="fas fa-file-pdf"></i> Merge PDF</>}
+                          </button>
+                          <button className="btn btn-ghost" type="button" onClick={unduhZip} disabled={bulkBusy}>
+                            <i className="fas fa-file-archive"></i> Download ZIP
+                          </button>
+                          <button className="btn btn-ghost" type="button" onClick={() => setDipilih({})}>Batal Pilih</button>
+                        </div>
+                      )}
                       <div className="table-wrapper">
                         <table className="data-table">
                           <thead>
                             <tr>
+                              {currentTab?.selectable && (
+                                <th style={{ width: 36 }}>
+                                  <input
+                                    type="checkbox"
+                                    title="Pilih semua di halaman ini"
+                                    checked={rowsTampil.length > 0 && rowsTampil.every((r) => dipilih[idBaris(r)])}
+                                    onChange={togglePilihSemua}
+                                  />
+                                </th>
+                              )}
                               {columns.map(([key, label]) => (
                                 <th
                                   key={key}
@@ -808,6 +927,11 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                             )}
                             {rowsTampil.map((row, i) => (
                               <tr key={i}>
+                                {currentTab?.selectable && (
+                                  <td>
+                                    <input type="checkbox" checked={!!dipilih[idBaris(row)]} onChange={() => togglePilih(idBaris(row))} />
+                                  </td>
+                                )}
                                 {columns.map(([key]) =>
                                   key === '__aksi' ? (
                                     <td key={key} className="row-actions">

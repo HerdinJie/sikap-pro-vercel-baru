@@ -802,6 +802,10 @@ const PRODUK_HUKUM_FIELDS = [
   { key: 'tentang', label: 'Tentang', required: true, full: true },
   { key: 'status', label: 'Status', type: 'select', options: ['Berlaku', 'Dicabut', 'Draft'] },
   { key: 'ringkasan', label: 'Ringkasan', type: 'textarea', full: true, rows: 3 },
+  { key: 'menimbang', label: 'Menimbang', type: 'textarea', full: true, rows: 3 },
+  { key: 'mengingat', label: 'Mengingat', type: 'textarea', full: true, rows: 3 },
+  { key: 'memperhatikan', label: 'Memperhatikan', type: 'textarea', full: true, rows: 2 },
+  { key: 'memutuskan', label: 'Memutuskan', type: 'textarea', full: true, rows: 4 },
   {
     key: 'dasar_hukum', label: 'Dasar Hukum', type: 'textarea', full: true, rows: 2,
     aiTool: {
@@ -1895,7 +1899,7 @@ export const MODULES = {
       tab('tamu', 'Buku Tamu', 'fas fa-user-friends', 'bukuTamu', { filters: [SEARCH], actions: [AKSI_TAMU.edit, AKSI_TAMU.hapus], create: AKSI_TAMU.tambah }),
       tab('ekspedisi', 'Agenda Ekspedisi', 'fas fa-paper-plane', 'ekspedisi', { filters: [SEARCH], actions: [AKSI_EKSPEDISI.edit, AKSI_EKSPEDISI.hapus], create: AKSI_EKSPEDISI.tambah }),
       tab('inventaris', 'Inventaris', 'fas fa-warehouse', 'inventaris', { filters: [SEARCH], actions: [AKSI_INVENTARIS.edit, AKSI_INVENTARIS.hapus], create: AKSI_INVENTARIS.tambah }),
-      tab('hukum', 'Produk Hukum', 'fas fa-gavel', 'produkHukum', { filters: [SEARCH], actions: [AKSI_PRODUK_HUKUM.edit, AKSI_PRODUK_HUKUM.hapus], create: AKSI_PRODUK_HUKUM.tambah }),
+      tab('hukum', 'Produk Hukum', 'fas fa-gavel', 'produkHukum', { filters: [SEARCH], actions: [{ kind: 'sk-generator', label: 'Generator SK AI', icon: 'fas fa-wand-magic-sparkles' }, AKSI_PRODUK_HUKUM.edit, AKSI_PRODUK_HUKUM.hapus], create: AKSI_PRODUK_HUKUM.tambah }),
       tab('pemerintahan', 'Pemerintahan', 'fas fa-landmark', 'pemerintahan', { filters: [SEARCH], actions: [AKSI_PEM_PROFIL.edit, AKSI_PEM_PROFIL.hapus], create: AKSI_PEM_PROFIL.tambah }),
       tab('bpd', 'BPD', 'fas fa-users-rectangle', 'pemerintahanBpd', { filters: [SEARCH], actions: [AKSI_BPD.edit, AKSI_BPD.hapus], create: AKSI_BPD.tambah }),
       tab('sejarah', 'Sejarah Kampung', 'fas fa-book-open', 'pemerintahanSejarah', { filters: [SEARCH], actions: [AKSI_SEJARAH.edit, AKSI_SEJARAH.hapus], create: AKSI_SEJARAH.tambah }),

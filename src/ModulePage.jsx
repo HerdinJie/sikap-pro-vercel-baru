@@ -21,6 +21,7 @@ import EksporData from './EksporData.jsx'
 import BackupPanel from './BackupPanel.jsx'
 import RabItems from './RabItems.jsx'
 import IntegrasiPanel from './IntegrasiPanel.jsx'
+import SKGenerator from './SKGenerator.jsx'
 import PetaBatas from './PetaBatas.jsx'
 import BukuTabungan from './BukuTabungan.jsx'
 import FotoAgenda from './FotoAgenda.jsx'
@@ -353,6 +354,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [fotoRow, setFotoRow] = useState(null)
   const [anggotaRow, setAnggotaRow] = useState(null)
   const [ktpRow, setKtpRow] = useState(null)
+  const [skOpen, setSkOpen] = useState(false)
   const [programRow, setProgramRow] = useState(null)
   const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
@@ -491,7 +493,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     return []
   }, [currentTab, normalized])
 
-  async function openForm(action, row) {
+  async function openForm(action, row, extra = null) {
     let fields = action.fields || []
     if (action.prepare) {
       try {
@@ -508,6 +510,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       if (raw != null && f.type === 'date') raw = String(raw).slice(0, 10)
       if (raw != null) initial[f.key] = String(raw)
     })
+    if (extra && typeof extra === 'object') Object.assign(initial, extra)
     setFormState({ action: { ...action, fields }, row, initial, busy: false, error: '' })
   }
 
@@ -605,6 +608,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'scan-ktp') {
       setKtpRow(row)
+      return
+    }
+    if (a.kind === 'sk-generator') {
+      setSkOpen(true)
       return
     }
     if (a.kind === 'program') {
@@ -1197,6 +1204,13 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {anggotaRow && <AnggotaKK row={anggotaRow} onClose={() => setAnggotaRow(null)} />}
 
       {ktpRow && <ScanKtp row={ktpRow} onClose={() => setKtpRow(null)} />}
+
+      {skOpen && (
+        <SKGenerator
+          onClose={() => setSkOpen(false)}
+          onIsiForm={(nilai) => openForm(MODULES.administrasi.tabs.find((t) => t.id === 'hukum').create, null, nilai)}
+        />
+      )}
 
       {suratEditRow && (
         <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setSuratEditRow(null)}>

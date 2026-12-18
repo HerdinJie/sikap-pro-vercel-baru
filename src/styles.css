@@ -1731,3 +1731,15 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 @media (max-width: 640px) {
   .tab-grup { flex-wrap: nowrap; overflow-x: auto; }
 }
+
+/* Kolom aksi tetap terlihat pada tabel lebar */
+.data-table th.aksi-sticky,
+.data-table td.aksi-sticky {
+  position: sticky;
+  right: 0;
+  background: var(--bg-card);
+  box-shadow: -6px 0 8px -6px rgba(15, 23, 42, 0.25);
+  z-index: 2;
+}
+.data-table th.aksi-sticky { background: var(--bg-hover); z-index: 3; }
+.data-table tbody tr:hover td.aksi-sticky { background: var(--bg-hover); }

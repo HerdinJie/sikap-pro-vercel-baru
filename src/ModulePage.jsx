@@ -503,7 +503,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       return currentTab.actions ? [...currentTab.columns, ['__aksi', 'Aksi']] : currentTab.columns
     }
     if (normalized.rows.length) {
-      const auto = Object.keys(normalized.rows[0]).slice(0, 8).map((k) => [k, prettify(k)])
+      const auto = Object.keys(normalized.rows[0]).slice(0, 6).map((k) => [k, prettify(k)])
       return currentTab?.actions ? [...auto, ['__aksi', 'Aksi']] : auto
     }
     return []
@@ -1078,6 +1078,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                               {columns.map(([key, label]) => (
                                 <th
                                   key={key}
+                                  className={key === '__aksi' ? 'aksi-sticky' : ''}
                                   onClick={() => key !== '__aksi' && setSort((x) => ({ key, dir: x.key === key && x.dir === 'asc' ? 'desc' : 'asc' }))}
                                   style={{ cursor: key === '__aksi' ? 'default' : 'pointer', userSelect: 'none' }}
                                   title={key === '__aksi' ? '' : 'Klik untuk mengurutkan'}
@@ -1103,7 +1104,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                                 )}
                                 {columns.map(([key]) =>
                                   key === '__aksi' ? (
-                                    <td key={key} className="row-actions">
+                                    <td key={key} className="row-actions aksi-sticky">
                                       {(currentTab.actions || [])
                                         .filter((a) => (a.show ? a.show(row) : true))
                                         .map((a) => {
@@ -1124,7 +1125,9 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                                         })}
                                     </td>
                                   ) : (
-                                    <td key={key}>{fmt(key, row[key])}</td>
+                                    <td key={key} title={row[key] == null ? '' : String(row[key])} style={{ maxWidth: 340, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                      {fmt(key, row[key])}
+                                    </td>
                                   ),
                                 )}
                               </tr>

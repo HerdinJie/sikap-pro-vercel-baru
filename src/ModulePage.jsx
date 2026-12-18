@@ -25,6 +25,7 @@ import PetaBatas from './PetaBatas.jsx'
 import BukuTabungan from './BukuTabungan.jsx'
 import FotoAgenda from './FotoAgenda.jsx'
 import AnggotaKK from './AnggotaKK.jsx'
+import ScanKtp from './ScanKtp.jsx'
 import AiQuery from './AiQuery.jsx'
 import QrModal from './QrModal.jsx'
 import GrafikTumbuh from './GrafikTumbuh.jsx'
@@ -349,6 +350,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [bukuRow, setBukuRow] = useState(null)
   const [fotoRow, setFotoRow] = useState(null)
   const [anggotaRow, setAnggotaRow] = useState(null)
+  const [ktpRow, setKtpRow] = useState(null)
   const [programRow, setProgramRow] = useState(null)
   const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
@@ -546,6 +548,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'anggota-kk') {
       setAnggotaRow(row)
+      return
+    }
+    if (a.kind === 'scan-ktp') {
+      setKtpRow(row)
       return
     }
     if (a.kind === 'program') {
@@ -1086,6 +1092,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {fotoRow && <FotoAgenda row={fotoRow} onClose={() => setFotoRow(null)} />}
 
       {anggotaRow && <AnggotaKK row={anggotaRow} onClose={() => setAnggotaRow(null)} />}
+
+      {ktpRow && <ScanKtp row={ktpRow} onClose={() => setKtpRow(null)} />}
 
       {suratEditRow && (
         <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setSuratEditRow(null)}>

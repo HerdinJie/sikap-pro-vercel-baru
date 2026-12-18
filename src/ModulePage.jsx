@@ -6,6 +6,7 @@ import SuratBuilder from './SuratBuilder.jsx'
 import FormModal from './FormModal.jsx'
 import RakEditor from './RakEditor.jsx'
 import DetailModal from './DetailModal.jsx'
+import SpjForm from './SpjForm.jsx'
 
 // ------------------------------------------------------------
 // Normalisasi bentuk respons backend (array / {data} / {table})
@@ -181,6 +182,7 @@ export default function ModulePage({ moduleKey }) {
   const [formState, setFormState] = useState(null)
   const [statsData, setStatsData] = useState(null)
   const [detailState, setDetailState] = useState(null)
+  const [spjRow, setSpjRow] = useState(null)
   const reqId = useRef(0)
 
   const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0]
@@ -315,6 +317,10 @@ export default function ModulePage({ moduleKey }) {
   async function runAction(a, row) {
     if (a.kind === 'form') {
       openForm(a, row)
+      return
+    }
+    if (a.kind === 'spj') {
+      setSpjRow(row)
       return
     }
     if (a.kind === 'detail') {
@@ -599,6 +605,18 @@ export default function ModulePage({ moduleKey }) {
           error={detailState.error}
           sections={detailState.sections}
           onClose={() => setDetailState(null)}
+        />
+      )}
+
+      {spjRow && (
+        <SpjForm
+          row={spjRow}
+          onClose={() => setSpjRow(null)}
+          onSaved={() => {
+            setSpjRow(null)
+            setNotice({ type: 'ok', text: 'SPJ tersimpan.' })
+            setReloadKey((k) => k + 1)
+          }}
         />
       )}
     </section>

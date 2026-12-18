@@ -394,6 +394,7 @@ const AKSI_SPP = {
     ],
   },
   tambah: { kind: 'form', label: 'Buat SPP', title: 'Buat SPP Baru', module: 'tambahSPP', fields: SPP_FIELDS, prepare: muatOpsiKeuangan, payload: sppPayload, submitLabel: 'Simpan' },
+  spj: { kind: 'spj', label: 'Input SPJ', icon: 'fas fa-file-invoice', show: (r) => _sppStatus(r) === 'DICAIRKAN' },
   edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit SPP', module: 'editSPP', fields: SPP_FIELDS, prepare: muatOpsiKeuangan, payload: (v, row) => ({ id: row.ID, ...sppPayload(v) }), submitLabel: 'Update', show: (r) => ['DRAFT', 'DITOLAK'].includes(_sppStatus(r)) },
   ajukan: { kind: 'module', label: 'Ajukan ke Sekdes', icon: 'fas fa-paper-plane', module: 'ajukanSPP', confirm: 'Ajukan SPP ini ke Sekdes?', payload: (r) => ({ id: r.ID }), show: (r) => _sppStatus(r) === 'DRAFT' },
   verifikasi: { kind: 'module', label: 'Verifikasi (Sekdes)', icon: 'fas fa-check', module: 'verifikasiSPP', confirm: 'Verifikasi SPP ini?', payload: (r) => ({ id: r.ID, status: 'Diverifikasi', catatan: '' }), show: (r) => _sppStatus(r) === 'DIAJUKAN' },
@@ -548,7 +549,7 @@ export const MODULES = {
         ],
         stats: { module: 'sppStats', filterKey: 'tahun' },
         actions: [
-          AKSI_SPP.detail,
+          AKSI_SPP.detail, AKSI_SPP.spj,
           AKSI_SPP.ajukan, AKSI_SPP.verifikasi, AKSI_SPP.tolakVerif,
           AKSI_SPP.setujui, AKSI_SPP.tolakSetuju, AKSI_SPP.cairkan,
           AKSI_SPP.edit, AKSI_SPP.hapus,

@@ -7,6 +7,7 @@ import FormModal from './FormModal.jsx'
 import RakEditor from './RakEditor.jsx'
 import DetailModal from './DetailModal.jsx'
 import SpjForm from './SpjForm.jsx'
+import PosKasir from './PosKasir.jsx'
 
 // ------------------------------------------------------------
 // Normalisasi bentuk respons backend (array / {data} / {table})
@@ -209,7 +210,7 @@ export default function ModulePage({ moduleKey }) {
 
   useEffect(() => {
     if (!currentTab) return
-    if (currentTab.kind === 'static' || currentTab.kind === 'surat-builder' || currentTab.kind === 'rak-editor') {
+    if (['static', 'surat-builder', 'rak-editor', 'pos'].includes(currentTab.kind)) {
       setData(null)
       setError('')
       return
@@ -382,7 +383,7 @@ export default function ModulePage({ moduleKey }) {
           <div className="page-title">{currentTab?.label || ''}</div>
           <div className="page-desc">{currentTab?.note || 'Data langsung dari backend Apps Script.'}</div>
         </div>
-        <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor'].includes(currentTab?.kind)}>
+        <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos'].includes(currentTab?.kind)}>
           <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'}`}></i> Muat ulang
         </button>
       </div>
@@ -440,7 +441,9 @@ export default function ModulePage({ moduleKey }) {
 
       {currentTab?.kind === 'rak-editor' && <RakEditor />}
 
-      {!['static', 'map', 'surat-builder', 'rak-editor'].includes(currentTab?.kind) && (
+      {currentTab?.kind === 'pos' && <PosKasir />}
+
+      {!['static', 'map', 'surat-builder', 'rak-editor', 'pos'].includes(currentTab?.kind) && (
         <>
           {statsData && <MetaStats meta={statsData} />}
 

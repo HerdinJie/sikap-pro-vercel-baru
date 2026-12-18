@@ -28,8 +28,15 @@ export default function FormModal({
   })
   const [localErr, setLocalErr] = useState('')
 
-  function set(key, val) {
-    setValues((s) => ({ ...s, [key]: val }))
+  function setField(field, val) {
+    setValues((s) => {
+      const next = { ...s, [field.key]: val }
+      if (field.onChange) {
+        const extra = field.onChange(val, next)
+        if (extra && typeof extra === 'object') Object.assign(next, extra)
+      }
+      return next
+    })
   }
 
   function submit() {
@@ -70,12 +77,12 @@ export default function FormModal({
                     <input
                       type="checkbox"
                       checked={values[f.key] === true || values[f.key] === 'true' || values[f.key] === 'TRUE'}
-                      onChange={(e) => set(f.key, e.target.checked)}
+                      onChange={(e) => setField(f, e.target.checked)}
                     />
                     <span>{f.checkboxLabel || 'Ya'}</span>
                   </label>
                 ) : f.type === 'select' ? (
-                  <select value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)}>
+                  <select value={values[f.key] ?? ''} onChange={(e) => setField(f, e.target.value)}>
                     {(() => {
                       const opts = (f.options || []).map((o) => (typeof o === 'string' ? { value: o, label: o } : o))
                       const cur = values[f.key] ?? ''
@@ -88,7 +95,7 @@ export default function FormModal({
                     rows={f.rows || 3}
                     value={values[f.key] ?? ''}
                     placeholder={f.placeholder || ''}
-                    onChange={(e) => set(f.key, e.target.value)}
+                    onChange={(e) => setField(f, e.target.value)}
                   />
                 ) : (
                   <input
@@ -96,7 +103,7 @@ export default function FormModal({
                     value={values[f.key] ?? ''}
                     readOnly={f.readonly}
                     placeholder={f.placeholder || ''}
-                    onChange={(e) => set(f.key, e.target.value)}
+                    onChange={(e) => setField(f, e.target.value)}
                   />
                 )}
               </div>

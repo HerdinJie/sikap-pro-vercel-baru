@@ -519,6 +519,80 @@ const AKSI_POSKAMLING = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPosKamling', confirm: (row) => `Hapus pos ${row.NAMA_POS || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Bank Sampah ----------------
+async function muatOpsiSampah() {
+  const [n, j] = await Promise.all([
+    api.moduleRead('sampahNasabah', { page: 1, limit: 999 }).catch(() => null),
+    api.moduleRead('sampahJenis').catch(() => null),
+  ])
+  const nasabah = Array.isArray(n?.result) ? n.result : n?.result?.data || []
+  const jenis = Array.isArray(j?.result) ? j.result : j?.result?.data || []
+  return {
+    nasabah_id: nasabah.map((r) => ({
+      value: String(r.ID),
+      label: `${r.NAMA || '-'} (${r.NIK || '-'}) · saldo Rp ${Number(r.SALDO || 0).toLocaleString('id-ID')}`,
+    })),
+    jenis_id: jenis.map((r) => ({
+      value: `${r.ID}||${r.NAMA_JENIS}||${r.HARGA_PER_KG}`,
+      label: `${r.NAMA_JENIS} · Rp ${Number(r.HARGA_PER_KG || 0).toLocaleString('id-ID')}/kg`,
+    })),
+  }
+}
+
+const NASABAH_FIELDS = [
+  { key: 'nama', label: 'Nama Nasabah', required: true },
+  { key: 'nik', label: 'NIK' },
+  { key: 'rt', label: 'RT' },
+  { key: 'tanggal_daftar', label: 'Tanggal Daftar', type: 'date' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_NASABAH = {
+  tambah: { kind: 'form', label: 'Tambah Nasabah', title: 'Tambah Nasabah', module: 'tambahNasabah', fields: NASABAH_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Nasabah', module: 'editNasabah', fields: NASABAH_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusNasabah', confirm: (row) => `Hapus nasabah ${row.NAMA || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const JENIS_SAMPAH_FIELDS = [
+  { key: 'nama_jenis', label: 'Nama Jenis', required: true },
+  { key: 'harga_per_kg', label: 'Harga per kg (Rp)', type: 'number', required: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_JENIS_SAMPAH = {
+  tambah: { kind: 'form', label: 'Tambah Jenis', title: 'Tambah Jenis Sampah', module: 'tambahJenisSampah', fields: JENIS_SAMPAH_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Jenis Sampah', module: 'editJenisSampah', fields: JENIS_SAMPAH_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusJenisSampah', confirm: (row) => `Hapus jenis ${row.NAMA_JENIS || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const SETORAN_FIELDS = [
+  { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
+  { key: 'nasabah_id', label: 'Nasabah', type: 'select', options: [], required: true },
+  { key: 'jenis_id', label: 'Jenis Sampah', type: 'select', options: [], required: true, onChange: (val) => { const p = String(val).split('||'); return { jenis_nama: p[1] || '', harga_per_kg: p[2] || '' } } },
+  { key: 'jenis_nama', label: 'Nama Jenis', readonly: true },
+  { key: 'harga_per_kg', label: 'Harga / kg (Rp)', type: 'number' },
+  { key: 'berat_kg', label: 'Berat (kg)', type: 'number', required: true },
+  { key: 'catatan', label: 'Catatan', full: true },
+]
+const AKSI_SETORAN = {
+  tambah: { kind: 'form', label: 'Tambah Setoran', title: 'Tambah Setoran', module: 'tambahSetoran', fields: SETORAN_FIELDS, prepare: muatOpsiSampah, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Setoran', module: 'editSetoran', fields: SETORAN_FIELDS, prepare: muatOpsiSampah, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusSetoran', confirm: (row) => `Hapus setoran ${row.NAMA_JENIS || ''} (${row.BERAT_KG || 0} kg)?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const PENARIKAN_FIELDS = [
+  { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
+  { key: 'nasabah_id', label: 'Nasabah', type: 'select', options: [], required: true },
+  { key: 'nominal', label: 'Nominal (Rp)', type: 'number', required: true },
+  { key: 'metode', label: 'Metode', type: 'select', options: ['Tunai', 'Transfer', 'Barang'] },
+  { key: 'catatan', label: 'Catatan', full: true },
+]
+const AKSI_PENARIKAN = {
+  tambah: { kind: 'form', label: 'Tambah Penarikan', title: 'Tambah Penarikan', module: 'tambahPenarikan', fields: PENARIKAN_FIELDS, prepare: muatOpsiSampah, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Penarikan', module: 'editPenarikan', fields: PENARIKAN_FIELDS, prepare: muatOpsiSampah, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPenarikan', confirm: (row) => `Hapus penarikan Rp ${Number(row.NOMINAL || 0).toLocaleString('id-ID')}?`, payload: (row) => ({ id: row.ID }) },
+}
+
 const COLS = {
   penduduk: [
     ['NIK', 'NIK'],
@@ -801,7 +875,10 @@ export const MODULES = {
   banksampah: {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'sampahDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
-      tab('jenis', 'Jenis Sampah', 'fas fa-tags', 'sampahJenis', { filters: [SEARCH] }),
+      tab('nasabah', 'Nasabah', 'fas fa-users', 'sampahNasabah', { filters: [SEARCH], actions: [AKSI_NASABAH.edit, AKSI_NASABAH.hapus], create: AKSI_NASABAH.tambah }),
+      tab('setoran', 'Setoran', 'fas fa-recycle', 'sampahSetoran', { filters: [SEARCH], actions: [AKSI_SETORAN.edit, AKSI_SETORAN.hapus], create: AKSI_SETORAN.tambah }),
+      tab('penarikan', 'Penarikan', 'fas fa-hand-holding-usd', 'sampahPenarikan', { filters: [SEARCH], actions: [AKSI_PENARIKAN.edit, AKSI_PENARIKAN.hapus], create: AKSI_PENARIKAN.tambah }),
+      tab('jenis', 'Jenis Sampah', 'fas fa-tags', 'sampahJenis', { filters: [SEARCH], actions: [AKSI_JENIS_SAMPAH.edit, AKSI_JENIS_SAMPAH.hapus], create: AKSI_JENIS_SAMPAH.tambah }),
     ],
   },
 

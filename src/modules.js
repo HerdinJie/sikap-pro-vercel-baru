@@ -1377,6 +1377,78 @@ const AKSI_ASET_ALAT_PRODUKSI = buatAksiAsetWarga('Alat Produksi', 'AlatProduksi
 const AKSI_ASET_TRANSPORTASI = buatAksiAsetWarga('Transportasi', 'Transportasi', ASET_TRANSPORTASI_FIELDS)
 const AKSI_ASET_ALAT_TANGKAP = buatAksiAsetWarga('Alat Tangkap', 'AlatTangkap', ASET_ALAT_TANGKAP_FIELDS)
 
+// ---------------- Potensi & Kebudayaan ----------------
+const POTENSI_SDA_FIELDS = [
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'nama', label: 'Nama', required: true },
+  { key: 'luas', label: 'Luas', type: 'number' },
+  { key: 'satuan', label: 'Satuan' },
+  { key: 'lokasi', label: 'Lokasi' },
+  { key: 'rt', label: 'RT' },
+  { key: 'jumlah_produksi', label: 'Jumlah Produksi', type: 'number' },
+  { key: 'satuan_produksi', label: 'Satuan Produksi' },
+  { key: 'pengelola', label: 'Pengelola' },
+  { key: 'status', label: 'Status' },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_POTENSI_SDA = buatAksiCrud('Potensi SDA', 'tambahPotensiSda', 'editPotensiSda', 'hapusPotensiSda', POTENSI_SDA_FIELDS)
+
+const POTENSI_SDM_FIELDS = [
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'sub_kategori', label: 'Sub Kategori' },
+  { key: 'jumlah', label: 'Jumlah', type: 'number' },
+  { key: 'satuan', label: 'Satuan' },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_POTENSI_SDM = buatAksiCrud('Potensi SDM', 'tambahPotensiSdm', 'editPotensiSdm', 'hapusPotensiSdm', POTENSI_SDM_FIELDS)
+
+const POTENSI_KELEMBAGAAN_FIELDS = [
+  { key: 'nama_lembaga', label: 'Nama Lembaga', required: true },
+  { key: 'jenis', label: 'Jenis' },
+  { key: 'ketua', label: 'Ketua' },
+  { key: 'nik_ketua', label: 'NIK Ketua' },
+  { key: 'jumlah_anggota', label: 'Jumlah Anggota', type: 'number' },
+  { key: 'tahun_berdiri', label: 'Tahun Berdiri' },
+  { key: 'rt', label: 'RT' },
+  { key: 'kontak', label: 'Kontak' },
+  { key: 'status', label: 'Status' },
+  { key: 'alamat_sekretariat', label: 'Alamat Sekretariat', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_POTENSI_KELEMBAGAAN = buatAksiCrud('Kelembagaan', 'tambahPotensiKelembagaan', 'editPotensiKelembagaan', 'hapusPotensiKelembagaan', POTENSI_KELEMBAGAAN_FIELDS)
+
+const POTENSI_PRASARANA_FIELDS = [
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'nama', label: 'Nama', required: true },
+  { key: 'lokasi', label: 'Lokasi' },
+  { key: 'rt', label: 'RT' },
+  { key: 'panjang', label: 'Panjang', type: 'number' },
+  { key: 'lebar', label: 'Lebar', type: 'number' },
+  { key: 'satuan', label: 'Satuan' },
+  { key: 'kondisi', label: 'Kondisi' },
+  { key: 'tahun_buat', label: 'Tahun Buat' },
+  { key: 'sumber_dana', label: 'Sumber Dana' },
+  { key: 'koordinat_gps', label: 'Koordinat GPS', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_POTENSI_PRASARANA = buatAksiCrud('Prasarana', 'tambahPotensiPrasarana', 'editPotensiPrasarana', 'hapusPotensiPrasarana', POTENSI_PRASARANA_FIELDS)
+
+const SOSBUD_FIELDS = [
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'nama', label: 'Nama', required: true },
+  { key: 'asal_usul', label: 'Asal Usul' },
+  { key: 'pelaku', label: 'Pelaku' },
+  { key: 'lokasi', label: 'Lokasi' },
+  { key: 'rt', label: 'RT' },
+  { key: 'frekuensi', label: 'Frekuensi' },
+  { key: 'status', label: 'Status' },
+  { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'dokumentasi_url', label: 'Link Dokumentasi', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_SOSBUD = buatAksiCrud('Sosial Budaya', 'tambahSosbud', 'editSosbud', 'hapusSosbud', SOSBUD_FIELDS)
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1798,10 +1870,11 @@ export const MODULES = {
   potensi: {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'potensiDash', { kind: 'stats' }),
-      tab('sda', 'Potensi SDA', 'fas fa-mountain-sun', 'potensiSda', { filters: [SEARCH] }),
-      tab('sdm', 'Potensi SDM', 'fas fa-users', 'potensiSdm', { filters: [SEARCH] }),
-      tab('prasarana', 'Prasarana', 'fas fa-road', 'potensiPrasarana', { filters: [SEARCH] }),
-      tab('kelembagaan', 'Kelembagaan', 'fas fa-people-roof', 'potensiKelembagaan', { filters: [SEARCH] }),
+      tab('sda', 'Potensi SDA', 'fas fa-mountain-sun', 'potensiSda', { filters: [SEARCH], actions: [AKSI_POTENSI_SDA.edit, AKSI_POTENSI_SDA.hapus], create: AKSI_POTENSI_SDA.tambah }),
+      tab('sdm', 'Potensi SDM', 'fas fa-users', 'potensiSdm', { filters: [SEARCH], actions: [AKSI_POTENSI_SDM.edit, AKSI_POTENSI_SDM.hapus], create: AKSI_POTENSI_SDM.tambah }),
+      tab('prasarana', 'Prasarana', 'fas fa-road', 'potensiPrasarana', { filters: [SEARCH], actions: [AKSI_POTENSI_PRASARANA.edit, AKSI_POTENSI_PRASARANA.hapus], create: AKSI_POTENSI_PRASARANA.tambah }),
+      tab('kelembagaan', 'Kelembagaan', 'fas fa-people-roof', 'potensiKelembagaan', { filters: [SEARCH], actions: [AKSI_POTENSI_KELEMBAGAAN.edit, AKSI_POTENSI_KELEMBAGAAN.hapus], create: AKSI_POTENSI_KELEMBAGAAN.tambah }),
+      tab('sosbud', 'Sosial Budaya', 'fas fa-masks-theater', 'sosbud', { filters: [SEARCH], actions: [AKSI_SOSBUD.edit, AKSI_SOSBUD.hapus], create: AKSI_SOSBUD.tambah }),
     ],
   },
 

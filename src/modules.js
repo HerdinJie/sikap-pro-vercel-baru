@@ -2052,7 +2052,8 @@ export const MODULES = {
 
       tab('fraud', 'Fraud Detection', 'fas fa-user-secret', 'lapFraud', { kind: 'stats' }),
       tab('cashflow', 'Cash Flow Forecast', 'fas fa-money-bill-trend-up', 'lapCashFlow', { kind: 'stats', filters: [{ key: 'monthsBack', label: 'Bulan ke belakang', type: 'number' }] }),
-      { id: 'tanya-ai', label: 'Tanya AI', icon: 'fas fa-wand-magic-sparkles', kind: 'ai-query' },      tab('timemachine', 'Time Machine', 'fas fa-clock-rotate-left', 'lapTimeMachine', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
+      { id: 'tanya-ai', label: 'Tanya AI', icon: 'fas fa-wand-magic-sparkles', kind: 'ai-query' },
+      tab('timemachine', 'Time Machine', 'fas fa-clock-rotate-left', 'lapTimeMachine', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('tren', 'Tren Multi-Tahun', 'fas fa-arrow-trend-up', 'lapTren', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       { id: 'report-builder', label: 'Report Builder', icon: 'fas fa-table-columns', kind: 'report-builder' },
     ],
@@ -2105,7 +2106,8 @@ export const MODULES = {
       tab('dashboard-kesehatan', 'Dashboard Kesehatan', 'fas fa-heart-pulse', 'posyanduKesehatanDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('imunisasi', 'Imunisasi', 'fas fa-syringe', 'imunisasiScan', { kind: 'stats' }),
 
-      tab('ai-insight', 'AI Insight 6 SPM', 'fas fa-robot', 'posyanduAI', { kind: 'stats', filters: [{ key: 'bidang', label: 'Bidang', type: 'select', options: ['ringkasan', 'kesehatan', 'pendidikan', 'perumahan', 'pekerjaan_umum', 'trantibumlinmas', 'sosial'] }] }),      tab('dash-pu', 'Laporan PU', 'fas fa-helmet-safety', 'posyanduPUDash', { kind: 'stats' }),
+      tab('ai-insight', 'AI Insight 6 SPM', 'fas fa-robot', 'posyanduAI', { kind: 'stats', filters: [{ key: 'bidang', label: 'Bidang', type: 'select', options: ['ringkasan', 'kesehatan', 'pendidikan', 'perumahan', 'pekerjaan_umum', 'trantibumlinmas', 'sosial'] }] }),
+      tab('dash-pu', 'Laporan PU', 'fas fa-helmet-safety', 'posyanduPUDash', { kind: 'stats' }),
       tab('dash-pendidikan', 'Laporan Pendidikan', 'fas fa-graduation-cap', 'posyanduPendDash', { kind: 'stats' }),
       tab('dash-perumahan', 'Laporan Perumahan', 'fas fa-house', 'posyanduRumahDash', { kind: 'stats' }),
       tab('dash-sosial', 'Laporan Sosial', 'fas fa-hands-helping', 'posyanduSosialDash', { kind: 'stats' }),
@@ -2134,7 +2136,7 @@ export const MODULES = {
   // ---------------- Ekonomi ----------------
   ekonomi: {
     tabs: [
-      tab('ikhtisar', 'Ikhtisar Ekonomi', 'fas fa-chart-pie', 'ekonomiIkhtisar', { kind: 'stats' }),
+      tab('ikhtisar', 'Ikhtisar Ekonomi', 'fas fa-chart-pie', 'ekonomiIkhtisar', { kind: 'stats', aiQuery: 'ekonomi', aiPanels: [{ module: 'ekonomiInsight', label: 'AI Morning Briefing' }, { module: 'ekonomiPriceAlert', label: 'AI Price Alert' }] }),
       tab('umkm', 'UMKM', 'fas fa-store', 'umkmList', { filters: [SEARCH], actions: [AKSI_UMKM.edit, AKSI_UMKM.hapus], create: AKSI_UMKM.tambah }),
       tab('nelayan', 'Kelompok Nelayan', 'fas fa-ship', 'nelayanList', { filters: [SEARCH], actions: [AKSI_NELAYAN.edit, AKSI_NELAYAN.hapus], create: AKSI_NELAYAN.tambah }),
       tab('kub', 'KUB', 'fas fa-people-group', 'kubList', { filters: [SEARCH], actions: [AKSI_KUB.edit, AKSI_KUB.hapus], create: AKSI_KUB.tambah }),
@@ -2143,10 +2145,8 @@ export const MODULES = {
       tab('peternak', 'Peternak', 'fas fa-cow', 'peternakList', { filters: [SEARCH], actions: [AKSI_PETERNAK.edit, AKSI_PETERNAK.hapus], create: AKSI_PETERNAK.tambah }),
       tab('pokdarwis', 'Pokdarwis', 'fas fa-mountain-sun', 'pokdarwisList', { filters: [SEARCH], actions: [AKSI_POKDARWIS.edit, AKSI_POKDARWIS.hapus], create: AKSI_POKDARWIS.tambah }),
       tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalogPublik', { filters: [SEARCH] }),
-      { id: 'ai-advisor', label: 'AI Advisor', icon: 'fas fa-robot', kind: 'ai-query' },
 
-      tab('ai-insight', 'AI Insight Ekonomi', 'fas fa-lightbulb', 'ekonomiInsight', { kind: 'stats' }),
-      tab('price-alert', 'AI Price Alert', 'fas fa-triangle-exclamation', 'ekonomiPriceAlert', { kind: 'stats' }),      { id: 'harga-input', label: 'Input Harga Harian', icon: 'fas fa-pen-to-square', kind: 'harga-input' },
+      { id: 'harga-input', label: 'Input Harga Harian', icon: 'fas fa-pen-to-square', kind: 'harga-input' },
       tab('harga-riwayat', 'Riwayat Harga', 'fas fa-clock-rotate-left', 'riwayatHarga', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('harga-master', 'Master Komoditas', 'fas fa-list', 'masterKomoditas', { filters: [SEARCH] }),
       tab('harga-sumber', 'Master Sumber Harga', 'fas fa-tags', 'masterSumberHarga', { filters: [SEARCH] }),
@@ -2282,7 +2282,8 @@ export const MODULES = {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'sdgsRingkas', { kind: 'stats' }),
 
-      tab('ai-advisor', 'AI Policy Advisor', 'fas fa-robot', 'sdgsAdvisor', { kind: 'stats' }),      tab('goal1', 'Goal 1 · Tanpa Kemiskinan', 'fas fa-hand-holding-heart', 'sdgsGoal1', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('ai-advisor', 'AI Policy Advisor', 'fas fa-robot', 'sdgsAdvisor', { kind: 'stats' }),
+      tab('goal1', 'Goal 1 · Tanpa Kemiskinan', 'fas fa-hand-holding-heart', 'sdgsGoal1', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
       tab('goal2', 'Goal 2 · Tanpa Kelaparan', 'fas fa-utensils', 'sdgsGoal2', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
       tab('goal3', 'Goal 3 · Kehidupan Sehat', 'fas fa-heart-pulse', 'sdgsGoal3', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
       tab('goal4', 'Goal 4 · Pendidikan Berkualitas', 'fas fa-graduation-cap', 'sdgsGoal4', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),

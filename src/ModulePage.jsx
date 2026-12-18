@@ -339,6 +339,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [statsData, setStatsData] = useState(null)
   const [detailState, setDetailState] = useState(null)
   const [exporting, setExporting] = useState(false)
+  const [panelData, setPanelData] = useState({})
+  const [aiOpen, setAiOpen] = useState(false)
   const [dipilih, setDipilih] = useState({})
   const [bulkBusy, setBulkBusy] = useState(false)
   const [sort, setSort] = useState({ key: '', dir: 'asc' })
@@ -420,6 +422,24 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         if (id === reqId.current) setLoading(false)
       })
   }, [moduleKey, activeTab, filter, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const panels = currentTab?.aiPanels || []
+    if (!panels.length) {
+      setPanelData({})
+      return
+    }
+    let cancelled = false
+    Promise.allSettled(panels.map((p) => api.moduleRead(p.module))).then((hasil) => {
+      if (cancelled) return
+      const next = {}
+      panels.forEach((pnl, i) => {
+        if (hasil[i].status === 'fulfilled') next[pnl.module] = hasil[i].value?.result
+      })
+      setPanelData(next)
+    })
+    return () => { cancelled = true }
+  }, [moduleKey, activeTab, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const cfg = currentTab?.stats
@@ -767,6 +787,11 @@ export default function ModulePage({ moduleKey, onNavigate }) {
           <div className="page-desc">{currentTab?.note || 'Data langsung dari backend Apps Script.'}</div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {currentTab?.aiQuery && (
+            <button className="btn btn-ghost" type="button" onClick={() => setAiOpen(true)}>
+              <i className="fas fa-robot"></i> AI Advisor
+            </button>
+          )}
           {bisaEkspor && (
             <button className="btn btn-ghost" type="button" onClick={eksporExcel} disabled={exporting || loading}>
               <i className={`fas ${exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'}`}></i> Excel
@@ -892,6 +917,26 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {!['static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas'].includes(currentTab?.kind) && (
         <>
           {statsData && <MetaStats meta={statsData} />}
+
+          {(currentTab?.aiPanels || []).map((pnl) => {
+            const v = panelData[pnl.module]
+            return (
+              <div className="card" key={pnl.module} style={{ marginBottom: 'var(--s-md)', borderLeft: '4px solid var(--accent)' }}>
+                <h3><i className="fas fa-robot" style={{ color: 'var(--accent)' }}></i> {pnl.label}</h3>
+                {v === undefined ? (
+                  <p className="muted"><i className="fas fa-spinner fa-spin"></i> Memuat analisis AI…</p>
+                ) : typeof v === 'string' ? (
+                  <p style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{v}</p>
+                ) : (
+                  (() => {
+                    const n = normalize(v)
+                    if (n.meta) return <MetaStats meta={n.meta} />
+                    return <p className="muted" style={{ margin: 0 }}>Tidak ada analisis.</p>
+                  })()
+                )}
+              </div>
+            )
+          })}
 
           {currentTab?.filters && (
             <div className="filter-bar">
@@ -1146,6 +1191,20 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                   setReloadKey((k) => k + 1)
                 }}
               />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {aiOpen && (
+        <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setAiOpen(false)}>
+          <div className="modal-dialog" style={{ maxWidth: 780 }}>
+            <div className="modal-header">
+              <h3><i className="fas fa-robot"></i> AI Advisor</h3>
+              <button type="button" className="modal-close" onClick={() => setAiOpen(false)}>&times;</button>
+            </div>
+            <div className="modal-body">
+              <AiQuery context={currentTab?.aiQuery || 'penduduk'} />
             </div>
           </div>
         </div>

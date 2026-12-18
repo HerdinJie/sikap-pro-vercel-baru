@@ -1708,6 +1708,18 @@ const AKSI_SPT = {
   },
 }
 
+// ---------------- Layanan Surat: counter nomor ----------------
+const AKSI_COUNTER_SURAT = {
+  tambah: {
+    kind: 'form', label: 'Atur Counter', title: 'Kelola Nomor Surat', module: 'setSuratCounter', submitLabel: 'Simpan Counter',
+    fields: [
+      { key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) },
+      { key: 'data', label: 'Kode Surat & Nomor Terakhir', type: 'rows', full: true, columns: [{ key: 'kode', label: 'Kode Surat' }, { key: 'counter', label: 'Nomor Terakhir', type: 'number' }] },
+    ],
+    payload: (v) => ({ tahun: Number(v.tahun) || new Date().getFullYear(), data: (Array.isArray(v.data) ? v.data : []).filter((x) => String(x.kode || '').trim()).map((x) => ({ kode: String(x.kode).trim(), counter: Number(x.counter) || 0 })) }),
+  },
+}
+
 // ---------------- Kependudukan: buku mutasi ----------------
 const MUTASI_FIELDS = [
   { key: 'jenis', label: 'Jenis Peristiwa', type: 'select', required: true, options: ['LAHIR', 'MATI', 'PINDAH_DATANG', 'PINDAH_PERG1', 'NIKAH', 'CERAI'] },
@@ -1949,6 +1961,7 @@ export const MODULES = {
         ],
       }),
       { id: 'undangan-massal', label: 'Undangan Massal', icon: 'fas fa-envelopes-bulk', kind: 'static', create: AKSI_UNDANGAN_MASSAL, content: [['Cetak Undangan Banyak', 'Isi data acara sekali, tambahkan daftar penerima, sistem membuat PDF undangan untuk semua penerima dengan nomor surat yang sama. Hasil tersimpan di Arsip Surat.']] },
+      tab('counter-surat', 'Counter Surat', 'fas fa-list-ol', 'suratCounter', { create: AKSI_COUNTER_SURAT.tambah }),
       tab('approval', 'Approval', 'fas fa-clipboard-check', 'surat', {
         columns: COLS.surat,
         fixedFilter: { status_mode: 'MENUNGGU_SEKDES' },
@@ -2472,6 +2485,7 @@ export const MODULES = {
 export const TAB_GROUPS = {
   surat: [
     ['Buat Surat', ['buat-surat', 'undangan-massal']],
+    ['Pengaturan Surat', ['counter-surat']],
     ['Arsip Surat', ['arsip-surat']],
     ['Draft & Menunggu', ['draft-surat']],
     ['Approval', ['approval']],

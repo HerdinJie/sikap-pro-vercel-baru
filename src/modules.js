@@ -1268,6 +1268,115 @@ const AKSI_PEGAWAI = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPegawaiMaster', confirm: (row) => `Hapus pegawai ${row.NAMA || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Aset Warga: 7 kategori ----------------
+const buatAksiAsetWarga = (label, prefix, fields) => ({
+  tambah: { kind: 'form', label: 'Tambah ' + label, title: 'Tambah ' + label, module: 'tambahAset' + prefix, fields, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit ' + label, module: 'editAset' + prefix, fields, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAset' + prefix, confirm: (row) => `Hapus ${label.toLowerCase()}?`, payload: (row) => ({ id: row.ID }) },
+})
+
+const ASET_RUMAH_FIELDS = [
+  { key: 'nik_kepala_keluarga', label: 'NIK Kepala Keluarga' },
+  { key: 'nama_kepala_keluarga', label: 'Nama Kepala Keluarga' },
+  { key: 'no_kk', label: 'No KK' },
+  { key: 'status_kepemilikan', label: 'Status Kepemilikan' },
+  { key: 'luas_bangunan', label: 'Luas Bangunan (m²)', type: 'number' },
+  { key: 'luas_tanah', label: 'Luas Tanah (m²)', type: 'number' },
+  { key: 'jenis_dinding', label: 'Jenis Dinding' },
+  { key: 'sumber_air', label: 'Sumber Air' },
+  { key: 'daya_listrik', label: 'Daya Listrik' },
+  { key: 'tanggal_beli_bangun', label: 'Tanggal Beli/Bangun', type: 'date' },
+  { key: 'nilai_estimasi', label: 'Nilai Estimasi (Rp)', type: 'number' },
+  { key: 'koordinat_gps', label: 'Koordinat GPS' },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const ASET_LAHAN_FIELDS = [
+  { key: 'nik_pemilik', label: 'NIK Pemilik' },
+  { key: 'nama_pemilik', label: 'Nama Pemilik' },
+  { key: 'lokasi_lahan', label: 'Lokasi Lahan' },
+  { key: 'luas_lahan', label: 'Luas Lahan', type: 'number' },
+  { key: 'jenis_lahan', label: 'Jenis Lahan' },
+  { key: 'status_kepemilikan', label: 'Status Kepemilikan' },
+  { key: 'komoditas_utama', label: 'Komoditas Utama' },
+  { key: 'sumber_air_irigasi', label: 'Sumber Air Irigasi' },
+  { key: 'nilai_estimasi', label: 'Nilai Estimasi (Rp)', type: 'number' },
+  { key: 'koordinat_gps', label: 'Koordinat GPS' },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const ASET_TAMBAK_FIELDS = [
+  { key: 'nik_pemilik', label: 'NIK Pemilik' },
+  { key: 'nama_pemilik', label: 'Nama Pemilik' },
+  { key: 'nama_tambak', label: 'Nama Tambak' },
+  { key: 'lokasi_tambak', label: 'Lokasi Tambak' },
+  { key: 'luas_tambak', label: 'Luas Tambak', type: 'number' },
+  { key: 'jumlah_petak', label: 'Jumlah Petak', type: 'number' },
+  { key: 'jenis_budidaya', label: 'Jenis Budidaya' },
+  { key: 'sumber_air', label: 'Sumber Air' },
+  { key: 'status_kepemilikan', label: 'Status Kepemilikan' },
+  { key: 'tahun_buat', label: 'Tahun Buat' },
+  { key: 'nilai_estimasi', label: 'Nilai Estimasi (Rp)', type: 'number' },
+  { key: 'koordinat_gps', label: 'Koordinat GPS' },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const ASET_TERNAK_FIELDS = [
+  { key: 'nik_pemilik', label: 'NIK Pemilik' },
+  { key: 'nama_pemilik', label: 'Nama Pemilik' },
+  { key: 'jenis_ternak', label: 'Jenis Ternak' },
+  { key: 'jumlah', label: 'Jumlah', type: 'number' },
+  { key: 'tahun_mulai', label: 'Tahun Mulai' },
+  { key: 'kondisi_kandang', label: 'Kondisi Kandang' },
+  { key: 'nilai_estimasi', label: 'Nilai Estimasi (Rp)', type: 'number' },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const ASET_ALAT_PRODUKSI_FIELDS = [
+  { key: 'nik_pemilik', label: 'NIK Pemilik' },
+  { key: 'nama_pemilik', label: 'Nama Pemilik' },
+  { key: 'jenis_alat', label: 'Jenis Alat' },
+  { key: 'jumlah', label: 'Jumlah', type: 'number' },
+  { key: 'kondisi', label: 'Kondisi' },
+  { key: 'tahun_beli', label: 'Tahun Beli' },
+  { key: 'umur_ekonomis', label: 'Umur Ekonomis', type: 'number' },
+  { key: 'nilai_estimasi', label: 'Nilai Estimasi (Rp)', type: 'number' },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const ASET_TRANSPORTASI_FIELDS = [
+  { key: 'nik_pemilik', label: 'NIK Pemilik' },
+  { key: 'nama_pemilik', label: 'Nama Pemilik' },
+  { key: 'jenis_transportasi', label: 'Jenis Transportasi' },
+  { key: 'nama_kapal', label: 'Nama Kapal' },
+  { key: 'ukuran', label: 'Ukuran' },
+  { key: 'mesin', label: 'Mesin' },
+  { key: 'tahun_pembuatan', label: 'Tahun Pembuatan' },
+  { key: 'status_kepemilikan', label: 'Status Kepemilikan' },
+  { key: 'nilai_estimasi', label: 'Nilai Estimasi (Rp)', type: 'number' },
+  { key: 'umur_ekonomis', label: 'Umur Ekonomis', type: 'number' },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const ASET_ALAT_TANGKAP_FIELDS = [
+  { key: 'nik_pemilik', label: 'NIK Pemilik' },
+  { key: 'nama_pemilik', label: 'Nama Pemilik' },
+  { key: 'jenis_alat_tangkap', label: 'Jenis Alat Tangkap' },
+  { key: 'jumlah', label: 'Jumlah', type: 'number' },
+  { key: 'kondisi', label: 'Kondisi' },
+  { key: 'tahun_beli', label: 'Tahun Beli' },
+  { key: 'nilai_estimasi', label: 'Nilai Estimasi (Rp)', type: 'number' },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_ASET_RUMAH = buatAksiAsetWarga('Rumah', 'Rumah', ASET_RUMAH_FIELDS)
+const AKSI_ASET_LAHAN = buatAksiAsetWarga('Lahan', 'Lahan', ASET_LAHAN_FIELDS)
+const AKSI_ASET_TAMBAK = buatAksiAsetWarga('Tambak', 'Tambak', ASET_TAMBAK_FIELDS)
+const AKSI_ASET_TERNAK = buatAksiAsetWarga('Ternak', 'Ternak', ASET_TERNAK_FIELDS)
+const AKSI_ASET_ALAT_PRODUKSI = buatAksiAsetWarga('Alat Produksi', 'AlatProduksi', ASET_ALAT_PRODUKSI_FIELDS)
+const AKSI_ASET_TRANSPORTASI = buatAksiAsetWarga('Transportasi', 'Transportasi', ASET_TRANSPORTASI_FIELDS)
+const AKSI_ASET_ALAT_TANGKAP = buatAksiAsetWarga('Alat Tangkap', 'AlatTangkap', ASET_ALAT_TANGKAP_FIELDS)
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1614,6 +1723,13 @@ export const MODULES = {
   aset: {
     tabs: [
       { id: 'peta', label: 'Peta Aset', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'asetWargaPeta' }, simple: true },
+      tab('rumah', 'Rumah', 'fas fa-home', 'asetRumah', { filters: [SEARCH], actions: [AKSI_ASET_RUMAH.edit, AKSI_ASET_RUMAH.hapus], create: AKSI_ASET_RUMAH.tambah }),
+      tab('lahan', 'Lahan', 'fas fa-seedling', 'asetLahan', { filters: [SEARCH], actions: [AKSI_ASET_LAHAN.edit, AKSI_ASET_LAHAN.hapus], create: AKSI_ASET_LAHAN.tambah }),
+      tab('tambak', 'Tambak', 'fas fa-water', 'asetTambak', { filters: [SEARCH], actions: [AKSI_ASET_TAMBAK.edit, AKSI_ASET_TAMBAK.hapus], create: AKSI_ASET_TAMBAK.tambah }),
+      tab('ternak', 'Ternak', 'fas fa-paw', 'asetTernak', { filters: [SEARCH], actions: [AKSI_ASET_TERNAK.edit, AKSI_ASET_TERNAK.hapus], create: AKSI_ASET_TERNAK.tambah }),
+      tab('alat-produksi', 'Alat Produksi', 'fas fa-tools', 'asetAlatProduksi', { filters: [SEARCH], actions: [AKSI_ASET_ALAT_PRODUKSI.edit, AKSI_ASET_ALAT_PRODUKSI.hapus], create: AKSI_ASET_ALAT_PRODUKSI.tambah }),
+      tab('transportasi', 'Transportasi', 'fas fa-ship', 'asetTransportasi', { filters: [SEARCH], actions: [AKSI_ASET_TRANSPORTASI.edit, AKSI_ASET_TRANSPORTASI.hapus], create: AKSI_ASET_TRANSPORTASI.tambah }),
+      tab('alat-tangkap', 'Alat Tangkap', 'fas fa-fish', 'asetAlatTangkap', { filters: [SEARCH], actions: [AKSI_ASET_ALAT_TANGKAP.edit, AKSI_ASET_ALAT_TANGKAP.hapus], create: AKSI_ASET_ALAT_TANGKAP.tambah }),
       tab('peminjaman', 'Peminjaman Aset', 'fas fa-hand-holding', 'asetWargaPinjam', { filters: [SEARCH] }),
     ],
   },

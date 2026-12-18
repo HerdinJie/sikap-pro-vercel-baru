@@ -77,6 +77,9 @@ export const api = {
   publicAppInfo() {
     return apiPost('public.appInfo', {}, { requireAuth: false })
   },
+  publicRead(module, filter = {}) {
+    return apiPost('public.read', { module, filter }, { requireAuth: false })
+  },
   login(username, password) {
     return apiPost('auth.login', { username, password }, { requireAuth: false })
   },

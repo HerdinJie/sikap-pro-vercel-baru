@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
 import ModulePage from './ModulePage.jsx'
+import PublikPage from './PublikPage.jsx'
 
 function BarChart({ data, title, limit = 8 }) {
   const entries = Object.entries(data || {}).slice(0, limit)
@@ -287,7 +288,7 @@ function Dashboard({ startup, goTo }) {
   )
 }
 
-function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack }) {
+function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack, onPublik }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPass, setShowPass] = useState(false)
@@ -439,6 +440,11 @@ function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack })
           )}
 
           {err && <p className="err" style={{ marginTop: '12px' }}>{err}</p>}
+        {onPublik && (
+          <button type="button" className="btn btn-ghost" style={{ width: '100%', marginTop: 10 }} onClick={onPublik}>
+            <i className="fas fa-globe"></i> Jelajahi halaman publik
+          </button>
+        )}
 
           <div className="auth-copyright">
             <div className="auth-version-badge">
@@ -467,6 +473,7 @@ export default function App() {
   const [contrastHigh, setContrastHigh] = useState(() => localStorage.getItem('sidak-contrast') === 'high')
   const [displayPanelOpen, setDisplayPanelOpen] = useState(false)
   const [userDropdownOpen, setUserDropdownOpen] = useState(false)
+  const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''))
   const [searchQ, setSearchQ] = useState('')
   const [searchRes, setSearchRes] = useState(null)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -509,6 +516,12 @@ export default function App() {
     if (sidebarMini) localStorage.setItem('sidak-sidebar', 'mini')
     else localStorage.setItem('sidak-sidebar', 'wide')
   }, [sidebarMini])
+
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   // Pencarian global (topbar) → backend searchAllModules, debounce 350ms.
   useEffect(() => {
@@ -609,6 +622,9 @@ export default function App() {
   }
 
   if (!user) {
+    if (hash.indexOf('#/publik') === 0) {
+      return <PublikPage onMasuk={() => { window.location.hash = '' }} />
+    }
     return (
       <LoginScreen
         appInfo={appInfo}
@@ -617,6 +633,7 @@ export default function App() {
         otp={otp}
         onVerifyOtp={handleVerifyOtp}
         onBack={() => setOtp(null)}
+        onPublik={() => { window.location.hash = '#/publik' }}
       />
     )
   }

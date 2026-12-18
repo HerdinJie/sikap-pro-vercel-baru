@@ -1252,3 +1252,63 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   .pos-grid { grid-template-columns: 1fr; }
   .pos-keranjang { position: static; }
 }
+
+/* ============================================================
+   HALAMAN PUBLIK (tanpa login)
+   ============================================================ */
+.publik-page { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-body); }
+.publik-header {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 24px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.publik-brand { display: flex; align-items: center; gap: 12px; }
+.publik-main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px; }
+.publik-hero {
+  background: linear-gradient(135deg, var(--bg-sidebar), var(--primary-hover));
+  color: #fff;
+  border-radius: var(--r-lg);
+  padding: 34px 28px;
+  margin-bottom: var(--s-lg);
+  box-shadow: var(--sh-md);
+}
+.publik-hero h1 { color: #fff; margin-bottom: 8px; font-size: 1.9rem; }
+.publik-hero p { color: rgba(255,255,255,0.82); max-width: 680px; line-height: 1.6; }
+.publik-kat {
+  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-muted); margin-bottom: 10px; font-weight: 800;
+}
+.publik-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.publik-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: left;
+  transition: border-color var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+}
+.publik-card i {
+  width: 38px; height: 38px; flex: 0 0 38px;
+  border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.publik-card:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--sh); }
+.publik-footer {
+  text-align: center;
+  padding: 18px;
+  font-size: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 640px) {
+  .publik-main { padding: 14px; }
+  .publik-header { padding: 10px 14px; }
+  .publik-hero { padding: 24px 18px; }
+  .publik-hero h1 { font-size: 1.45rem; }
+}

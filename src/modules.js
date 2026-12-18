@@ -322,6 +322,7 @@ const AKSI_PENDUDUK = {
       { module: 'pendudukEkstensi', label: 'Data Ekstensi (gol. darah, orang tua, paspor)', filter: (row) => ({ nik: row.NIK }) },
       { module: 'profilWarga', label: 'Profil 360 Warga (keluarga, aset, bansos, surat, desil)', filter: (row) => ({ nik: row.NIK }) },
       { module: 'asetByNik', label: 'Aset Warga', filter: (row) => ({ nik: row.NIK }) },
+      { module: 'bansosMatching', label: 'AI Kelayakan Bansos', filter: (row) => ({ nik: row.NIK }) },
     ],
   },
   tambah: {
@@ -2102,16 +2103,15 @@ export const MODULES = {
   // ---------------- Posyandu ----------------
   posyandu: {
     tabs: [
-      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'posyanduDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
-      tab('dashboard-kesehatan', 'Dashboard Kesehatan', 'fas fa-heart-pulse', 'posyanduKesehatanDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'posyanduDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }], aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Lintas Bidang', filter: { bidang: 'ringkasan' } }] }),
+      tab('dashboard-kesehatan', 'Dashboard Kesehatan', 'fas fa-heart-pulse', 'posyanduKesehatanDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }], aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Kesehatan', filter: { bidang: 'kesehatan' } }] }),
       tab('imunisasi', 'Imunisasi', 'fas fa-syringe', 'imunisasiScan', { kind: 'stats' }),
 
-      tab('ai-insight', 'AI Insight 6 SPM', 'fas fa-robot', 'posyanduAI', { kind: 'stats', filters: [{ key: 'bidang', label: 'Bidang', type: 'select', options: ['ringkasan', 'kesehatan', 'pendidikan', 'perumahan', 'pekerjaan_umum', 'trantibumlinmas', 'sosial'] }] }),
-      tab('dash-pu', 'Laporan PU', 'fas fa-helmet-safety', 'posyanduPUDash', { kind: 'stats' }),
-      tab('dash-pendidikan', 'Laporan Pendidikan', 'fas fa-graduation-cap', 'posyanduPendDash', { kind: 'stats' }),
-      tab('dash-perumahan', 'Laporan Perumahan', 'fas fa-house', 'posyanduRumahDash', { kind: 'stats' }),
-      tab('dash-sosial', 'Laporan Sosial', 'fas fa-hands-helping', 'posyanduSosialDash', { kind: 'stats' }),
-      tab('dash-trantibum', 'Laporan Trantibum', 'fas fa-shield-halved', 'posyanduTrantDash', { kind: 'stats' }),
+      tab('dash-pu', 'Laporan PU', 'fas fa-helmet-safety', 'posyanduPUDash', { kind: 'stats', aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Pekerjaan Umum', filter: { bidang: 'pekerjaan_umum' } }] }),
+      tab('dash-pendidikan', 'Laporan Pendidikan', 'fas fa-graduation-cap', 'posyanduPendDash', { kind: 'stats', aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Pendidikan', filter: { bidang: 'pendidikan' } }] }),
+      tab('dash-perumahan', 'Laporan Perumahan', 'fas fa-house', 'posyanduRumahDash', { kind: 'stats', aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Perumahan', filter: { bidang: 'perumahan' } }] }),
+      tab('dash-sosial', 'Laporan Sosial', 'fas fa-hands-helping', 'posyanduSosialDash', { kind: 'stats', aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Sosial', filter: { bidang: 'sosial' } }] }),
+      tab('dash-trantibum', 'Laporan Trantibum', 'fas fa-shield-halved', 'posyanduTrantDash', { kind: 'stats', aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Trantibumlinmas', filter: { bidang: 'trantibumlinmas' } }] }),
       tab('balita', 'Data Balita', 'fas fa-baby', 'posyanduBalita', { filters: [SEARCH], actions: [{ kind: 'chart', label: 'Grafik Pertumbuhan', icon: 'fas fa-chart-line' }, AKSI_BALITA.edit, AKSI_BALITA.hapus], create: AKSI_BALITA.tambah }),
       tab('pengukuran', 'Pengukuran', 'fas fa-ruler-vertical', 'posyanduUkur', { filters: [SEARCH], actions: [AKSI_PENGUKURAN.edit, AKSI_PENGUKURAN.hapus], create: AKSI_PENGUKURAN.tambah }),
       tab('ibuhamil', 'Ibu Hamil', 'fas fa-person-pregnant', 'posyanduHamil', { filters: [SEARCH], actions: [AKSI_IBU_HAMIL.edit, AKSI_IBU_HAMIL.hapus], create: AKSI_IBU_HAMIL.tambah }),
@@ -2407,7 +2407,7 @@ export const TAB_GROUPS = {
   ],
   posyandu: [
     ['Ringkasan', ['ringkasan']],
-    ['Kesehatan', ['balita', 'pengukuran', 'ibuhamil', 'imunisasi', 'dashboard-kesehatan', 'ai-insight']],
+    ['Kesehatan', ['balita', 'pengukuran', 'ibuhamil', 'imunisasi', 'dashboard-kesehatan']],
     ['Pendidikan', ['anak', 'kegiatan', 'perpustakaan', 'ape', 'dash-pendidikan']],
     ['Pekerjaan Umum', ['pu', 'dash-pu']],
     ['Perumahan', ['rumah', 'dash-perumahan']],

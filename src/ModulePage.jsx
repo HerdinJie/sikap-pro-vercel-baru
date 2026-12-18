@@ -430,7 +430,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       return
     }
     let cancelled = false
-    Promise.allSettled(panels.map((p) => api.moduleRead(p.module))).then((hasil) => {
+    Promise.allSettled(panels.map((p) => api.moduleRead(p.module, p.filter || {}))).then((hasil) => {
       if (cancelled) return
       const next = {}
       panels.forEach((pnl, i) => {

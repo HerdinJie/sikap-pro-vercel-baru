@@ -845,6 +845,28 @@ const AKSI_UNDANGAN_MASSAL = {
   }),
 }
 
+// ---------------- Kartu Keluarga: edit info ----------------
+const KK_INFO_FIELDS = [
+  { key: 'alamat', label: 'Alamat KK', full: true },
+  { key: 'status', label: 'Status KK', type: 'select', options: ['Aktif', 'Nonaktif', 'Pindah', 'Lainnya'] },
+  { key: 'tanggal_terbit', label: 'Tanggal Terbit KK', type: 'date' },
+  { key: 'nik_kepala', label: 'NIK Kepala Keluarga' },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_KK_INFO = {
+  edit: {
+    kind: 'form', label: 'Edit Info KK', icon: 'fas fa-edit', title: 'Edit Info Kartu Keluarga',
+    module: 'simpanInfoKK',
+    fields: KK_INFO_FIELDS,
+    fromRow: (row, f) => {
+      const map = { alamat: row.ALAMAT_KK, status: row.STATUS_KK, tanggal_terbit: row.TANGGAL_TERBIT_KK, nik_kepala: row.NIK_KEPALA_KK, keterangan: row.KETERANGAN }
+      return map[f.key] ?? row[f.key.toUpperCase()] ?? ''
+    },
+    payload: (v, row) => ({ nomorKK: row.NOMOR_KK, data: v }),
+    submitLabel: 'Simpan Info KK',
+  },
+}
+
 // ---------------- Indeks Desa & Kelola User ----------------
 const AKSI_INDEKS_INPUT = {
   kind: 'form',
@@ -2043,7 +2065,7 @@ export const MODULES = {
   // ---------------- Kependudukan ----------------
   penduduk: {
     tabs: [
-      tab('kartu-keluarga', 'Kartu Keluarga', 'fas fa-house', 'kartuKeluarga', { filters: [SEARCH], actions: [{ kind: 'anggota-kk', label: 'Kelola Anggota', icon: 'fas fa-users' }] }),
+      tab('kartu-keluarga', 'Kartu Keluarga', 'fas fa-house', 'kartuKeluarga', { filters: [SEARCH], actions: [{ kind: 'anggota-kk', label: 'Kelola Anggota', icon: 'fas fa-users' }, AKSI_KK_INFO.edit] }),
       tab('buku-mutasi', 'Buku Mutasi', 'fas fa-exchange-alt', 'peristiwa', { filters: [SEARCH] }),
       tab('kia', 'KIA Terdaftar', 'fas fa-id-card', 'kiaList', { filters: [SEARCH] }),
       tab('kia-belum', 'Anak Belum KIA', 'fas fa-user-clock', 'kiaBelum', { filters: [SEARCH] }),

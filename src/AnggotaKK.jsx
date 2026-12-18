@@ -89,6 +89,77 @@ export default function AnggotaKK({ row, onClose }) {
     }
   }
 
+  const [scan, setScan] = useState(null)
+  const [scanBusy, setScanBusy] = useState('')
+
+  async function pilihScan(ev) {
+    const file = ev.target.files?.[0]
+    ev.target.value = ''
+    if (!file) return
+    if (file.size > 5 * 1024 * 1024) { setError('Ukuran file maksimal 5 MB.'); return }
+    setScanBusy('baca')
+    setError('')
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const fr = new FileReader()
+        fr.onload = () => resolve(String(fr.result || ''))
+        fr.onerror = () => reject(new Error('Gagal membaca file'))
+        fr.readAsDataURL(file)
+      })
+      const base64 = dataUrl.split(',')[1]
+      const res = await api.moduleWrite('ekstrakKk', { base64Data: base64, mimeType: file.type || 'image/jpeg' })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'AI gagal membaca KK')
+      setScan({ base64, mime: file.type || 'image/jpeg', name: file.name, kk: r.kk || {}, anggota: Array.isArray(r.data) ? r.data : [] })
+      toastSuccess('KK terbaca. Periksa lalu pilih tindakan.')
+    } catch (e) {
+      setError(e.message || String(e))
+    } finally {
+      setScanBusy('')
+    }
+  }
+
+  async function simpanFileKK() {
+    if (!scan) return
+    setScanBusy('file')
+    setError('')
+    try {
+      const ext = /pdf/i.test(scan.mime) ? 'pdf' : /png/i.test(scan.mime) ? 'png' : 'jpg'
+      const res = await api.moduleWrite('simpanLinkKK', {
+        nomorKK: scan.kk.nomor_kk || nomorKK,
+        base64Data: scan.base64,
+        mimeType: scan.mime,
+        ext,
+      })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'Gagal menyimpan file KK')
+      toastSuccess('File KK tersimpan.')
+      await muat()
+    } catch (e) {
+      setError(e.message || String(e))
+    } finally {
+      setScanBusy('')
+    }
+  }
+
+  async function terapkanScan() {
+    if (!scan) return
+    if (!(await confirmDialog({ title: 'Terapkan Hasil Scan KK', message: 'Simpan data KK hasil scan ke sistem?', detail: 'Data KK dan data ekstensi anggota (orang tua, golongan darah, dll.) akan ditimpa bila sudah ada. Data warga tidak dihapus.', type: 'warning', confirmText: 'Ya, Terapkan' }))) return
+    setScanBusy('terapkan')
+    setError('')
+    try {
+      const res = await api.moduleWrite('simpanHasilKK', { kk: scan.kk, anggota: scan.anggota })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'Gagal menyimpan hasil scan KK')
+      toastSuccess('Data hasil scan KK tersimpan.')
+      await muat()
+    } catch (e) {
+      setError(e.message || String(e))
+    } finally {
+      setScanBusy('')
+    }
+  }
+
   const kepala = data?.kepala_keluarga || {}
   const anggota = Array.isArray(data?.anggota) ? data.anggota : []
 
@@ -136,6 +207,29 @@ export default function AnggotaKK({ row, onClose }) {
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              <div className="card" style={{ marginTop: 14 }}>
+                <h4 style={{ marginTop: 0 }}><i className="fas fa-camera"></i> Scan / Unggah File KK</h4>
+                <p className="muted" style={{ fontSize: '0.8rem' }}>Unggah foto/PDF KK untuk membaca data dengan AI, lalu simpan file atau terapkan hasilnya.</p>
+                <label className="btn btn-ghost" style={{ margin: 0, cursor: 'pointer' }}>
+                  {scanBusy === 'baca' ? <><i className="fas fa-spinner fa-spin"></i> Membaca KK…</> : <><i className="fas fa-upload"></i> Pilih File KK</>}
+                  <input type="file" accept="image/*,application/pdf" style={{ display: 'none' }} onChange={pilihScan} disabled={!!scanBusy} />
+                </label>
+                {scan && (
+                  <div style={{ marginTop: 10 }}>
+                    <div className="kv"><span>Nomor KK terbaca</span><strong>{scan.kk.nomor_kk || '-'}</strong></div>
+                    <div className="kv"><span>Anggota terbaca</span><strong>{scan.anggota.length}</strong></div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                      <button className="btn btn-primary" type="button" onClick={simpanFileKK} disabled={!!scanBusy}>
+                        <i className="fas fa-save"></i> Simpan File KK
+                      </button>
+                      <button className="btn btn-ghost" type="button" onClick={terapkanScan} disabled={!!scanBusy}>
+                        <i className="fas fa-wand-magic-sparkles"></i> Terapkan Data Scan
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="card" style={{ marginTop: 14 }}>

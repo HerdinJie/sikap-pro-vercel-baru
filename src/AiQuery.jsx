@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from './api.js'
 
 const maskNik = (v) => {
@@ -11,6 +11,21 @@ export default function AiQuery({ context = 'penduduk' }) {
   const [hasil, setHasil] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [saran, setSaran] = useState([])
+
+  useEffect(() => {
+    if (context !== 'ekonomi') return
+    let cancelled = false
+    api
+      .moduleRead('aiAdvisorSuggestions')
+      .then((r) => {
+        if (cancelled) return
+        const list = r?.result?.questions || r?.result?.data || r?.result || []
+        setSaran(Array.isArray(list) ? list.slice(0, 4).map((x) => (typeof x === 'string' ? x : x.pertanyaan || x.question || x.teks || '')).filter(Boolean) : [])
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [context])
 
   async function kirim() {
     if (q.trim().length < 5) {
@@ -53,6 +68,15 @@ export default function AiQuery({ context = 'penduduk' }) {
               : 'Tanya seputar data publik kampung: jumlah penduduk, anggaran, UMKM, pembangunan.'}
       </p>
       {error && <div className="alert-box err"><i className="fas fa-triangle-exclamation"></i> {error}</div>}
+      {saran.length > 0 && (
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+          {saran.map((x) => (
+            <button key={x} type="button" className="badge-soft" style={{ border: 0, cursor: 'pointer' }} onClick={() => setQ(x)}>
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="form-field">
         <textarea rows={3} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tulis pertanyaan…" onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), kirim())} />
       </div>

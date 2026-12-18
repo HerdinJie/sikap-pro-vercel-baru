@@ -2143,6 +2143,7 @@ export const MODULES = {
         filters: [SEARCH, { key: 'rt', label: 'RT', type: 'text' }, { key: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['', 'Laki-laki', 'Perempuan'] }],
         actions: [
           { kind: 'scan-ktp', label: 'Scan KTP', icon: 'fas fa-id-card' },
+          { kind: 'detail', label: 'Prediksi 5 Tahun', icon: 'fas fa-chart-line', title: 'Prediksi Penduduk', reads: [{ module: 'prediksiPenduduk', label: 'Prediksi Penduduk', mode: 'kv' }] },
           { kind: 'doc-private', label: 'Buka KTP', icon: 'fas fa-id-card-clip', fileId: (r) => String(r.LINK_KTP || '').match(/[-\w]{25,}/)?.[0] || '', show: (r) => !!(String(r.LINK_KTP || '').match(/[-\w]{25,}/)) },
           { kind: 'doc-private', label: 'Buka KK', icon: 'fas fa-file-lines', fileId: (r) => String(r.LINK_KK || '').match(/[-\w]{25,}/)?.[0] || '', show: (r) => !!(String(r.LINK_KK || '').match(/[-\w]{25,}/)) },
           AKSI_PENDUDUK.detail, AKSI_PENDUDUK.edit, AKSI_PENDUDUK.hapus],
@@ -2204,14 +2205,14 @@ export const MODULES = {
   ekonomi: {
     tabs: [
       tab('ikhtisar', 'Ikhtisar Ekonomi', 'fas fa-chart-pie', 'ekonomiIkhtisar', { kind: 'stats', aiQuery: 'ekonomi', aiPanels: [{ module: 'ekonomiInsight', label: 'AI Morning Briefing' }, { module: 'ekonomiPriceAlert', label: 'AI Price Alert' }] }),
-      tab('umkm', 'UMKM', 'fas fa-store', 'umkmList', { filters: [SEARCH], actions: [buatAksiDetail('umkmById', 'UMKM'), AKSI_UMKM.edit, AKSI_UMKM.hapus], create: AKSI_UMKM.tambah }),
+      tab('umkm', 'UMKM', 'fas fa-store', 'umkmList', { filters: [SEARCH], actions: [buatAksiDetail('umkmById', 'UMKM'), { kind: 'detail', label: 'Skor Kesehatan AI', icon: 'fas fa-heart-pulse', title: 'AI Health Score UMKM', reads: [{ module: 'umkmHealth', label: 'Analisis Kesehatan', mode: 'kv', filter: (row) => ({ id: row.ID }) }] }, AKSI_UMKM.edit, AKSI_UMKM.hapus], create: AKSI_UMKM.tambah }),
       tab('nelayan', 'Kelompok Nelayan', 'fas fa-ship', 'nelayanList', { filters: [SEARCH], actions: [buatAksiDetail('nelayanById', 'Kelompok Nelayan'), AKSI_NELAYAN.edit, AKSI_NELAYAN.hapus], create: AKSI_NELAYAN.tambah }),
       tab('kub', 'KUB', 'fas fa-people-group', 'kubList', { filters: [SEARCH], actions: [buatAksiDetail('kubById', 'KUB'), AKSI_KUB.edit, AKSI_KUB.hapus], create: AKSI_KUB.tambah }),
       tab('poktan', 'Poktan', 'fas fa-seedling', 'poktanList', { filters: [SEARCH], actions: [buatAksiDetail('poktanById', 'Poktan'), AKSI_POKTAN.edit, AKSI_POKTAN.hapus], create: AKSI_POKTAN.tambah }),
       tab('pokdakan', 'Pokdakan', 'fas fa-fish', 'pokdakanList', { filters: [SEARCH], actions: [buatAksiDetail('pokdakanById', 'Pokdakan'), AKSI_POKDAKAN.edit, AKSI_POKDAKAN.hapus], create: AKSI_POKDAKAN.tambah }),
       tab('peternak', 'Peternak', 'fas fa-cow', 'peternakList', { filters: [SEARCH], actions: [buatAksiDetail('peternakById', 'Peternak'), AKSI_PETERNAK.edit, AKSI_PETERNAK.hapus], create: AKSI_PETERNAK.tambah }),
       tab('pokdarwis', 'Pokdarwis', 'fas fa-mountain-sun', 'pokdarwisList', { filters: [SEARCH], actions: [buatAksiDetail('pokdarwisById', 'Pokdarwis'), AKSI_POKDARWIS.edit, AKSI_POKDARWIS.hapus], create: AKSI_POKDARWIS.tambah }),
-      tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalogPublik', { filters: [SEARCH] }),
+      tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalogPublik', { filters: [SEARCH], actions: [{ kind: 'detail', label: 'Saran Harga AI', icon: 'fas fa-tags', title: 'Saran Harga AI', reads: [{ module: 'saranHargaProduk', label: 'Saran Harga', mode: 'kv', filter: (row) => ({ id: row.ID }) }] }] }),
 
       { id: 'harga-input', label: 'Input Harga Harian', icon: 'fas fa-pen-to-square', kind: 'harga-input' },
       tab('harga-riwayat', 'Riwayat Harga', 'fas fa-clock-rotate-left', 'riwayatHarga', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),

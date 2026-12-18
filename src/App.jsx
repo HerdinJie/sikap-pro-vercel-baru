@@ -244,7 +244,7 @@ function Dashboard({ startup, goTo }) {
           <div className="quick-links">
             {['penduduk', 'surat', 'keuangan', 'pengaduan', 'bansos', 'gis', 'aset', 'audit'].map((key) => {
               const m = MENU_CONFIG.find(x => x.key === key)
-              if (!m) return null
+              if (!m || !m.roles.includes(role)) return null
               return (
                 <button className="quick-link" key={key} type="button" onClick={() => goTo(key)}>
                   <span style={{ color: 'var(--primary)' }}><i className={m.icon}></i></span>

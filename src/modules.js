@@ -1557,6 +1557,20 @@ const AKSI_SPT = {
   },
 }
 
+// ---------------- Keuangan: sumber dana ----------------
+const SUMBER_DANA_FIELDS = [
+  { key: 'kode', label: 'Kode', required: true },
+  { key: 'nama_sumber', label: 'Nama Sumber', required: true },
+  { key: 'tahun', label: 'Tahun', type: 'number' },
+  { key: 'saldo_awal', label: 'Saldo Awal (Rp)', type: 'number' },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_SUMBER_DANA = {
+  tambah: { kind: 'form', label: 'Tambah Sumber', title: 'Tambah Sumber Dana', module: 'tambahSumberDana', fields: SUMBER_DANA_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Sumber Dana', module: 'editSumberDana', fields: SUMBER_DANA_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusSumberDana', confirm: (row) => `Hapus sumber dana ${row.NAMA_SUMBER || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1736,6 +1750,7 @@ export const MODULES = {
   // ---------------- Keuangan ----------------
   keuangan: {
     tabs: [
+      tab('sumber-dana', 'Sumber Dana', 'fas fa-database', 'sumberDana', { filters: [SEARCH], actions: [AKSI_SUMBER_DANA.edit, AKSI_SUMBER_DANA.hapus], create: AKSI_SUMBER_DANA.tambah }),
       tab('bku', 'Buku Kas Umum', 'fas fa-book', 'keuangan', {
         filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'jenis', label: 'Jenis', type: 'select', options: ['', 'PENERIMAAN', 'PENGELUARAN'] }],
         actions: [AKSI_BKU.final, AKSI_BKU.edit, AKSI_BKU.hapus],
@@ -1874,6 +1889,8 @@ export const MODULES = {
   posyandu: {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'posyanduDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('dashboard-kesehatan', 'Dashboard Kesehatan', 'fas fa-heart-pulse', 'posyanduKesehatanDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('imunisasi', 'Imunisasi', 'fas fa-syringe', 'imunisasiScan', { kind: 'stats' }),
       tab('balita', 'Data Balita', 'fas fa-baby', 'posyanduBalita', { filters: [SEARCH], actions: [AKSI_BALITA.edit, AKSI_BALITA.hapus], create: AKSI_BALITA.tambah }),
       tab('pengukuran', 'Pengukuran', 'fas fa-ruler-vertical', 'posyanduUkur', { filters: [SEARCH], actions: [AKSI_PENGUKURAN.edit, AKSI_PENGUKURAN.hapus], create: AKSI_PENGUKURAN.tambah }),
       tab('ibuhamil', 'Ibu Hamil', 'fas fa-person-pregnant', 'posyanduHamil', { filters: [SEARCH], actions: [AKSI_IBU_HAMIL.edit, AKSI_IBU_HAMIL.hapus], create: AKSI_IBU_HAMIL.tambah }),
@@ -1905,6 +1922,9 @@ export const MODULES = {
       tab('peternak', 'Peternak', 'fas fa-cow', 'peternakList', { filters: [SEARCH], actions: [AKSI_PETERNAK.edit, AKSI_PETERNAK.hapus], create: AKSI_PETERNAK.tambah }),
       tab('pokdarwis', 'Pokdarwis', 'fas fa-mountain-sun', 'pokdarwisList', { filters: [SEARCH], actions: [AKSI_POKDARWIS.edit, AKSI_POKDARWIS.hapus], create: AKSI_POKDARWIS.tambah }),
       tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalogPublik', { filters: [SEARCH] }),
+      tab('harga-riwayat', 'Riwayat Harga', 'fas fa-clock-rotate-left', 'riwayatHarga', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('harga-master', 'Master Komoditas', 'fas fa-list', 'masterKomoditas', { filters: [SEARCH] }),
+      tab('harga-sumber', 'Master Sumber Harga', 'fas fa-tags', 'masterSumberHarga', { filters: [SEARCH] }),
     ],
   },
 
@@ -1947,6 +1967,7 @@ export const MODULES = {
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'programDash', { kind: 'stats' }),
       tab('program', 'Daftar Program', 'fas fa-list', 'programList', { filters: [SEARCH], actions: [AKSI_PROGRAM.detail] }),
       tab('konvergensi', 'Konvergensi', 'fas fa-project-diagram', 'programRingkas', { kind: 'stats' }),
+      tab('kapasitas', 'Kapasitas Lembaga', 'fas fa-clipboard-check', 'kapasitasList', { kind: 'stats' }),
     ],
   },
 

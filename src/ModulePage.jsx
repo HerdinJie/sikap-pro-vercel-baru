@@ -596,7 +596,9 @@ export default function ModulePage({ moduleKey, onNavigate }) {
           {(currentTab.content || []).map(([title, text]) => (
             <div className="card" key={title}>
               <h3>{title}</h3>
-              <p className="muted" style={{ fontSize: '0.9rem', lineHeight: 1.6 }}>{text}</p>
+              {String(text).split('\n\n').map((par, i) => (
+                <p className="muted" style={{ fontSize: '0.9rem', lineHeight: 1.7, marginBottom: 8 }} key={i}>{par}</p>
+              ))}
             </div>
           ))}
         </div>

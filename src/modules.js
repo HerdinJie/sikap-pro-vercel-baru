@@ -6,6 +6,7 @@
 // ============================================================
 
 import { api } from './api.js'
+import { PANDUAN_SECTIONS } from './panduan.js'
 
 
 export const MENU_CONFIG = [
@@ -1614,14 +1615,11 @@ export const MODULES = {
   panduan: {
     tabs: [
       {
-        id: 'panduan', label: 'Panduan', icon: 'fas fa-book-open', kind: 'static',
-        content: [
-          ['Navigasi', 'Sidebar di kiri berisi 28 menu asli SIKAP-PRO yang tersaring sesuai role akun. Klik menu untuk membuka modul, lalu pilih sub-tab di dalam halaman. Gunakan tombol ☰ di kanan atas pada layar kecil.'],
-          ['Tampilan', 'Panel “Tampilan” di bawah sidebar mengatur Mode Gelap, ukuran Font, dan Kontras Tinggi. Preferensi tersimpan otomatis di browser.'],
-          ['Layanan Surat', 'Buka menu Layanan Surat → sub-tab Buat Surat Baru untuk daftar template, atau Arsip Surat untuk riwayat surat yang sudah dibuat. Status surat: Draft, Revisi, Menunggu Sekdes, Menunggu Kades, Selesai.'],
-          ['Peta Terpadu', 'Menu Peta Terpadu menampilkan sebaran Pembangunan, Pengaduan, Aset Desa, Aset Warga, UMKM, dan Rawan Bencana di atas peta satelit. Layer bisa dimatikan per kategori dari panel Kontrol Peta.'],
-          ['Keamanan', 'Setiap request API memakai token sesi yang dikirim ke Apps Script. Menu yang tidak diizinkan untuk role kamu tidak akan muncul di sidebar.'],
-        ],
+        id: 'panduan',
+        label: 'Panduan',
+        icon: 'fas fa-book-open',
+        kind: 'static',
+        content: PANDUAN_SECTIONS.map((x) => [x.judul, x.isi.join('\n\n')]),
       },
     ],
   },

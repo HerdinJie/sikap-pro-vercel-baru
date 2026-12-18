@@ -1378,7 +1378,7 @@ export const MODULES = {
       tab('laporan', 'Laporan Keuangan', 'fas fa-file-invoice', 'lapKeuBulanan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('lra', 'Laporan LRA', 'fas fa-scale-balanced', 'lapLRA', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('snapshot', 'Snapshot Saldo', 'fas fa-camera', 'snapshotList', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
-      tab('rekonsiliasi', 'Rekonsiliasi Bank', 'fas fa-university', 'rekonList', { fixedFilter: { status: 'all' } }),
+      { id: 'rekonsiliasi', label: 'Rekonsiliasi Bank', icon: 'fas fa-university', kind: 'rekonsiliasi' },
       tab('tutupbuku', 'Tutup Buku', 'fas fa-lock', 'pkStatus', {
         filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }],
         actions: [

@@ -593,6 +593,46 @@ const AKSI_PENARIKAN = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPenarikan', confirm: (row) => `Hapus penarikan Rp ${Number(row.NOMINAL || 0).toLocaleString('id-ID')}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Aset Desa ----------------
+async function muatOpsiAsetDesa() {
+  const res = await api.moduleRead('masterKodeAset', {}).catch(() => null)
+  const r = res?.result || {}
+  const data = Array.isArray(r.data) ? r.data : []
+  return {
+    kode_klasifikasi: data.map((x) => ({ value: x.k, label: `${x.k} - ${x.n}` })),
+  }
+}
+
+const ASET_DESA_FIELDS = [
+  { key: 'nama_aset', label: 'Nama Aset', required: true, full: true },
+  { key: 'kategori', label: 'Kategori', type: 'select', options: ['Tanah', 'Bangunan', 'Kendaraan', 'Peralatan', 'Lainnya'], required: true },
+  { key: 'kode_klasifikasi', label: 'Kode Klasifikasi', type: 'select', options: [], required: true },
+  { key: 'lokasi', label: 'Lokasi', required: true },
+  { key: 'rt', label: 'RT' },
+  { key: 'koordinat_gps', label: 'Koordinat GPS (lat,lng)' },
+  { key: 'tahun_perolehan', label: 'Tahun Perolehan', type: 'number', required: true },
+  { key: 'cara_perolehan', label: 'Cara Perolehan', type: 'select', options: ['Pembelian', 'Hibah', 'Bantuan Pemerintah', 'APBKam', 'Lainnya'], required: true },
+  { key: 'asal_usul', label: 'Asal Usul' },
+  { key: 'luas', label: 'Luas / Jumlah', type: 'number' },
+  { key: 'satuan', label: 'Satuan' },
+  { key: 'nilai_perkiraan', label: 'Nilai Perkiraan (Rp)', type: 'number' },
+  { key: 'umur_ekonomis', label: 'Umur Ekonomis (tahun)', type: 'number' },
+  { key: 'kondisi', label: 'Kondisi', type: 'select', options: ['Baik', 'Rusak Ringan', 'Rusak Berat'], required: true },
+  { key: 'status_hukum', label: 'Status Hukum', type: 'select', options: ['Sertifikat/BPKB', 'Belum Bersertifikat', 'Sengketa'], required: true },
+  { key: 'no_sertifikat', label: 'No Sertifikat/BPKB' },
+  { key: 'tanggal_sertifikat', label: 'Tanggal Sertifikat', type: 'date' },
+  { key: 'status_aset', label: 'Status Aset', type: 'select', options: ['Aktif', 'Dipinjam', 'Rusak', 'Dihapuskan'] },
+  { key: 'bukti_kepemilikan', label: 'Link Bukti Kepemilikan', full: true },
+  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'dokumentasi_url', label: 'Link Dokumentasi', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_ASET_DESA = {
+  tambah: { kind: 'form', label: 'Tambah Aset', title: 'Tambah Aset Desa', module: 'tambahAsetDesa', fields: ASET_DESA_FIELDS, prepare: muatOpsiAsetDesa, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Aset Desa', module: 'editAsetDesa', fields: ASET_DESA_FIELDS, prepare: muatOpsiAsetDesa, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAsetDesa', confirm: (row) => `Hapus aset ${row.NAMA_ASET || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
 const COLS = {
   penduduk: [
     ['NIK', 'NIK'],
@@ -829,7 +869,7 @@ export const MODULES = {
   // ---------------- Aset Desa ----------------
   aset_desa: {
     tabs: [
-      tab('data', 'Data Aset', 'fas fa-building', 'aset', { filters: [SEARCH] }),
+      tab('data', 'Data Aset', 'fas fa-building', 'aset', { filters: [SEARCH], actions: [AKSI_ASET_DESA.edit, AKSI_ASET_DESA.hapus], create: AKSI_ASET_DESA.tambah }),
       tab('mutasi', 'Log Mutasi', 'fas fa-exchange-alt', 'asetMutasi', { filters: [SEARCH] }),
       tab('disposal', 'Penghapusan', 'fas fa-trash-alt', 'asetDisposal', { filters: [SEARCH] }),
       { id: 'peta', label: 'Peta Aset', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'asetDesaPeta' }, simple: true },

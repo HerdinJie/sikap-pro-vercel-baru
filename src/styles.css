@@ -1312,3 +1312,34 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   .publik-hero { padding: 24px 18px; }
   .publik-hero h1 { font-size: 1.45rem; }
 }
+
+/* Pengaturan editable */
+.setting-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(200px, 1.2fr);
+  gap: 10px 16px;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.setting-row:last-child { border-bottom: 0; }
+.setting-label { display: flex; flex-direction: column; min-width: 0; }
+.setting-label strong { font-size: 0.78rem; font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
+.setting-label .muted { font-size: 0.72rem; }
+.setting-input { margin: 0; font-size: 0.8rem; padding: 6px 9px; }
+.settings-savebar {
+  position: sticky; bottom: 12px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--sh-md);
+  margin-top: var(--s-md);
+  font-size: 0.85rem;
+}
+.settings-savebar span { margin-right: auto; font-weight: 600; }
+@media (max-width: 640px) {
+  .setting-row { grid-template-columns: 1fr; }
+}

@@ -117,8 +117,11 @@ function MetaStats({ meta, depth = 0 }) {
 // ------------------------------------------------------------
 // Halaman Pengaturan (getAllSettingsFresh) - read-only
 // ------------------------------------------------------------
-function SettingsView({ result }) {
+function SettingsView({ result, onReload }) {
   const [q, setQ] = useState('')
+  const [edits, setEdits] = useState({})
+  const [saving, setSaving] = useState(false)
+  const [pesan, setPesan] = useState(null)
   const rows = useMemo(() => {
     if (Array.isArray(result)) return result
     if (result && typeof result === 'object') {
@@ -140,6 +143,26 @@ function SettingsView({ result }) {
     return g
   }, [filtered])
 
+  async function simpan() {
+    const jumlah = Object.keys(edits).length
+    if (!jumlah) return
+    if (!window.confirm(`Simpan ${jumlah} perubahan setelan? Perubahan langsung berlaku untuk semua pengguna.`)) return
+    setSaving(true)
+    setPesan(null)
+    try {
+      const res = await api.moduleWrite('simpanSetting', { settings: edits })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'Gagal menyimpan setelan')
+      setEdits({})
+      setPesan({ type: 'ok', text: r.message || 'Setelan tersimpan.' })
+      if (onReload) onReload()
+    } catch (e) {
+      setPesan({ type: 'err', text: e.message || String(e) })
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
     <div>
       <div className="filter-bar">
@@ -150,20 +173,56 @@ function SettingsView({ result }) {
         <span className="badge-soft">{filtered.length} dari {rows.length} setelan</span>
       </div>
       <p className="muted" style={{ fontSize: '0.8rem', marginBottom: 12 }}>
-        Nilai sensitif ditampilkan sebagai <code>[DI-SCRIPT-PROPERTIES]</code> oleh backend dan tidak pernah dikirim ke browser.
+        Nilai sensitif ditampilkan sebagai <code>[DI-SCRIPT-PROPERTIES]</code>, tidak bisa diedit dari browser.
+        Perubahan disimpan ke sheet SETTING setelah konfirmasi.
       </p>
+
+      {pesan && (
+        <div className={`alert-box ${pesan.type === 'ok' ? 'info' : 'err'}`}>
+          <i className={`fas ${pesan.type === 'ok' ? 'fa-circle-check' : 'fa-triangle-exclamation'}`}></i> {pesan.text}
+        </div>
+      )}
+
       {Object.entries(groups).map(([prefix, list]) => (
         <div className="card" key={prefix} style={{ marginBottom: 12 }}>
           <h3>{prefix}</h3>
-          {list.map((r, i) => (
-            <div className="kv" key={i}>
-              <span>{r.KETERANGAN || String(r.KEY || r.key).replace(/_/g, ' ')}</span>
-              <strong style={{ maxWidth: '55%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fmt(r.KEY || r.key, r.VALUE ?? r.value)}</strong>
-            </div>
-          ))}
+          {list.map((r, i) => {
+            const key = String(r.KEY || r.key || '')
+            const val = String(r.VALUE ?? r.value ?? '')
+            const rahasia = val === '[DI-SCRIPT-PROPERTIES]'
+            const current = edits[key] !== undefined ? edits[key] : val
+            const berubah = edits[key] !== undefined && edits[key] !== val
+            return (
+              <div className="setting-row" key={i}>
+                <div className="setting-label">
+                  <strong>{key}</strong>
+                  {r.KETERANGAN && <span className="muted">{r.KETERANGAN}</span>}
+                </div>
+                <input
+                  className="setting-input"
+                  value={current}
+                  readOnly={rahasia}
+                  disabled={saving}
+                  onChange={(e) => setEdits((x) => ({ ...x, [key]: e.target.value }))}
+                  style={berubah ? { borderColor: 'var(--warning)' } : undefined}
+                  title={rahasia ? 'Nilai rahasia hanya ada di Script Properties' : ''}
+                />
+              </div>
+            )
+          })}
         </div>
       ))}
       {!filtered.length && <div className="empty-state"><i className="fas fa-gear"></i><span className="state-title">Tidak ada setelan yang cocok.</span></div>}
+
+      {Object.keys(edits).length > 0 && (
+        <div className="settings-savebar">
+          <span><i className="fas fa-pen"></i> {Object.keys(edits).length} setelan diubah</span>
+          <button className="btn btn-ghost" type="button" onClick={() => setEdits({})} disabled={saving}>Batalkan</button>
+          <button className="btn btn-primary" type="button" onClick={simpan} disabled={saving}>
+            {saving ? <><i className="fas fa-spinner fa-spin"></i> Menyimpan…</> : <><i className="fas fa-save"></i> Simpan Semua</>}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
@@ -506,7 +565,7 @@ export default function ModulePage({ moduleKey }) {
           {!loading && !error && (
             <>
               {currentTab?.kind === 'settings' ? (
-                <SettingsView result={data} />
+                <SettingsView result={data} onReload={() => setReloadKey((k) => k + 1)} />
               ) : (
                 <>
                   {normalized.meta && normalized.rows.length === 0 && <MetaStats meta={normalized.meta} />}

@@ -12,6 +12,7 @@ import RiwayatKasir from './RiwayatKasir.jsx'
 import ProgramDetail from './ProgramDetail.jsx'
 import AbsensiPanel from './AbsensiPanel.jsx'
 import PusatPublik from './PusatPublik.jsx'
+import OtpAction from './OtpAction.jsx'
 
 // ------------------------------------------------------------
 // Normalisasi bentuk respons backend (array / {data} / {table})
@@ -289,6 +290,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [exporting, setExporting] = useState(false)
   const [spjRow, setSpjRow] = useState(null)
   const [programRow, setProgramRow] = useState(null)
+  const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
 
   const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0]
@@ -431,6 +433,12 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'program') {
       setProgramRow(row)
+      return
+    }
+    if (a.kind === 'otp') {
+      const cmsg = typeof a.confirm === 'function' ? a.confirm(row) : a.confirm
+      if (cmsg && !window.confirm(cmsg)) return
+      setOtpState({ action: a, row })
       return
     }
     if (a.kind === 'detail') {
@@ -763,6 +771,25 @@ export default function ModulePage({ moduleKey, onNavigate }) {
             </>
           )}
         </>
+      )}
+
+      {otpState && (
+        <OtpAction
+          title={otpState.action.label}
+          aksi={otpState.action.aksi}
+          contextId={otpState.action.contextId ? otpState.action.contextId(otpState.row, filter) : ''}
+          onVerified={async (otpToken) => {
+            const payload = otpState.action.finalPayload
+              ? otpState.action.finalPayload(otpState.row, otpToken, filter)
+              : { otpToken }
+            const res = await api.moduleWrite(otpState.action.finalModule, payload)
+            const r = res.result || {}
+            if (r.success === false) throw new Error(r.message || 'Aksi gagal')
+            setNotice({ type: 'ok', text: r.message || 'Berhasil.' })
+            setReloadKey((k) => k + 1)
+          }}
+          onClose={() => setOtpState(null)}
+        />
       )}
 
       {formState && (

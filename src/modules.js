@@ -1363,7 +1363,25 @@ export const MODULES = {
       tab('lra', 'Laporan LRA', 'fas fa-scale-balanced', 'lapLRA', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('snapshot', 'Snapshot Saldo', 'fas fa-camera', 'snapshotList', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('rekonsiliasi', 'Rekonsiliasi Bank', 'fas fa-university', 'rekonList', { fixedFilter: { status: 'all' } }),
-      tab('tutupbuku', 'Tutup Buku', 'fas fa-lock', 'pkStatus', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('tutupbuku', 'Tutup Buku', 'fas fa-lock', 'pkStatus', {
+        filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }],
+        actions: [
+          {
+            kind: 'otp', label: 'Tutup Buku', icon: 'fas fa-lock', aksi: 'TUTUP_BUKU', finalModule: 'tutupBuku',
+            confirm: (r) => `Kunci seluruh transaksi bulan ${r.namaBulan || r.bulan}?`,
+            show: (r) => String(r.status || '').toUpperCase() !== 'LOCKED',
+            contextId: (r, f) => `${Number(f.tahun) || new Date().getFullYear()}-${r.bulan}`,
+            finalPayload: (r, otp, f) => ({ tahun: Number(f.tahun) || new Date().getFullYear(), bulan: r.bulan, catatan: 'Ditutup via SIKAP', otpToken: otp }),
+          },
+          {
+            kind: 'otp', label: 'Buka Kunci', icon: 'fas fa-unlock', aksi: 'BUKA_KUNCI', finalModule: 'bukaKunci',
+            confirm: (r) => `Buka kunci periode ${r.namaBulan || r.bulan}?`,
+            show: (r) => String(r.status || '').toUpperCase() === 'LOCKED',
+            contextId: (r, f) => `${Number(f.tahun) || new Date().getFullYear()}-${r.bulan}`,
+            finalPayload: (r, otp, f) => ({ tahun: Number(f.tahun) || new Date().getFullYear(), bulan: r.bulan, otpToken: otp }),
+          },
+        ],
+      }),
       tab('spp', 'SPP & SPJ', 'fas fa-file-signature', 'spp', {
         columns: [
           ['NO_SPP', 'No SPP'],

@@ -633,6 +633,10 @@ const AKSI_ASET_DESA = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAsetDesa', confirm: (row) => `Hapus aset ${row.NAMA_ASET || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+const AKSI_PROGRAM = {
+  detail: { kind: 'program', label: 'Detail', icon: 'fas fa-eye' },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -935,7 +939,7 @@ export const MODULES = {
   program: {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'programDash', { kind: 'stats' }),
-      tab('program', 'Daftar Program', 'fas fa-list', 'programList', { filters: [SEARCH] }),
+      tab('program', 'Daftar Program', 'fas fa-list', 'programList', { filters: [SEARCH], actions: [AKSI_PROGRAM.detail] }),
       tab('konvergensi', 'Konvergensi', 'fas fa-project-diagram', 'programRingkas', { kind: 'stats' }),
     ],
   },

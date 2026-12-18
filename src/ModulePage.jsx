@@ -9,6 +9,7 @@ import DetailModal from './DetailModal.jsx'
 import SpjForm from './SpjForm.jsx'
 import PosKasir from './PosKasir.jsx'
 import RiwayatKasir from './RiwayatKasir.jsx'
+import ProgramDetail from './ProgramDetail.jsx'
 
 // ------------------------------------------------------------
 // Normalisasi bentuk respons backend (array / {data} / {table})
@@ -186,6 +187,7 @@ export default function ModulePage({ moduleKey }) {
   const [statsData, setStatsData] = useState(null)
   const [detailState, setDetailState] = useState(null)
   const [spjRow, setSpjRow] = useState(null)
+  const [programRow, setProgramRow] = useState(null)
   const reqId = useRef(0)
 
   const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0]
@@ -324,6 +326,10 @@ export default function ModulePage({ moduleKey }) {
     }
     if (a.kind === 'spj') {
       setSpjRow(row)
+      return
+    }
+    if (a.kind === 'program') {
+      setProgramRow(row)
       return
     }
     if (a.kind === 'detail') {
@@ -612,6 +618,14 @@ export default function ModulePage({ moduleKey }) {
           error={detailState.error}
           sections={detailState.sections}
           onClose={() => setDetailState(null)}
+        />
+      )}
+
+      {programRow && (
+        <ProgramDetail
+          program={programRow}
+          onClose={() => setProgramRow(null)}
+          onChanged={() => setReloadKey((k) => k + 1)}
         />
       )}
 

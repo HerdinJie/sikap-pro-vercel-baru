@@ -128,7 +128,7 @@ const PENGADUAN_FIELDS = [
   { key: 'subjek', label: 'Subjek', required: true, full: true },
   { key: 'jenis_pengaduan', label: 'Jenis', type: 'select', options: ['Infrastruktur', 'Kependudukan', 'Sosial', 'Ekonomi', 'Lingkungan', 'Lainnya'] },
   { key: 'status', label: 'Status', type: 'select', options: ['Baru', 'Diproses', 'Selesai', 'Ditolak'] },
-  { key: 'isi_pengaduan', label: 'Isi Pengaduan', type: 'textarea', required: true, full: true, rows: 4 },
+  { key: 'isi_pengaduan', label: 'Isi Pengaduan', type: 'textarea', required: true, full: true, rows: 4, aiTool: { label: 'Saran AI', module: 'aiKategoriPengaduan', param: 'isi', inputKey: 'isi_pengaduan', apply: (r) => ({ subjek: r.subjek || '', jenis_pengaduan: r.kategori || '', respon_admin: r.draft_balasan || '' }), summary: (r) => [r.kategori, r.prioritas].filter(Boolean).join(' · ') } },
   { key: 'tanggal_tindaklanjut', label: 'Target Tindak Lanjut', type: 'date' },
   { key: 'respon_admin', label: 'Respon Admin', type: 'textarea', full: true, rows: 3 },
   { key: 'link_dokumentasi', label: 'Link Dokumentasi', full: true },

@@ -43,6 +43,8 @@ export default function FormModal({
   })
   const [localErr, setLocalErr] = useState('')
   const [fileNote, setFileNote] = useState({})
+  const [aiBusy, setAiBusy] = useState('')
+  const [aiInfo, setAiInfo] = useState({})
 
   function setField(field, val) {
     setValues((s) => {
@@ -105,6 +107,31 @@ export default function FormModal({
     }
   }
 
+  async function jalankanAiTool(f) {
+    const tool = f.aiTool
+    if (!tool) return
+    const sumber = String(values[tool.inputKey || f.key] || '').trim()
+    if (sumber.length < 20) {
+      setAiInfo((x) => ({ ...x, [f.key]: 'Isi minimal 20 karakter agar AI bisa menganalisis.' }))
+      return
+    }
+    setAiBusy(f.key)
+    setAiInfo((x) => ({ ...x, [f.key]: 'Menganalisis…' }))
+    try {
+      const res = await api.moduleRead(tool.module, { [tool.param || 'isi']: sumber })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'AI gagal menganalisis')
+      const patch = tool.apply ? tool.apply(r, values) : {}
+      if (patch && Object.keys(patch).length) setValues((v) => ({ ...v, ...patch }))
+      const ringkas = tool.summary ? tool.summary(r) : [r.kategori, r.prioritas].filter(Boolean).join(' · ')
+      setAiInfo((x) => ({ ...x, [f.key]: 'Saran AI diterapkan' + (ringkas ? ': ' + ringkas : '.') }))
+    } catch (e) {
+      setAiInfo((x) => ({ ...x, [f.key]: 'Gagal: ' + (e.message || e) }))
+    } finally {
+      setAiBusy('')
+    }
+  }
+
   function submit() {
     for (const f of fields) {
       if (f.required && !String(values[f.key] ?? '').trim()) {
@@ -134,9 +161,22 @@ export default function FormModal({
           <div className="form-grid">
             {fields.map((f) => (
               <div className={`form-field ${f.full ? 'full' : ''}`} key={f.key}>
-                <label>
-                  {f.label || f.key}
-                  {f.required && <span style={{ color: 'var(--danger)' }}> *</span>}
+                <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <span>
+                    {f.label || f.key}
+                    {f.required && <span style={{ color: 'var(--danger)' }}> *</span>}
+                  </span>
+                  {f.aiTool && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      style={{ padding: '1px 8px', minHeight: 24, fontSize: '0.68rem', margin: 0 }}
+                      onClick={() => jalankanAiTool(f)}
+                      disabled={aiBusy === f.key}
+                    >
+                      {aiBusy === f.key ? <i className="fas fa-spinner fa-spin"></i> : <><i className="fas fa-wand-magic-sparkles"></i> {f.aiTool.label || 'Saran AI'}</>}
+                    </button>
+                  )}
                 </label>
                 {f.type === 'checkbox' ? (
                   <label className="checkbox-field">
@@ -239,6 +279,7 @@ export default function FormModal({
                     onChange={(e) => setField(f, e.target.value)}
                   />
                 )}
+                {aiInfo[f.key] && <div className="muted" style={{ fontSize: '0.72rem', marginTop: 4 }}>{aiInfo[f.key]}</div>}
               </div>
             ))}
           </div>

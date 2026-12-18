@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
+import 'leaflet.markercluster'
 import { api } from './api.js'
 
 // Port dari Script_GIS.html (SIKAP-PRO GAS): Leaflet + marker cluster,
@@ -224,7 +225,7 @@ export default function GisMap({ read, simple = false }) {
     } else {
       const raw = rawRef.current
       const build = (id, rows, icon, color, kind, mapper) => {
-        const group = L.featureGroup ? L.markerClusterGroup({ maxClusterRadius: 40 }) : L.featureGroup()
+        const group = typeof L.markerClusterGroup === 'function' ? L.markerClusterGroup({ maxClusterRadius: 40 }) : L.featureGroup()
         rows.forEach((m) => {
           const c = normCoord(m)
           if (!c) return

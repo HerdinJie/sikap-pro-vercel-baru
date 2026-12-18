@@ -2282,6 +2282,7 @@ export const MODULES = {
     tabs: [
       { id: 'setelan', label: 'Setelan Aplikasi', icon: 'fas fa-gear', kind: 'settings', read: { module: 'settings' } },
       { id: 'backup', label: 'Backup & Restore', icon: 'fas fa-database', kind: 'backup-panel' },
+      { id: 'integrasi', label: 'Uji Integrasi', icon: 'fas fa-satellite-dish', kind: 'integrasi-panel' },
     ],
   },
 

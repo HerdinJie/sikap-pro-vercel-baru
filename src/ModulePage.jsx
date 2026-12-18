@@ -20,6 +20,7 @@ import AntrianPetugas from './AntrianPetugas.jsx'
 import EksporData from './EksporData.jsx'
 import BackupPanel from './BackupPanel.jsx'
 import RabItems from './RabItems.jsx'
+import IntegrasiPanel from './IntegrasiPanel.jsx'
 import AiQuery from './AiQuery.jsx'
 import QrModal from './QrModal.jsx'
 import GrafikTumbuh from './GrafikTumbuh.jsx'
@@ -368,7 +369,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
   useEffect(() => {
     if (!currentTab) return
-    if (['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query'].includes(currentTab.kind)) {
+    if (['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel'].includes(currentTab.kind)) {
       setData(null)
       setError('')
       return
@@ -730,7 +731,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
               <i className={`fas ${exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'}`}></i> Excel
             </button>
           )}
-          <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query'].includes(currentTab?.kind)}>
+          <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel'].includes(currentTab?.kind)}>
             <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'}`}></i> Muat ulang
           </button>
         </div>
@@ -819,7 +820,9 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
       {currentTab?.kind === 'ai-query' && <AiQuery context={moduleKey === 'ekonomi' ? 'ekonomi' : 'penduduk'} />}
 
-      {!['static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query'].includes(currentTab?.kind) && (
+      {currentTab?.kind === 'integrasi-panel' && <IntegrasiPanel />}
+
+      {!['static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel'].includes(currentTab?.kind) && (
         <>
           {statsData && <MetaStats meta={statsData} />}
 

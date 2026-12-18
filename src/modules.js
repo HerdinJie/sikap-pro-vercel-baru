@@ -75,6 +75,7 @@ const SEARCH = { key: 'search', label: 'Cari', type: 'text', placeholder: 'Kata 
 // Aksi workflow surat (whitelist di ApiHttp.gs: module.write).
 const _suratStatus = (r) => String(r.STATUS || '').toUpperCase()
 const AKSI_SURAT = {
+  editDraft: { kind: 'surat-edit', label: 'Edit Draft', icon: 'fas fa-edit', show: (r) => ['DRAFT', 'REVISI'].includes(_suratStatus(r)) },
   kirim: {
     label: 'Kirim ke Sekdes', icon: 'fas fa-paper-plane', module: 'submitSuratKeSekdes',
     confirm: 'Kirim draft ini ke Sekdes untuk diverifikasi?', payload: (r) => ({ id: r.ID }),
@@ -1747,7 +1748,7 @@ export const MODULES = {
     tabs: [
       { id: 'buat-surat', label: 'Buat Surat Baru', icon: 'fas fa-file-pen', kind: 'surat-builder' },
       tab('arsip-surat', 'Arsip Surat', 'fas fa-folder-open', 'surat', { columns: COLS.surat, filters: [SEARCH, { key: 'status_mode', label: 'Status', type: 'select', options: ['', 'DRAFT', 'REVISI', 'MENUNGGU_SEKDES', 'MENUNGGU_KADES', 'SELESAI'] }] }),
-      tab('draft-surat', 'Draft & Menunggu', 'fas fa-hourglass-half', 'surat', { columns: COLS.surat, fixedFilter: { status_mode: 'DRAFT' }, actions: [AKSI_SURAT.kirim] }),
+      tab('draft-surat', 'Draft & Menunggu', 'fas fa-hourglass-half', 'surat', { columns: COLS.surat, fixedFilter: { status_mode: 'DRAFT' }, actions: [AKSI_SURAT.editDraft, AKSI_SURAT.kirim] }),
       tab('antri-warga', 'Antri Surat Warga', 'fas fa-calendar-check', 'antriWarga', {
         filters: [{ key: 'status', label: 'Status', type: 'select', options: ['', 'Menunggu', 'Selesai', 'Batal'] }],
         actions: [

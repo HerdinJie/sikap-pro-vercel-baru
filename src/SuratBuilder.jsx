@@ -40,7 +40,7 @@ function Stepper({ step }) {
   )
 }
 
-export default function SuratBuilder() {
+export default function SuratBuilder({ editRow, onDone }) {
   const [step, setStep] = useState(1)
   const [kategori, setKategori] = useState('')
   const [templates, setTemplates] = useState([])
@@ -72,6 +72,26 @@ export default function SuratBuilder() {
       Object.values(timers.current).forEach(clearTimeout)
     }
   }, [])
+
+  useEffect(() => {
+    if (!editRow) return
+    let cancelled = false
+    let isi = {}
+    try { isi = JSON.parse(editRow.DATA_JSON || '{}') } catch (_e) { isi = {} }
+    api
+      .moduleRead('suratTplById', { kode: editRow.JENIS_SURAT })
+      .then((res) => {
+        if (cancelled) return
+        const d = res.result
+        if (!d) throw new Error('Template tidak ditemukan')
+        setDetail(d)
+        setKategori(String(d.kategori || '').toUpperCase())
+        setFormData(isi)
+        setStep(3)
+      })
+      .catch((e) => !cancelled && setError('Gagal memuat draft: ' + (e.message || e)))
+    return () => { cancelled = true }
+  }, [editRow])
 
   const byKategori = useMemo(
     () => templates.filter((t) => String(t.kategori || '').toUpperCase() === kategori),
@@ -169,6 +189,13 @@ export default function SuratBuilder() {
     setSubmitting(true)
     setError('')
     try {
+      if (editRow?.ID) {
+        const res = await api.moduleWrite('editSuratDraft', { id: editRow.ID, payload: formData })
+        const r = res.result || {}
+        if (r.success === false) throw new Error(r.message || 'Gagal memperbarui draft')
+        if (onDone) onDone(r.message || 'Draft surat diperbarui.')
+        return
+      }
       const res = await api.moduleWrite('generateSurat', { kode_surat: detail.kode, data: formData })
       setResult(res.result || {})
     } catch (e) {

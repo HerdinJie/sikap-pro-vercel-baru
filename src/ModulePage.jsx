@@ -298,6 +298,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [exporting, setExporting] = useState(false)
   const [spjRow, setSpjRow] = useState(null)
   const [rabRow, setRabRow] = useState(null)
+  const [suratEditRow, setSuratEditRow] = useState(null)
   const [programRow, setProgramRow] = useState(null)
   const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
@@ -443,6 +444,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'rab-items') {
       setRabRow(row)
+      return
+    }
+    if (a.kind === 'surat-edit') {
+      setSuratEditRow(row)
       return
     }
     if (a.kind === 'program') {
@@ -857,6 +862,27 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       )}
 
       {rabRow && <RabItems row={rabRow} onClose={() => setRabRow(null)} />}
+
+      {suratEditRow && (
+        <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setSuratEditRow(null)}>
+          <div className="modal-dialog" style={{ maxWidth: 1000, width: '96%' }}>
+            <div className="modal-header">
+              <h3>Edit Draft Surat</h3>
+              <button type="button" className="modal-close" onClick={() => setSuratEditRow(null)}>&times;</button>
+            </div>
+            <div className="modal-body">
+              <SuratBuilder
+                editRow={suratEditRow}
+                onDone={(msg) => {
+                  setSuratEditRow(null)
+                  setNotice({ type: 'ok', text: msg || 'Draft diperbarui.' })
+                  setReloadKey((k) => k + 1)
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {detailState && (
         <DetailModal

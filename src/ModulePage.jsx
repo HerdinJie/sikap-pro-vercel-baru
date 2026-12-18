@@ -22,6 +22,7 @@ import BackupPanel from './BackupPanel.jsx'
 import RabItems from './RabItems.jsx'
 import IntegrasiPanel from './IntegrasiPanel.jsx'
 import SKGenerator from './SKGenerator.jsx'
+import AncModal from './AncModal.jsx'
 import PetaBatas from './PetaBatas.jsx'
 import BukuTabungan from './BukuTabungan.jsx'
 import FotoAgenda from './FotoAgenda.jsx'
@@ -355,6 +356,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [anggotaRow, setAnggotaRow] = useState(null)
   const [ktpRow, setKtpRow] = useState(null)
   const [skOpen, setSkOpen] = useState(false)
+  const [ancRow, setAncRow] = useState(null)
   const [programRow, setProgramRow] = useState(null)
   const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
@@ -612,6 +614,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'sk-generator') {
       setSkOpen(true)
+      return
+    }
+    if (a.kind === 'anc') {
+      setAncRow(row)
       return
     }
     if (a.kind === 'program') {
@@ -1204,6 +1210,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {anggotaRow && <AnggotaKK row={anggotaRow} onClose={() => setAnggotaRow(null)} />}
 
       {ktpRow && <ScanKtp row={ktpRow} onClose={() => setKtpRow(null)} />}
+
+      {ancRow && <AncModal row={ancRow} onClose={() => setAncRow(null)} />}
 
       {skOpen && (
         <SKGenerator

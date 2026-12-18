@@ -2132,7 +2132,7 @@ export const MODULES = {
       tab('dash-trantibum', 'Laporan Trantibum', 'fas fa-shield-halved', 'posyanduTrantDash', { kind: 'stats', aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Trantibumlinmas', filter: { bidang: 'trantibumlinmas' } }] }),
       tab('balita', 'Data Balita', 'fas fa-baby', 'posyanduBalita', { filters: [SEARCH], actions: [{ kind: 'chart', label: 'Grafik Pertumbuhan', icon: 'fas fa-chart-line' }, AKSI_BALITA.edit, AKSI_BALITA.hapus], create: AKSI_BALITA.tambah }),
       tab('pengukuran', 'Pengukuran', 'fas fa-ruler-vertical', 'posyanduUkur', { filters: [SEARCH], actions: [AKSI_PENGUKURAN.edit, AKSI_PENGUKURAN.hapus], create: AKSI_PENGUKURAN.tambah }),
-      tab('ibuhamil', 'Ibu Hamil', 'fas fa-person-pregnant', 'posyanduHamil', { filters: [SEARCH], actions: [AKSI_IBU_HAMIL.edit, AKSI_IBU_HAMIL.hapus], create: AKSI_IBU_HAMIL.tambah }),
+      tab('ibuhamil', 'Ibu Hamil', 'fas fa-person-pregnant', 'posyanduHamil', { filters: [SEARCH], actions: [{ kind: 'anc', label: 'ANC', icon: 'fas fa-stethoscope' }, AKSI_IBU_HAMIL.edit, AKSI_IBU_HAMIL.hapus], create: AKSI_IBU_HAMIL.tambah }),
       tab('kejadian', 'Log Kejadian', 'fas fa-exclamation-triangle', 'posyanduKejadian', { filters: [SEARCH], actions: [AKSI_KEJADIAN.edit, AKSI_KEJADIAN.hapus], create: AKSI_KEJADIAN.tambah }),
       tab('poskamling', 'Pos Kamling', 'fas fa-shield-alt', 'posyanduKamling', { filters: [SEARCH], actions: [AKSI_POSKAMLING.edit, AKSI_POSKAMLING.hapus], create: AKSI_POSKAMLING.tambah }),
       tab('linmas', 'Anggota Linmas', 'fas fa-user-shield', 'posyanduLinmas', { filters: [SEARCH] }),

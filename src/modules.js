@@ -409,6 +409,22 @@ function sppPayload(v) {
     },
   }
 }
+const PIHAK_BA_FIELDS = [
+  { key: 'p1_nama', label: 'Pihak Pertama — Nama', required: true },
+  { key: 'p1_jabatan', label: 'Pihak Pertama — Jabatan' },
+  { key: 'p1_alamat', label: 'Pihak Pertama — Alamat', full: true },
+  { key: 'p2_nama', label: 'Pihak Kedua — Nama', required: true },
+  { key: 'p2_jabatan', label: 'Pihak Kedua — Jabatan' },
+  { key: 'p2_alamat', label: 'Pihak Kedua — Alamat', full: true },
+]
+const SPK_FIELDS = [
+  { key: 'peny_nama', label: 'Nama Penyedia / CV', required: true },
+  { key: 'peny_npwp', label: 'NPWP Penyedia' },
+  { key: 'peny_hari', label: 'Jangka Waktu (hari)', type: 'number', default: '30' },
+  { key: 'peny_alamat', label: 'Alamat Penyedia', full: true },
+  { key: 'tpk_nama', label: 'Nama Ketua TPK', required: true, full: true },
+]
+
 const AKSI_SPP = {
   detail: {
     kind: 'detail', label: 'Detail', icon: 'fas fa-eye', title: 'Detail SPP & SPJ',
@@ -1402,6 +1418,12 @@ export const MODULES = {
           { kind: 'pdf', label: 'PDF SPP', icon: 'fas fa-file-pdf', module: 'pdfSPP', confirm: 'Buat PDF SPP untuk baris ini?', payload: (r) => ({ id: r.ID }) },
           { kind: 'pdf', label: 'SPTB', icon: 'fas fa-file-invoice', module: 'pdfSPTB', confirm: 'Buat PDF SPTB?', payload: (r) => ({ id: r.ID }) },
           { kind: 'pdf', label: 'Kwitansi', icon: 'fas fa-receipt', module: 'pdfKwitansi', confirm: 'Buat PDF Kwitansi?', payload: (r) => ({ id: r.ID }) },
+          { kind: 'form', label: 'BAST', icon: 'fas fa-handshake', title: 'Cetak BAST', module: 'pdfBAST', fields: PIHAK_BA_FIELDS, openPdf: true,
+            payload: (v, r) => ({ id: r.ID, p1: { nama: v.p1_nama, jabatan: v.p1_jabatan, alamat: v.p1_alamat }, p2: { nama: v.p2_nama, jabatan: v.p2_jabatan, alamat: v.p2_alamat } }) },
+          { kind: 'form', label: 'BAHP', icon: 'fas fa-clipboard-check', title: 'Cetak BAHP', module: 'pdfBAHP', fields: PIHAK_BA_FIELDS, openPdf: true,
+            payload: (v, r) => ({ id: r.ID, p1: { nama: v.p1_nama, jabatan: v.p1_jabatan, alamat: v.p1_alamat }, p2: { nama: v.p2_nama, jabatan: v.p2_jabatan, alamat: v.p2_alamat } }) },
+          { kind: 'form', label: 'SPK', icon: 'fas fa-file-signature', title: 'Cetak SPK', module: 'pdfSPK', fields: SPK_FIELDS, openPdf: true,
+            payload: (v, r) => ({ id: r.ID, dataPenyedia: { nama: v.peny_nama, npwp: v.peny_npwp, alamat: v.peny_alamat, jangkaWaktu: v.peny_hari }, dataTPK: { nama: v.tpk_nama } }) },
           AKSI_SPP.ajukan, AKSI_SPP.verifikasi, AKSI_SPP.tolakVerif,
           AKSI_SPP.setujui, AKSI_SPP.tolakSetuju, AKSI_SPP.cairkan,
           AKSI_SPP.edit, AKSI_SPP.hapus,

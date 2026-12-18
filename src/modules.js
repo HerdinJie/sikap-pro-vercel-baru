@@ -1139,6 +1139,36 @@ const AKSI_SEJARAH = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusSejarah', confirm: (row) => `Hapus sejarah "${row.JUDUL || ''}"?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- BUMDes: Profil ----------------
+const PROFIL_BUMDES_FIELDS = [
+  { key: 'nama_bumdes', label: 'Nama BUMDes', required: true, full: true },
+  { key: 'badan_hukum', label: 'Badan Hukum', type: 'select', options: ['Belum', 'Sudah'] },
+  { key: 'no_sertifikat_bh', label: 'No. Sertifikat Badan Hukum' },
+  { key: 'tanggal_sertifikat_bh', label: 'Tanggal Sertifikat', type: 'date' },
+  { key: 'no_perdes_pendirian', label: 'No. Perdes Pendirian' },
+  { key: 'tanggal_perdes', label: 'Tanggal Perdes', type: 'date' },
+  { key: 'tahun_pendirian', label: 'Tahun Pendirian' },
+  { key: 'direktur', label: 'Direktur' },
+  { key: 'nik_direktur', label: 'NIK Direktur' },
+  { key: 'sekretaris', label: 'Sekretaris' },
+  { key: 'bendahara', label: 'Bendahara' },
+  { key: 'pengawas', label: 'Pengawas' },
+  { key: 'nilai_modal_awal', label: 'Nilai Modal Awal (Rp)', type: 'number' },
+  { key: 'total_penyertaan_kampung', label: 'Penyertaan Kampung (Rp)', type: 'number' },
+  { key: 'kontak', label: 'Kontak' },
+  { key: 'email', label: 'Email' },
+  { key: 'mitra_kerja_sama', label: 'Mitra Kerja Sama' },
+  { key: 'alamat_kantor', label: 'Alamat Kantor', full: true },
+  { key: 'visi', label: 'Visi', type: 'textarea', full: true },
+  { key: 'misi', label: 'Misi', type: 'textarea', full: true },
+  { key: 'link_perdes', label: 'Link Perdes', full: true },
+  { key: 'link_sertifikat_bh', label: 'Link Sertifikat BH', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_PROFIL_BUMDES = {
+  simpan: { kind: 'form', label: 'Simpan Profil', icon: 'fas fa-save', title: 'Profil BUMDes', module: 'simpanProfilBumdes', fields: PROFIL_BUMDES_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan Profil' },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1260,6 +1290,7 @@ export const MODULES = {
       tab('sejarah', 'Sejarah Kampung', 'fas fa-book-open', 'pemerintahanSejarah', { filters: [SEARCH], actions: [AKSI_SEJARAH.edit, AKSI_SEJARAH.hapus], create: AKSI_SEJARAH.tambah }),
       tab('lkd', 'Register LKD', 'fas fa-users-rectangle', 'registerLKD', { filters: [SEARCH], actions: [AKSI_LKD.edit, AKSI_LKD.hapus], create: AKSI_LKD.tambah }),
       tab('absensi', 'Absensi', 'fas fa-user-check', 'absensi', { filters: [SEARCH] }),
+      { id: 'absensi-harian', label: 'Input Absensi Harian', icon: 'fas fa-calendar-check', kind: 'absensi-harian' },
       tab('pengumuman', 'Pengumuman', 'fas fa-bullhorn', 'pengumuman', { filters: [SEARCH], actions: [AKSI_PENGUMUMAN.edit, AKSI_PENGUMUMAN.hapus], create: AKSI_PENGUMUMAN.tambah }),
     ],
   },
@@ -1480,6 +1511,7 @@ export const MODULES = {
       tab('ringkasan', 'Ringkasan & Tren', 'fas fa-chart-pie', 'bumdesDash', { kind: 'stats' }),
       tab('unit', 'Unit Usaha', 'fas fa-store', 'bumdesUnit', { filters: [SEARCH], actions: [AKSI_UNIT_BUMDES.edit, AKSI_UNIT_BUMDES.hapus], create: AKSI_UNIT_BUMDES.tambah }),
       { id: 'kasir', label: 'Kasir (POS)', icon: 'fas fa-cash-register', kind: 'pos' },
+      tab('profil', 'Profil BUMDes', 'fas fa-id-card', 'bumdesProfil', { actions: [AKSI_PROFIL_BUMDES.simpan], create: AKSI_PROFIL_BUMDES.simpan }),
       { id: 'riwayat-pos', label: 'Riwayat Kasir', icon: 'fas fa-receipt', kind: 'pos-riwayat' },
       tab('kas', 'Kas', 'fas fa-wallet', 'bumdesKas', { filters: [SEARCH], actions: [AKSI_KAS_BUMDES.edit, AKSI_KAS_BUMDES.hapus], create: AKSI_KAS_BUMDES.tambah }),
       tab('aset', 'Aset Tetap', 'fas fa-laptop-house', 'bumdesAset', { filters: [SEARCH], actions: [AKSI_ASET_TETAP_BUMDES.edit, AKSI_ASET_TETAP_BUMDES.hapus], create: AKSI_ASET_TETAP_BUMDES.tambah }),

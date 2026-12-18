@@ -1829,6 +1829,7 @@ export const MODULES = {
       tab('insight', 'Insight', 'fas fa-lightbulb', 'lapInsight', { kind: 'stats' }),
       tab('timemachine', 'Time Machine', 'fas fa-clock-rotate-left', 'lapTimeMachine', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('tren', 'Tren Multi-Tahun', 'fas fa-arrow-trend-up', 'lapTren', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      { id: 'report-builder', label: 'Report Builder', icon: 'fas fa-table-columns', kind: 'report-builder' },
     ],
   },
 

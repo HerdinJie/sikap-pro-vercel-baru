@@ -1,5 +1,15 @@
 import { useState } from 'react'
 
+
+function bacaFileDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader()
+    fr.onload = () => resolve(String(fr.result || ''))
+    fr.onerror = () => reject(new Error('Gagal membaca file'))
+    fr.readAsDataURL(file)
+  })
+}
+
 export default function FormModal({
   title,
   fields = [],
@@ -27,6 +37,7 @@ export default function FormModal({
     return v
   })
   const [localErr, setLocalErr] = useState('')
+  const [fileNote, setFileNote] = useState({})
 
   function setField(field, val) {
     setValues((s) => {
@@ -37,6 +48,23 @@ export default function FormModal({
       }
       return next
     })
+  }
+
+  async function pilihFile(f, file) {
+    if (!file) return
+    try {
+      const dataUrl = await bacaFileDataUrl(file)
+      const base64 = dataUrl.split(',')[1]
+      setValues((v) => {
+        const next = { ...v, [f.key]: base64 }
+        if (f.targets?.name) next[f.targets.name] = file.name
+        if (f.targets?.mime) next[f.targets.mime] = file.type || 'application/octet-stream'
+        return next
+      })
+      setFileNote((x) => ({ ...x, [f.key]: file.name }))
+    } catch (e) {
+      setFileNote((x) => ({ ...x, [f.key]: 'Gagal: ' + (e.message || e) }))
+    }
   }
 
   function submit() {
@@ -90,6 +118,18 @@ export default function FormModal({
                       return [...extra, ...opts].map((o) => <option key={o.value} value={o.value}>{o.label}</option>)
                     })()}
                   </select>
+                ) : f.type === 'file' ? (
+                  <div>
+                    <input
+                      type="file"
+                      accept={f.accept || ''}
+                      onChange={(e) => {
+                        pilihFile(f, e.target.files?.[0])
+                        e.target.value = ''
+                      }}
+                    />
+                    {fileNote[f.key] && <div className="muted" style={{ fontSize: '0.72rem' }}>{fileNote[f.key]}</div>}
+                  </div>
                 ) : f.type === 'textarea' ? (
                   <textarea
                     rows={f.rows || 3}

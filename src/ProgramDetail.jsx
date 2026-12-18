@@ -55,6 +55,18 @@ const FORM = {
       { key: 'keterangan', label: 'Keterangan', full: true },
     ],
   },
+  dokumen: {
+    title: 'Tambah Dokumentasi',
+    module: 'tambahDokumen',
+    submitLabel: 'Simpan Dokumen',
+    fields: [
+      { key: 'judul', label: 'Judul', required: true, full: true },
+      { key: 'kegiatan_id', label: 'Kegiatan', type: 'select', options: [] },
+      { key: 'url', label: 'Link Dokumen (opsional)', full: true },
+      { key: 'file_base', label: 'Atau unggah file (PDF/gambar)', type: 'file', accept: 'application/pdf,image/*', targets: { name: 'file_name', mime: 'mime' }, full: true },
+      { key: 'catatan', label: 'Catatan', type: 'textarea', full: true },
+    ],
+  },
   penerima: {
     title: 'Tambah Penerima Manfaat',
     module: 'tambahPenerima',
@@ -109,6 +121,7 @@ const HAPUS = {
   kegiatan: ['hapusKegiatan', 'kegiatan'],
   penerima: ['hapusPenerima', 'penerima'],
   termin: ['hapusTermin', 'termin'],
+  dokumen: ['hapusDokumen', 'dokumen'],
 }
 
 export default function ProgramDetail({ program, onClose, onChanged }) {
@@ -161,7 +174,7 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
   function bukaForm(type) {
     const cfg = FORM[type]
     let fields = cfg.fields
-    if (type === 'penerima') {
+    if (type === 'penerima' || type === 'dokumen') {
       const opsi = lists.kegiatan.map((k) => ({ value: k.ID, label: k.NAMA_KEGIATAN || k.ID }))
       fields = fields.map((f) => (f.key === 'kegiatan_id' ? { ...f, options: opsi } : f))
     }
@@ -241,13 +254,11 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
             ))}
           </div>
 
-          {tab !== 'dokumen' && (
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
-              <button className="btn btn-primary" type="button" onClick={() => bukaForm(tab)}>
-                <i className="fas fa-plus"></i> Tambah
-              </button>
-            </div>
-          )}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
+            <button className="btn btn-primary" type="button" onClick={() => bukaForm(tab)}>
+              <i className="fas fa-plus"></i> Tambah
+            </button>
+          </div>
 
           {loading ? (
             <div className="skeleton skeleton-card"></div>

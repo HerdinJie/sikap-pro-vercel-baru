@@ -4,6 +4,8 @@ import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
 import ModulePage from './ModulePage.jsx'
 import PublikPage from './PublikPage.jsx'
 import WargaPage from './WargaPage.jsx'
+import DisplayTV from './DisplayTV.jsx'
+import DashboardTV from './DashboardTV.jsx'
 
 function BarChart({ data, title, limit = 8 }) {
   const entries = Object.entries(data || {}).slice(0, limit)
@@ -623,6 +625,12 @@ export default function App() {
   }
 
   if (!user) {
+    if (hash.indexOf('#/display') === 0) {
+      return <DisplayTV />
+    }
+    if (hash.indexOf('#/tv') === 0) {
+      return <DashboardTV />
+    }
     if (hash.indexOf('#/warga') === 0) {
       return <WargaPage onMasuk={() => { window.location.hash = '' }} />
     }

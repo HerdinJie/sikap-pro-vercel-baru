@@ -37,6 +37,18 @@ import { confirmDialog } from './ui.jsx'
 import RekonsiliasiPanel from './RekonsiliasiPanel.jsx'
 
 // ------------------------------------------------------------
+// Filter awal: tahun/bulan otomatis terisi periode berjalan bila tab memilikinya.
+function defaultFilter(t) {
+  const now = new Date()
+  const punya = (k) => !!(t?.filters || []).some((f) => f.key === k)
+  return {
+    page: 1,
+    limit: 25,
+    ...(punya('tahun') ? { tahun: now.getFullYear() } : {}),
+    ...(punya('bulan') ? { bulan: now.getMonth() + 1 } : {}),
+  }
+}
+
 // Normalisasi bentuk respons backend (array / {data} / {table})
 // ------------------------------------------------------------
 function normalize(result) {
@@ -330,7 +342,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const def = MODULES[moduleKey] || { tabs: [] }
   const tabs = def.tabs || []
   const [activeTab, setActiveTab] = useState(tabs[0]?.id || '')
-  const [filter, setFilter] = useState({ page: 1, limit: 25 })
+  const [filter, setFilter] = useState(() => defaultFilter(tabs[0]))
   const [searchText, setSearchText] = useState('')
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -378,7 +390,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
   useEffect(() => {
     setActiveTab(tabs[0]?.id || '')
-    setFilter({ page: 1, limit: 25 })
+    setFilter(defaultFilter(tabs[0]))
     setSearchText('')
     setData(null)
     setError('')
@@ -861,7 +873,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
               className={`tab-grup-item ${grupAktif?.id === g.id ? 'active' : ''}`}
               onClick={() => {
                 setActiveTab(g.ids[0])
-                setFilter({ page: 1, limit: 25 })
+                setFilter(defaultFilter(tabs.find((x) => x.id === g.ids[0])))
                 setSearchText('')
                 setData(null)
                 setError('')
@@ -886,7 +898,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                 className={`sub-tab ${activeTab === t.id ? 'active' : ''}`}
                 onClick={() => {
                   setActiveTab(t.id)
-                  setFilter({ page: 1, limit: 25 })
+                  setFilter(defaultFilter(t))
                   setSearchText('')
                   setData(null)
                   setError('')

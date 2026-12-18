@@ -2206,8 +2206,7 @@ export const MODULES = {
   // ---------------- Pembangunan ----------------
   pembangunan: {
     tabs: [
-      tab('ai-insight', 'AI Insight Proyek', 'fas fa-robot', 'pembangunanAI', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
-      tab('data', 'Data Pembangunan', 'fas fa-hard-hat', 'pembangunan', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_PEMBANGUNAN.edit, AKSI_PEMBANGUNAN.hapus], create: AKSI_PEMBANGUNAN.tambah }),
+      tab('data', 'Data Pembangunan', 'fas fa-hard-hat', 'pembangunan', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_PEMBANGUNAN.edit, AKSI_PEMBANGUNAN.hapus], create: AKSI_PEMBANGUNAN.tambah, aiPanels: [{ module: 'pembangunanAI', label: 'AI Insight Proyek' }] }),
     ],
   },
 
@@ -2224,7 +2223,7 @@ export const MODULES = {
   // ---------------- BUMDes ----------------
   bumdes: {
     tabs: [
-      tab('ringkasan', 'Ringkasan & Tren', 'fas fa-chart-pie', 'bumdesDash', { kind: 'stats' }),
+      tab('ringkasan', 'Ringkasan & Tren', 'fas fa-chart-pie', 'bumdesDash', { kind: 'stats', aiPanels: [{ module: 'bumdesRestock', label: 'AI Smart Restock' }] }),
       tab('unit', 'Unit Usaha', 'fas fa-store', 'bumdesUnit', { filters: [SEARCH], actions: [AKSI_UNIT_BUMDES.edit, AKSI_UNIT_BUMDES.hapus], create: AKSI_UNIT_BUMDES.tambah }),
       { id: 'kasir', label: 'Kasir (POS)', icon: 'fas fa-cash-register', kind: 'pos' },
       tab('profil', 'Profil BUMDes', 'fas fa-id-card', 'bumdesProfil', { actions: [AKSI_PROFIL_BUMDES.simpan], create: AKSI_PROFIL_BUMDES.simpan }),
@@ -2236,7 +2235,6 @@ export const MODULES = {
       tab('sak-laba-rugi', 'Laba Rugi', 'fas fa-file-invoice-dollar', 'sakLabaRugi', { kind: 'stats', filters: [{ key: 'unitId', label: 'Unit ID', type: 'text' }, { key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('sak-neraca', 'Neraca', 'fas fa-scale-balanced', 'sakNeraca', { kind: 'stats', filters: [{ key: 'unitId', label: 'Unit ID', type: 'text' }, { key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('sak-ekuitas', 'Perubahan Ekuitas', 'fas fa-chart-line', 'sakEkuitas', { kind: 'stats', filters: [{ key: 'unitId', label: 'Unit ID', type: 'text' }, { key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
-      tab('restock-ai', 'AI Smart Restock', 'fas fa-boxes-packing', 'bumdesRestock', { kind: 'stats' }),
       tab('sak-arus-kas', 'Arus Kas', 'fas fa-water', 'sakArusKas', { kind: 'stats', filters: [{ key: 'unitId', label: 'Unit ID', type: 'text' }, { key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
     ],
   },
@@ -2280,9 +2278,8 @@ export const MODULES = {
   // ---------------- SDGs ----------------
   sdgs: {
     tabs: [
-      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'sdgsRingkas', { kind: 'stats' }),
+      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'sdgsRingkas', { kind: 'stats', aiPanels: [{ module: 'sdgsAdvisor', label: 'AI Policy Advisor' }] }),
 
-      tab('ai-advisor', 'AI Policy Advisor', 'fas fa-robot', 'sdgsAdvisor', { kind: 'stats' }),
       tab('goal1', 'Goal 1 · Tanpa Kemiskinan', 'fas fa-hand-holding-heart', 'sdgsGoal1', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
       tab('goal2', 'Goal 2 · Tanpa Kelaparan', 'fas fa-utensils', 'sdgsGoal2', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
       tab('goal3', 'Goal 3 · Kehidupan Sehat', 'fas fa-heart-pulse', 'sdgsGoal3', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),

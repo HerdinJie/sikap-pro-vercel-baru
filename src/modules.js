@@ -345,6 +345,56 @@ const AKSI_APB = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAPB', confirm: (row) => `Hapus pagu ${row.KODE_REKENING || ''} - ${row.URAIAN_KEGIATAN || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Keuangan: SPP & SPJ ----------------
+const SPP_FIELDS = [
+  { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
+  { key: 'jenis_spp', label: 'Jenis SPP', type: 'select', options: ['Definitif', 'Panjar'] },
+  { key: 'kode_rekening', label: 'Kode Rekening (APBKam)', type: 'select', options: [], required: true, full: true },
+  { key: 'uraian', label: 'Uraian Kegiatan', required: true, full: true },
+  { key: 'nominal', label: 'Bruto / Total Nota (Rp)', type: 'number', required: true },
+  { key: 'penerima', label: 'Penerima' },
+  { key: 'sumber_dana', label: 'Sumber Dana', type: 'select', options: [] },
+  { key: 'link_bukti', label: 'Link Bukti (Nota/Invoice)', full: true },
+  { key: 'kena_ppn', label: 'Kena PPN 11%', type: 'checkbox' },
+  { key: 'kena_pph22', label: 'Kena PPh 22', type: 'checkbox' },
+  { key: 'kena_pph23', label: 'Kena PPh 23', type: 'checkbox' },
+  { key: 'punya_npwp', label: 'Punya NPWP', type: 'checkbox', default: true },
+]
+const _sppStatus = (r) => String(r.STATUS || '').toUpperCase()
+function sppPayload(v) {
+  const tahun = v.tanggal ? new Date(v.tanggal).getFullYear() : new Date().getFullYear()
+  return {
+    data: {
+      tahun,
+      tanggal: v.tanggal,
+      jenis_spp: v.jenis_spp,
+      kode_rekening: v.kode_rekening,
+      uraian: v.uraian,
+      nominal: v.nominal,
+      penerima: v.penerima,
+      sumber_dana: v.sumber_dana,
+      link_bukti: v.link_bukti,
+      kena_ppn: !!v.kena_ppn,
+      kena_pph22: !!v.kena_pph22,
+      kena_pph23: !!v.kena_pph23,
+      punya_npwp: !!v.punya_npwp,
+      is_inklusif: true,
+      items: [],
+    },
+  }
+}
+const AKSI_SPP = {
+  tambah: { kind: 'form', label: 'Buat SPP', title: 'Buat SPP Baru', module: 'tambahSPP', fields: SPP_FIELDS, prepare: muatOpsiKeuangan, payload: sppPayload, submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit SPP', module: 'editSPP', fields: SPP_FIELDS, prepare: muatOpsiKeuangan, payload: (v, row) => ({ id: row.ID, ...sppPayload(v) }), submitLabel: 'Update', show: (r) => ['DRAFT', 'DITOLAK'].includes(_sppStatus(r)) },
+  ajukan: { kind: 'module', label: 'Ajukan ke Sekdes', icon: 'fas fa-paper-plane', module: 'ajukanSPP', confirm: 'Ajukan SPP ini ke Sekdes?', payload: (r) => ({ id: r.ID }), show: (r) => _sppStatus(r) === 'DRAFT' },
+  verifikasi: { kind: 'module', label: 'Verifikasi (Sekdes)', icon: 'fas fa-check', module: 'verifikasiSPP', confirm: 'Verifikasi SPP ini?', payload: (r) => ({ id: r.ID, status: 'Diverifikasi', catatan: '' }), show: (r) => _sppStatus(r) === 'DIAJUKAN' },
+  tolakVerif: { kind: 'module', label: 'Tolak (Sekdes)', icon: 'fas fa-times', module: 'verifikasiSPP', ask: 'Alasan penolakan:', payload: (r) => ({ id: r.ID, status: 'Ditolak' }), show: (r) => _sppStatus(r) === 'DIAJUKAN' },
+  setujui: { kind: 'module', label: 'Setujui (Kades)', icon: 'fas fa-stamp', module: 'setujuiSPP', confirm: 'Setujui SPP ini sebagai Kepala Kampung?', payload: (r) => ({ id: r.ID, status: 'Disetujui', catatan: '' }), show: (r) => _sppStatus(r) === 'DIVERIFIKASI' },
+  tolakSetuju: { kind: 'module', label: 'Tolak (Kades)', icon: 'fas fa-times', module: 'setujuiSPP', ask: 'Alasan penolakan:', payload: (r) => ({ id: r.ID, status: 'Ditolak' }), show: (r) => _sppStatus(r) === 'DIVERIFIKASI' },
+  cairkan: { kind: 'module', label: 'Cairkan', icon: 'fas fa-money-bill-wave', module: 'cairkanSPP', confirm: 'Cairkan SPP ini? Transaksi BKU akan otomatis dibuat.', payload: (r) => ({ id: r.ID }), show: (r) => _sppStatus(r) === 'DISETUJUI' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusSPP', confirm: (row) => `Hapus SPP ${row.NO_SPP || ''}?`, payload: (row) => ({ id: row.ID }), show: (r) => ['DRAFT', 'DITOLAK'].includes(_sppStatus(r)) },
+}
+
 const COLS = {
   penduduk: [
     ['NIK', 'NIK'],
@@ -473,6 +523,28 @@ export const MODULES = {
         create: AKSI_APB.tambah,
       }),
       { id: 'rak', label: 'RAK', icon: 'fas fa-calendar-alt', kind: 'rak-editor' },
+      tab('spp', 'SPP & SPJ', 'fas fa-file-signature', 'spp', {
+        columns: [
+          ['NO_SPP', 'No SPP'],
+          ['TANGGAL', 'Tanggal'],
+          ['URAIAN', 'Uraian'],
+          ['NOMINAL', 'Nominal'],
+          ['STATUS', 'Status'],
+          ['PENERIMA', 'Penerima'],
+        ],
+        filters: [
+          SEARCH,
+          { key: 'tahun', label: 'Tahun', type: 'number' },
+          { key: 'status', label: 'Status', type: 'select', options: ['', 'Draft', 'Diajukan', 'Diverifikasi', 'Disetujui', 'Dicairkan', 'Ditolak'] },
+        ],
+        stats: { module: 'sppStats', filterKey: 'tahun' },
+        actions: [
+          AKSI_SPP.ajukan, AKSI_SPP.verifikasi, AKSI_SPP.tolakVerif,
+          AKSI_SPP.setujui, AKSI_SPP.tolakSetuju, AKSI_SPP.cairkan,
+          AKSI_SPP.edit, AKSI_SPP.hapus,
+        ],
+        create: AKSI_SPP.tambah,
+      }),
     ],
   },
 

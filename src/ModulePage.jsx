@@ -154,6 +154,7 @@ export default function ModulePage({ moduleKey }) {
   const [notice, setNotice] = useState(null)
   const [busyId, setBusyId] = useState('')
   const [formState, setFormState] = useState(null)
+  const [statsData, setStatsData] = useState(null)
   const reqId = useRef(0)
 
   const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0]
@@ -208,6 +209,27 @@ export default function ModulePage({ moduleKey }) {
       .finally(() => {
         if (id === reqId.current) setLoading(false)
       })
+  }, [moduleKey, activeTab, filter, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const cfg = currentTab?.stats
+    if (!cfg) {
+      setStatsData(null)
+      return
+    }
+    let cancelled = false
+    const payload = cfg.filterKey ? { [cfg.filterKey]: filter[cfg.filterKey] } : {}
+    api
+      .moduleRead(cfg.module, payload)
+      .then((res) => {
+        if (!cancelled) setStatsData(res?.result || null)
+      })
+      .catch(() => {
+        if (!cancelled) setStatsData(null)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [moduleKey, activeTab, filter, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const normalized = useMemo(() => normalize(data), [data])
@@ -365,6 +387,8 @@ export default function ModulePage({ moduleKey }) {
 
       {!['static', 'map', 'surat-builder', 'rak-editor'].includes(currentTab?.kind) && (
         <>
+          {statsData && <MetaStats meta={statsData} />}
+
           {currentTab?.filters && (
             <div className="filter-bar">
               {currentTab.filters.map((f) => (

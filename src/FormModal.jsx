@@ -65,7 +65,16 @@ export default function FormModal({
                   {f.label || f.key}
                   {f.required && <span style={{ color: 'var(--danger)' }}> *</span>}
                 </label>
-                {f.type === 'select' ? (
+                {f.type === 'checkbox' ? (
+                  <label className="checkbox-field">
+                    <input
+                      type="checkbox"
+                      checked={values[f.key] === true || values[f.key] === 'true' || values[f.key] === 'TRUE'}
+                      onChange={(e) => set(f.key, e.target.checked)}
+                    />
+                    <span>{f.checkboxLabel || 'Ya'}</span>
+                  </label>
+                ) : f.type === 'select' ? (
                   <select value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)}>
                     {(() => {
                       const opts = (f.options || []).map((o) => (typeof o === 'string' ? { value: o, label: o } : o))

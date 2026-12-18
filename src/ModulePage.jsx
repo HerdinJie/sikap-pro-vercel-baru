@@ -435,6 +435,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       const next = {}
       panels.forEach((pnl, i) => {
         if (hasil[i].status === 'fulfilled') next[pnl.module] = hasil[i].value?.result
+        else next[pnl.module] = { success: false, message: hasil[i].reason?.message || 'Gagal memuat analisis AI.' }
       })
       setPanelData(next)
     })
@@ -930,6 +931,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                 ) : (
                   (() => {
                     const n = normalize(v)
+                    if (n.meta && n.meta.success === false) return <p className="err" style={{ margin: 0 }}>{String(n.meta.message || 'Gagal memuat analisis AI.')}</p>
                     if (n.meta) return <MetaStats meta={n.meta} />
                     return <p className="muted" style={{ margin: 0 }}>Tidak ada analisis.</p>
                   })()

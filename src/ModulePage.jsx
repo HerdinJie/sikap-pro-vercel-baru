@@ -561,6 +561,27 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       setQrState({ title: a.title || a.label, url: a.url(row) })
       return
     }
+    if (a.kind === 'doc-private') {
+      setBusyId(id)
+      setNotice(null)
+      try {
+        const res = await api.moduleRead('dokumenPenduduk', { fileId: a.fileId(row) })
+        const r = res.result || {}
+        if (r.success === false) throw new Error(r.message || 'Dokumen tidak dapat dibuka')
+        if (!r.base64) throw new Error('Dokumen kosong')
+        const bin = atob(r.base64)
+        const arr = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i)
+        const url = URL.createObjectURL(new Blob([arr], { type: r.mime || 'application/pdf' }))
+        window.open(url, '_blank')
+        setTimeout(() => URL.revokeObjectURL(url), 120000)
+      } catch (e) {
+        setNotice({ type: 'err', text: 'Buka dokumen gagal: ' + (e.message || e) })
+      } finally {
+        setBusyId('')
+      }
+      return
+    }
     if (a.kind === 'open') {
       const url = a.url(row)
       if (url) window.open(url, '_blank', 'noopener')

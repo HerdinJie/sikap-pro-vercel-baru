@@ -2080,7 +2080,11 @@ export const MODULES = {
       tab('data-penduduk', 'Data Penduduk', 'fas fa-users', 'penduduk', {
         columns: COLS.penduduk,
         filters: [SEARCH, { key: 'rt', label: 'RT', type: 'text' }, { key: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['', 'Laki-laki', 'Perempuan'] }],
-        actions: [{ kind: 'scan-ktp', label: 'Scan KTP', icon: 'fas fa-id-card' }, AKSI_PENDUDUK.detail, AKSI_PENDUDUK.edit, AKSI_PENDUDUK.hapus],
+        actions: [
+          { kind: 'scan-ktp', label: 'Scan KTP', icon: 'fas fa-id-card' },
+          { kind: 'doc-private', label: 'Buka KTP', icon: 'fas fa-id-card-clip', fileId: (r) => String(r.LINK_KTP || '').match(/[-\w]{25,}/)?.[0] || '', show: (r) => !!(String(r.LINK_KTP || '').match(/[-\w]{25,}/)) },
+          { kind: 'doc-private', label: 'Buka KK', icon: 'fas fa-file-lines', fileId: (r) => String(r.LINK_KK || '').match(/[-\w]{25,}/)?.[0] || '', show: (r) => !!(String(r.LINK_KK || '').match(/[-\w]{25,}/)) },
+          AKSI_PENDUDUK.detail, AKSI_PENDUDUK.edit, AKSI_PENDUDUK.hapus],
         create: AKSI_PENDUDUK.tambah,
       }),
     ],

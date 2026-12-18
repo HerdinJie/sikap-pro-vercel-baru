@@ -97,6 +97,9 @@ export default function WargaPage({ onMasuk }) {
   const [pengForm, setPengForm] = useState({ subjek: '', jenis: 'Infrastruktur', isi: '' })
   const [antriForm, setAntriForm] = useState({ kode_surat: '', tanggal: '', catatan: '' })
   const lastAktivitas = useRef(Date.now())
+  const [chat, setChat] = useState([])
+  const [chatInput, setChatInput] = useState('')
+  const [chatBusy, setChatBusy] = useState(false)
 
   function simpanSesi(s) {
     setSesi(s)
@@ -260,6 +263,24 @@ export default function WargaPage({ onMasuk }) {
     }
   }
 
+  async function kirimChat() {
+    const q = chatInput.trim()
+    if (!q || chatBusy) return
+    setChat((c) => [...c, { from: 'user', text: q }])
+    setChatInput('')
+    setChatBusy(true)
+    try {
+      const res = await api.wargaRead('chatbot', sesi.token, { question: q })
+      const r = res.result || {}
+      const answer = r.answer || r.message || '(tidak ada jawaban)'
+      setChat((c) => [...c, { from: 'ai', text: String(answer) }])
+    } catch (e) {
+      setChat((c) => [...c, { from: 'ai', text: 'Gagal: ' + (e.message || e) }])
+    } finally {
+      setChatBusy(false)
+    }
+  }
+
   const judul = MENU.find((m) => m.id === view)?.label || ''
 
   return (
@@ -335,6 +356,28 @@ export default function WargaPage({ onMasuk }) {
                   <span>{m.label}</span>
                 </button>
               ))}
+            </div>
+
+            <div className="card warga-chat">
+              <h3><i className="fas fa-robot"></i> Asisten Data Kampung</h3>
+              <div className="warga-chat-body">
+                {!chat.length && <p className="muted" style={{ fontSize: '0.82rem' }}>Tanya data kampung: jumlah penduduk, stunting, saldo kas, dan lainnya.</p>}
+                {chat.map((m, i) => (
+                  <div key={i} className={`chat-bubble ${m.from}`}>{m.text}</div>
+                ))}
+                {chatBusy && <div className="chat-bubble ai"><i className="fas fa-spinner fa-spin"></i></div>}
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && kirimChat()}
+                  placeholder="Tulis pertanyaan…"
+                />
+                <button className="btn btn-primary" type="button" onClick={kirimChat} disabled={chatBusy || !chatInput.trim()}>
+                  <i className="fas fa-paper-plane"></i>
+                </button>
+              </div>
             </div>
           </>
         ) : (

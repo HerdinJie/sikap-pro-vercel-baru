@@ -9,6 +9,8 @@ const TABS = [
   { id: 'indikator', label: 'Indikator', icon: 'fas fa-bullseye' },
   { id: 'kegiatan', label: 'Kegiatan & Anggaran', icon: 'fas fa-list-check' },
   { id: 'penerima', label: 'Penerima Manfaat', icon: 'fas fa-users' },
+  { id: 'termin', label: 'Termin Dana', icon: 'fas fa-money-check' },
+  { id: 'dokumen', label: 'Dokumentasi', icon: 'fas fa-images' },
 ]
 
 const FORM = {
@@ -38,6 +40,18 @@ const FORM = {
       { key: 'rt', label: 'RT' },
       { key: 'anggaran_rencana', label: 'Anggaran Rencana (Rp)', type: 'number' },
       { key: 'realisasi', label: 'Realisasi (Rp)', type: 'number' },
+      { key: 'keterangan', label: 'Keterangan', full: true },
+    ],
+  },
+  termin: {
+    title: 'Tambah Termin Dana',
+    module: 'tambahTermin',
+    submitLabel: 'Simpan Termin',
+    fields: [
+      { key: 'termin_ke', label: 'Termin Ke', type: 'number', required: true },
+      { key: 'status', label: 'Status', type: 'select', options: ['Rencana', 'Cair'] },
+      { key: 'tanggal', label: 'Tanggal', type: 'date' },
+      { key: 'nominal', label: 'Nominal (Rp)', type: 'number', required: true },
       { key: 'keterangan', label: 'Keterangan', full: true },
     ],
   },
@@ -76,12 +90,25 @@ const KOLS = {
     ['RT', 'RT'],
     ['MANFAAT', 'Manfaat'],
   ],
+  termin: [
+    ['TERMIN_KE', 'Termin'],
+    ['STATUS', 'Status'],
+    ['TANGGAL', 'Tanggal'],
+    ['NOMINAL', 'Nominal'],
+  ],
+  dokumen: [
+    ['JUDUL', 'Judul'],
+    ['URL', 'URL'],
+    ['KETERANGAN', 'Keterangan'],
+    ['WAKTU_ENTRI', 'Waktu'],
+  ],
 }
 
 const HAPUS = {
   indikator: ['hapusIndikator', 'indikator'],
   kegiatan: ['hapusKegiatan', 'kegiatan'],
   penerima: ['hapusPenerima', 'penerima'],
+  termin: ['hapusTermin', 'termin'],
 }
 
 export default function ProgramDetail({ program, onClose, onChanged }) {
@@ -106,14 +133,18 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
         api.moduleRead('kegiatanProgram', { programId: id }),
         api.moduleRead('penerimaProgram', { programId: id }),
       ])
+      let det = null
       if (d.status === 'fulfilled') {
         const r = d.value.result
-        setDetail(r?.data || r || null)
+        det = r?.data || r || null
+        setDetail(det)
       }
       setLists({
         indikator: i.status === 'fulfilled' ? asArray(i.value.result) : [],
         kegiatan: k.status === 'fulfilled' ? asArray(k.value.result) : [],
         penerima: p.status === 'fulfilled' ? asArray(p.value.result) : [],
+        termin: Array.isArray(det?.termin) ? det.termin : [],
+        dokumen: Array.isArray(det?.dokumen) ? det.dokumen : [],
       })
       const gagal = [d, i, k, p].find((x) => x.status === 'rejected')
       if (gagal) setError(gagal.reason?.message || String(gagal.reason))
@@ -210,11 +241,13 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
             ))}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
-            <button className="btn btn-primary" type="button" onClick={() => bukaForm(tab)}>
-              <i className="fas fa-plus"></i> Tambah
-            </button>
-          </div>
+          {tab !== 'dokumen' && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
+              <button className="btn btn-primary" type="button" onClick={() => bukaForm(tab)}>
+                <i className="fas fa-plus"></i> Tambah
+              </button>
+            </div>
+          )}
 
           {loading ? (
             <div className="skeleton skeleton-card"></div>

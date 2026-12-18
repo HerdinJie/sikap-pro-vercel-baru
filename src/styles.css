@@ -1749,3 +1749,33 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 .stat-card { min-width: 0; }
 .tpl-card-title, .setting-label strong { overflow-wrap: anywhere; }
 .data-table td .badge-soft { white-space: nowrap; }
+
+/* Pratinjau kartu nasabah */
+.kartu-preview {
+  background: linear-gradient(135deg, #1E3A5F 0%, #2A4A6F 100%);
+  color: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  aspect-ratio: 85.6 / 54;
+  max-width: 420px;
+  position: relative;
+  overflow: hidden;
+}
+.kartu-preview::after {
+  content: ''; position: absolute; right: -30px; top: -30px; width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(201, 162, 39, 0.18);
+}
+.kartu-preview-head strong { display: block; font-size: 1.05rem; margin: 4px 0 2px; }
+.kartu-preview-qr {
+  width: 96px; height: 96px; background: #fff; border-radius: 8px; padding: 5px;
+  align-self: center; display: grid; place-items: center; position: relative; z-index: 1;
+}
+.kartu-preview-foot {
+  grid-column: 1 / -1;
+  display: flex; justify-content: space-between; align-items: flex-end;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  padding-top: 8px;
+}

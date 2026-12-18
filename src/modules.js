@@ -2290,7 +2290,7 @@ export const MODULES = {
   banksampah: {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'sampahDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
-      tab('nasabah', 'Nasabah', 'fas fa-users', 'sampahNasabah', { filters: [SEARCH], actions: [{ kind: 'buku-tabungan', label: 'Buku Tabungan', icon: 'fas fa-book' }, AKSI_NASABAH.edit, AKSI_NASABAH.hapus], create: AKSI_NASABAH.tambah }),
+      tab('nasabah', 'Nasabah', 'fas fa-users', 'sampahNasabah', { filters: [SEARCH], actions: [{ kind: 'buku-tabungan', label: 'Buku Tabungan', icon: 'fas fa-book' }, { kind: 'kartu-nasabah', label: 'Kartu Nasabah', icon: 'fas fa-id-card' }, AKSI_NASABAH.edit, AKSI_NASABAH.hapus], create: AKSI_NASABAH.tambah }),
       tab('setoran', 'Setoran', 'fas fa-recycle', 'sampahSetoran', { filters: [SEARCH], actions: [AKSI_SETORAN.edit, AKSI_SETORAN.hapus], create: AKSI_SETORAN.tambah }),
       tab('penarikan', 'Penarikan', 'fas fa-hand-holding-usd', 'sampahPenarikan', { filters: [SEARCH], actions: [AKSI_PENARIKAN.edit, AKSI_PENARIKAN.hapus], create: AKSI_PENARIKAN.tambah }),
       tab('kas', 'Kas Bank Sampah', 'fas fa-wallet', 'sampahKas', { filters: [SEARCH], actions: [AKSI_KAS_SAMPAH.edit, AKSI_KAS_SAMPAH.hapus], create: AKSI_KAS_SAMPAH.tambah }),

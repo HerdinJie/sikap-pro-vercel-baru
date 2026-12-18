@@ -24,6 +24,7 @@ import IntegrasiPanel from './IntegrasiPanel.jsx'
 import SKGenerator from './SKGenerator.jsx'
 import AncModal from './AncModal.jsx'
 import SdidtkModal from './SdidtkModal.jsx'
+import KartuNasabah from './KartuNasabah.jsx'
 import PetaBatas from './PetaBatas.jsx'
 import BukuTabungan from './BukuTabungan.jsx'
 import FotoAgenda from './FotoAgenda.jsx'
@@ -371,6 +372,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [skOpen, setSkOpen] = useState(false)
   const [ancRow, setAncRow] = useState(null)
   const [sdidtkRow, setSdidtkRow] = useState(null)
+  const [kartuRow, setKartuRow] = useState(null)
   const [programRow, setProgramRow] = useState(null)
   const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
@@ -636,6 +638,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'sdidtk') {
       setSdidtkRow(row)
+      return
+    }
+    if (a.kind === 'kartu-nasabah') {
+      setKartuRow(row)
       return
     }
     if (a.kind === 'program') {
@@ -1235,6 +1241,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {ancRow && <AncModal row={ancRow} onClose={() => setAncRow(null)} />}
 
       {sdidtkRow && <SdidtkModal row={sdidtkRow} onClose={() => setSdidtkRow(null)} />}
+
+      {kartuRow && <KartuNasabah row={kartuRow} onClose={() => setKartuRow(null)} />}
 
       {skOpen && (
         <SKGenerator

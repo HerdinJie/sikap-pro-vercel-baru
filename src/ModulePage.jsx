@@ -227,6 +227,23 @@ function SettingsView({ result, onReload }) {
   )
 }
 
+// Muat SheetJS sekali saja (CDN), dipakai ekspor Excel semua modul.
+function muatXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX)
+  if (window._xlsxPromise) return window._xlsxPromise
+  window._xlsxPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script')
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
+    s.onload = () => resolve(window.XLSX)
+    s.onerror = () => {
+      window._xlsxPromise = null
+      reject(new Error('Gagal memuat library Excel (butuh koneksi internet).'))
+    }
+    document.head.appendChild(s)
+  })
+  return window._xlsxPromise
+}
+
 // ------------------------------------------------------------
 // Komponen utama
 // ------------------------------------------------------------
@@ -245,6 +262,7 @@ export default function ModulePage({ moduleKey }) {
   const [formState, setFormState] = useState(null)
   const [statsData, setStatsData] = useState(null)
   const [detailState, setDetailState] = useState(null)
+  const [exporting, setExporting] = useState(false)
   const [spjRow, setSpjRow] = useState(null)
   const [programRow, setProgramRow] = useState(null)
   const reqId = useRef(0)
@@ -438,6 +456,40 @@ export default function ModulePage({ moduleKey }) {
     }
   }
 
+  const bisaEkspor =
+    currentTab?.read?.module &&
+    !['settings', 'static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat'].includes(currentTab?.kind)
+
+  async function eksporExcel() {
+    if (!currentTab?.read?.module) return
+    setExporting(true)
+    setNotice(null)
+    try {
+      const payload = { ...(currentTab.fixedFilter || {}), ...filter, page: 1, limit: 5000 }
+      if (!currentTab.filters) delete payload.search
+      if (!currentTab.filters?.some((f) => f.key === 'tahun')) delete payload.tahun
+      if (!currentTab.filters?.some((f) => f.key === 'bulan')) delete payload.bulan
+
+      const res = await api.moduleRead(currentTab.read.module, payload)
+      const n = normalize(res?.result)
+      const rows = n.rows.length ? n.rows : normalized.rows
+      if (!rows.length) throw new Error('Tidak ada data untuk diekspor pada filter ini.')
+
+      const XLSX = await muatXLSX()
+      const cols = (columns.length ? columns : Object.keys(rows[0]).map((k) => [k, k])).filter(([k]) => k !== '__aksi')
+      const aoa = [cols.map(([, label]) => label), ...rows.map((r) => cols.map(([k]) => r[k] ?? ''))]
+      const ws = XLSX.utils.aoa_to_sheet(aoa)
+      const wb = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(wb, ws, 'Data')
+      XLSX.writeFile(wb, `${moduleKey}_${new Date().toISOString().slice(0, 10)}.xlsx`)
+      setNotice({ type: 'ok', text: `Excel diekspor (${rows.length} baris).` })
+    } catch (e) {
+      setNotice({ type: 'err', text: 'Ekspor gagal: ' + (e.message || e) })
+    } finally {
+      setExporting(false)
+    }
+  }
+
   if (!tabs.length) {
     return <div className="card"><div className="empty-state"><i className="fas fa-plug"></i><span className="state-title">Modul ini belum tersambung ke API.</span></div></div>
   }
@@ -449,9 +501,16 @@ export default function ModulePage({ moduleKey }) {
           <div className="page-title">{currentTab?.label || ''}</div>
           <div className="page-desc">{currentTab?.note || 'Data langsung dari backend Apps Script.'}</div>
         </div>
-        <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat'].includes(currentTab?.kind)}>
-          <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'}`}></i> Muat ulang
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {bisaEkspor && (
+            <button className="btn btn-ghost" type="button" onClick={eksporExcel} disabled={exporting || loading}>
+              <i className={`fas ${exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'}`}></i> Excel
+            </button>
+          )}
+          <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat'].includes(currentTab?.kind)}>
+            <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'}`}></i> Muat ulang
+          </button>
+        </div>
       </div>
 
       {currentTab?.create && (

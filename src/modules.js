@@ -321,6 +321,7 @@ const AKSI_PENDUDUK = {
       { module: 'pendudukByNik', label: 'Data Penduduk', filter: (row) => ({ nik: row.NIK }) },
       { module: 'pendudukEkstensi', label: 'Data Ekstensi (gol. darah, orang tua, paspor)', filter: (row) => ({ nik: row.NIK }) },
       { module: 'profilWarga', label: 'Profil 360 Warga (keluarga, aset, bansos, surat, desil)', filter: (row) => ({ nik: row.NIK }) },
+      { module: 'asetByNik', label: 'Aset Warga', filter: (row) => ({ nik: row.NIK }) },
     ],
   },
   tambah: {
@@ -697,6 +698,15 @@ const ASET_DESA_FIELDS = [
   { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
 ]
 const AKSI_ASET_DESA = {
+  detail: {
+    kind: 'detail', label: 'Detail', icon: 'fas fa-eye', title: 'Detail Aset Desa',
+    reads: [
+      { module: 'asetById', label: 'Data Aset', mode: 'kv', filter: (row) => ({ id: row.ID }) },
+      { module: 'asetMaintenance', label: 'Riwayat Perawatan', filter: (row) => ({ id: row.ID }) },
+      { module: 'asetMutasiAset', label: 'Riwayat Mutasi', filter: (row) => ({ id: row.ID }) },
+      { module: 'asetPeminjamanAset', label: 'Riwayat Peminjaman', filter: (row) => ({ id: row.ID }) },
+    ],
+  },
   tambah: { kind: 'form', label: 'Tambah Aset', title: 'Tambah Aset Desa', module: 'tambahAsetDesa', fields: ASET_DESA_FIELDS, prepare: muatOpsiAsetDesa, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
   edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Aset Desa', module: 'editAsetDesa', fields: ASET_DESA_FIELDS, prepare: muatOpsiAsetDesa, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAsetDesa', confirm: (row) => `Hapus aset ${row.NAMA_ASET || ''}?`, payload: (row) => ({ id: row.ID }) },
@@ -2118,6 +2128,7 @@ export const MODULES = {
   // ---------------- Aset Warga ----------------
   aset: {
     tabs: [
+      tab('ringkasan', 'Ringkasan Aset', 'fas fa-chart-pie', 'asetWargaDashboard', { kind: 'stats' }),
       { id: 'peta', label: 'Peta Aset', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'asetWargaPeta' }, simple: true },
       tab('rumah', 'Rumah', 'fas fa-home', 'asetRumah', { filters: [SEARCH], actions: [AKSI_ASET_RUMAH.edit, AKSI_ASET_RUMAH.qr, AKSI_ASET_RUMAH.hapus], create: AKSI_ASET_RUMAH.tambah }),
       tab('lahan', 'Lahan', 'fas fa-seedling', 'asetLahan', { filters: [SEARCH], actions: [AKSI_ASET_LAHAN.edit, AKSI_ASET_LAHAN.qr, AKSI_ASET_LAHAN.hapus], create: AKSI_ASET_LAHAN.tambah }),
@@ -2133,7 +2144,7 @@ export const MODULES = {
   // ---------------- Aset Desa ----------------
   aset_desa: {
     tabs: [
-      tab('data', 'Data Aset', 'fas fa-building', 'aset', { filters: [SEARCH], actions: [AKSI_ASET_DESA.edit, { kind: 'qr', label: 'QR Verifikasi', icon: 'fas fa-qrcode', title: 'QR Aset Desa', url: (row) => `${window.location.origin}${window.location.pathname}#/verify-aset-desa?id=${encodeURIComponent(row.ID)}` }, AKSI_MAINTENANCE_ASET.tambah, AKSI_PEMINJAMAN_ASET.tambah, AKSI_ASET_DESA.hapus], create: AKSI_ASET_DESA.tambah }),
+      tab('data', 'Data Aset', 'fas fa-building', 'aset', { filters: [SEARCH], actions: [AKSI_ASET_DESA.detail, AKSI_ASET_DESA.edit, { kind: 'qr', label: 'QR Verifikasi', icon: 'fas fa-qrcode', title: 'QR Aset Desa', url: (row) => `${window.location.origin}${window.location.pathname}#/verify-aset-desa?id=${encodeURIComponent(row.ID)}` }, AKSI_MAINTENANCE_ASET.tambah, AKSI_PEMINJAMAN_ASET.tambah, AKSI_ASET_DESA.hapus], create: AKSI_ASET_DESA.tambah }),
       { id: 'batas-wilayah', label: 'Batas Wilayah', icon: 'fas fa-draw-polygon', kind: 'peta-batas' },
       tab('mutasi', 'Log Mutasi', 'fas fa-exchange-alt', 'asetMutasi', { filters: [SEARCH], actions: [AKSI_MUTASI_ASET.hapus], create: AKSI_MUTASI_ASET.tambah }),
       tab('disposal', 'Penghapusan', 'fas fa-trash-alt', 'asetDisposal', { filters: [SEARCH], actions: [AKSI_DISPOSAL_ASET.hapus], create: AKSI_DISPOSAL_ASET.tambah }),

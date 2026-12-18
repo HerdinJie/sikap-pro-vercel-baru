@@ -125,6 +125,11 @@ export default function GisMap({ read, simple = false }) {
 
   // Ambil data.
   useEffect(() => {
+    if (!read || !read.module) {
+      setLoading(false)
+      setError('Konfigurasi peta belum lengkap (modul data tidak diatur).')
+      return
+    }
     let cancelled = false
     setLoading(true)
     setError('')

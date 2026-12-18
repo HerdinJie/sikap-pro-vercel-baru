@@ -2026,7 +2026,7 @@ export const MODULES = {
   // ---------------- Peta Terpadu ----------------
   gis: {
     tabs: [
-      { id: 'peta', label: 'Peta Terpadu', icon: 'fas fa-map-location-dot', kind: 'map' },
+      { id: 'peta', label: 'Peta Terpadu', icon: 'fas fa-map-location-dot', kind: 'map', read: { module: 'gisPeta' } },
     ],
   },
 

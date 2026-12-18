@@ -23,6 +23,7 @@ import RabItems from './RabItems.jsx'
 import IntegrasiPanel from './IntegrasiPanel.jsx'
 import SKGenerator from './SKGenerator.jsx'
 import AncModal from './AncModal.jsx'
+import SdidtkModal from './SdidtkModal.jsx'
 import PetaBatas from './PetaBatas.jsx'
 import BukuTabungan from './BukuTabungan.jsx'
 import FotoAgenda from './FotoAgenda.jsx'
@@ -357,6 +358,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [ktpRow, setKtpRow] = useState(null)
   const [skOpen, setSkOpen] = useState(false)
   const [ancRow, setAncRow] = useState(null)
+  const [sdidtkRow, setSdidtkRow] = useState(null)
   const [programRow, setProgramRow] = useState(null)
   const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
@@ -618,6 +620,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'anc') {
       setAncRow(row)
+      return
+    }
+    if (a.kind === 'sdidtk') {
+      setSdidtkRow(row)
       return
     }
     if (a.kind === 'program') {
@@ -1212,6 +1218,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {ktpRow && <ScanKtp row={ktpRow} onClose={() => setKtpRow(null)} />}
 
       {ancRow && <AncModal row={ancRow} onClose={() => setAncRow(null)} />}
+
+      {sdidtkRow && <SdidtkModal row={sdidtkRow} onClose={() => setSdidtkRow(null)} />}
 
       {skOpen && (
         <SKGenerator

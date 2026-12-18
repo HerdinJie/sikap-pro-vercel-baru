@@ -1449,6 +1449,50 @@ const SOSBUD_FIELDS = [
 ]
 const AKSI_SOSBUD = buatAksiCrud('Sosial Budaya', 'tambahSosbud', 'editSosbud', 'hapusSosbud', SOSBUD_FIELDS)
 
+// ---------------- Bank Sampah: kas, penjualan, penjemputan ----------------
+const KAS_SAMPAH_FIELDS = [
+  { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
+  { key: 'jenis', label: 'Jenis', type: 'select', options: ['Masuk', 'Keluar'], required: true },
+  { key: 'nominal', label: 'Nominal (Rp)', type: 'number', required: true },
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'metode', label: 'Metode', type: 'select', options: ['Tunai', 'Transfer'] },
+  { key: 'uraian', label: 'Uraian', required: true, full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_KAS_SAMPAH = buatAksiCrud('Kas Bank Sampah', 'tambahKasBank', 'editKasBank', 'hapusKasBank', KAS_SAMPAH_FIELDS)
+
+const JUAL_SAMPAH_FIELDS = [
+  { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
+  { key: 'pengepul', label: 'Pengepul', required: true },
+  { key: 'jenis_id', label: 'Jenis Sampah', type: 'select', options: [], onChange: (val) => { const p = String(val).split('||'); return { jenis_nama: p[1] || '', harga_beli_per_kg: p[2] || '' } } },
+  { key: 'jenis_nama', label: 'Nama Jenis', readonly: true },
+  { key: 'berat_kg', label: 'Berat (kg)', type: 'number', required: true },
+  { key: 'harga_jual_per_kg', label: 'Harga Jual / kg (Rp)', type: 'number', required: true },
+  { key: 'harga_beli_per_kg', label: 'Harga Beli / kg (Rp)', type: 'number' },
+  { key: 'alamat_pengepul', label: 'Alamat Pengepul', full: true },
+  { key: 'catatan', label: 'Catatan', full: true },
+]
+const AKSI_JUAL_SAMPAH = buatAksiCrud('Penjualan Sampah', 'tambahJualSampah', 'editJualSampah', 'hapusJualSampah', JUAL_SAMPAH_FIELDS, { prepare: muatOpsiSampah })
+
+const JEMPUT_SAMPAH_FIELDS = [
+  { key: 'tanggal_request', label: 'Tanggal Request', type: 'date', required: true },
+  { key: 'nasabah_id', label: 'Nasabah', type: 'select', options: [] },
+  { key: 'nama_nasabah', label: 'Nama Nasabah' },
+  { key: 'rt', label: 'RT' },
+  { key: 'tanggal_jemput', label: 'Tanggal Jemput', type: 'date' },
+  { key: 'jenis_estimasi', label: 'Jenis Estimasi' },
+  { key: 'estimasi_berat', label: 'Estimasi Berat (kg)', type: 'number' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Menunggu', 'Dijemput', 'Selesai', 'Batal'] },
+  { key: 'petugas', label: 'Petugas' },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'catatan', label: 'Catatan', full: true },
+]
+const AKSI_JEMPUT_SAMPAH = {
+  ...buatAksiCrud('Penjemputan', 'tambahJemputSampah', 'editJemputSampah', 'hapusJemputSampah', JEMPUT_SAMPAH_FIELDS, { prepare: muatOpsiSampah }),
+  proses: { kind: 'module', label: 'Tandai Dijemput', icon: 'fas fa-motorcycle', module: 'statusJemput', confirm: 'Tandai penjemputan ini sedang dijemput?', payload: (r) => ({ id: r.ID, status: 'Dijemput', petugas: r.PETUGAS || '' }), show: (r) => String(r.STATUS || '') === 'Menunggu' },
+  selesai: { kind: 'module', label: 'Tandai Selesai', icon: 'fas fa-check', module: 'statusJemput', confirm: 'Tandai penjemputan ini selesai?', payload: (r) => ({ id: r.ID, status: 'Selesai', petugas: r.PETUGAS || '' }), show: (r) => ['Menunggu', 'Dijemput'].includes(String(r.STATUS || '')) },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1862,6 +1906,9 @@ export const MODULES = {
       tab('nasabah', 'Nasabah', 'fas fa-users', 'sampahNasabah', { filters: [SEARCH], actions: [AKSI_NASABAH.edit, AKSI_NASABAH.hapus], create: AKSI_NASABAH.tambah }),
       tab('setoran', 'Setoran', 'fas fa-recycle', 'sampahSetoran', { filters: [SEARCH], actions: [AKSI_SETORAN.edit, AKSI_SETORAN.hapus], create: AKSI_SETORAN.tambah }),
       tab('penarikan', 'Penarikan', 'fas fa-hand-holding-usd', 'sampahPenarikan', { filters: [SEARCH], actions: [AKSI_PENARIKAN.edit, AKSI_PENARIKAN.hapus], create: AKSI_PENARIKAN.tambah }),
+      tab('kas', 'Kas Bank Sampah', 'fas fa-wallet', 'sampahKas', { filters: [SEARCH], actions: [AKSI_KAS_SAMPAH.edit, AKSI_KAS_SAMPAH.hapus], create: AKSI_KAS_SAMPAH.tambah }),
+      tab('penjualan', 'Penjualan', 'fas fa-truck', 'sampahJual', { filters: [SEARCH], actions: [AKSI_JUAL_SAMPAH.edit, AKSI_JUAL_SAMPAH.hapus], create: AKSI_JUAL_SAMPAH.tambah }),
+      tab('penjemputan', 'Penjemputan', 'fas fa-motorcycle', 'sampahJemput', { filters: [SEARCH], actions: [AKSI_JEMPUT_SAMPAH.proses, AKSI_JEMPUT_SAMPAH.selesai, AKSI_JEMPUT_SAMPAH.edit, AKSI_JEMPUT_SAMPAH.hapus], create: AKSI_JEMPUT_SAMPAH.tambah }),
       tab('jenis', 'Jenis Sampah', 'fas fa-tags', 'sampahJenis', { filters: [SEARCH], actions: [AKSI_JENIS_SAMPAH.edit, AKSI_JENIS_SAMPAH.hapus], create: AKSI_JENIS_SAMPAH.tambah }),
     ],
   },

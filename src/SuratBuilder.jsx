@@ -54,6 +54,9 @@ export default function SuratBuilder({ editRow, onDone }) {
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState(null)
   const timers = useRef({})
+  const [aiPrompt, setAiPrompt] = useState('')
+  const [aiBusy, setAiBusy] = useState(false)
+  const [aiMsg, setAiMsg] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -112,6 +115,35 @@ export default function SuratBuilder({ editRow, onDone }) {
     setWargaOpen('')
     setError('')
     setResult(null)
+  }
+
+  async function buatDenganAI() {
+    if (aiPrompt.trim().length < 5) {
+      setError('Tulis kebutuhan surat minimal 5 karakter.')
+      return
+    }
+    setAiBusy(true)
+    setError('')
+    setAiMsg('')
+    try {
+      const res = await api.moduleRead('aiPickSurat', { prompt: aiPrompt.trim() })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'AI gagal memilih template')
+      const t = r.template || {}
+      if (!t.kode) throw new Error('AI tidak menemukan template yang cocok')
+      setKategori(String(t.kategori || '').toUpperCase())
+      const det = await api.moduleRead('suratTplById', { kode: t.kode })
+      const d = det.result
+      if (!d) throw new Error('Template tidak ditemukan')
+      setDetail(d)
+      setFormData(r.warga?.nik ? { nik: String(r.warga.nik), nama: String(r.warga.nama || '') } : {})
+      setStep(3)
+      setAiMsg(`Template: ${t.nama || d.nama} · keyakinan ${Math.round(Number(r.confidence) || 0)}%${r.alasan ? ' · ' + r.alasan : ''}`)
+    } catch (e) {
+      setError(e.message || String(e))
+    } finally {
+      setAiBusy(false)
+    }
   }
 
   async function pilihTemplate(t) {
@@ -264,6 +296,25 @@ export default function SuratBuilder({ editRow, onDone }) {
 
       {step === 1 && (
         <>
+          <div className="card" style={{ marginBottom: 'var(--s-md)', borderLeft: '4px solid #8B5CF6' }}>
+            <h3 style={{ marginTop: 0 }}><i className="fas fa-wand-magic-sparkles" style={{ color: '#8B5CF6' }}></i> Buat Cepat dengan AI</h3>
+            <p className="muted" style={{ fontSize: '0.82rem' }}>Ceritakan kebutuhan suratnya, AI memilih jenis surat yang paling cocok.</p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <input
+                className="filter-input"
+                style={{ flex: 1, minWidth: 220 }}
+                value={aiPrompt}
+                onChange={(e) => setAiPrompt(e.target.value)}
+                placeholder="Contoh: surat keterangan usaha untuk buka rekening bank"
+                onKeyDown={(e) => e.key === 'Enter' && buatDenganAI()}
+              />
+              <button className="btn btn-primary" type="button" onClick={buatDenganAI} disabled={aiBusy}>
+                {aiBusy ? <><i className="fas fa-spinner fa-spin"></i> Menganalisis…</> : <><i className="fas fa-magic"></i> Cari Surat</>}
+              </button>
+            </div>
+            {aiMsg && <p className="muted" style={{ fontSize: '0.78rem', marginTop: 8 }}>{aiMsg}</p>}
+          </div>
+
           <h3 className="surat-builder-title">Pilih Kategori Surat</h3>
           <div className="tpl-grid">
             {KATEGORI.map((k) => {

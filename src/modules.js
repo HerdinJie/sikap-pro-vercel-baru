@@ -1466,6 +1466,23 @@ const SOSBUD_FIELDS = [
 ]
 const AKSI_SOSBUD = buatAksiCrud('Sosial Budaya', 'tambahSosbud', 'editSosbud', 'hapusSosbud', SOSBUD_FIELDS)
 
+// ---------------- Posyandu: Tim Pembina ----------------
+const TP_POSYANDU_FIELDS = [
+  { key: 'nik', label: 'NIK' },
+  { key: 'nama', label: 'Nama', required: true },
+  { key: 'jabatan', label: 'Jabatan' },
+  { key: 'tingkat', label: 'Tingkat', type: 'select', options: ['Desa/Kelurahan', 'Kecamatan', 'Kabupaten/Kota', 'Provinsi', 'Pusat'] },
+  { key: 'no_sk', label: 'No SK' },
+  { key: 'tanggal_sk', label: 'Tanggal SK', type: 'date' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_TP_POSYANDU = {
+  tambah: { kind: 'form', label: 'Tambah TP', title: 'Tambah Tim Pembina', module: 'tambahTPPosyandu', fields: TP_POSYANDU_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Tim Pembina', module: 'editTPPosyandu', fields: TP_POSYANDU_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusTPPosyandu', confirm: (row) => `Hapus TP ${row.NAMA || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
 // ---------------- Bank Sampah: kas, penjualan, penjemputan ----------------
 const KAS_SAMPAH_FIELDS = [
   { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
@@ -1598,6 +1615,37 @@ const AKSI_RAB_KEGIATAN = {
       { module: 'rabRealisasi', label: 'Realisasi', filter: (row) => ({ id: row.ID }) },
     ],
   },
+}
+
+// ---------------- BUMDes: Utang & Piutang ----------------
+const UTANG_BUMDES_FIELDS = [
+  { key: 'unit_id', label: 'Unit Usaha', type: 'select', options: [] },
+  { key: 'tanggal', label: 'Tanggal', type: 'date' },
+  { key: 'kepada', label: 'Kepada', required: true },
+  { key: 'nominal', label: 'Nominal (Rp)', type: 'number', required: true },
+  { key: 'jatuh_tempo', label: 'Jatuh Tempo', type: 'date' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Lunas'] },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_UTANG_BUMDES = {
+  tambah: { kind: 'form', label: 'Tambah Utang', title: 'Tambah Utang', module: 'tambahUtangBumdes', fields: UTANG_BUMDES_FIELDS, prepare: muatOpsiBumdes, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Utang', module: 'editUtangBumdes', fields: UTANG_BUMDES_FIELDS, prepare: muatOpsiBumdes, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusUtangBumdes', confirm: (row) => `Hapus utang ke ${row.KEPADA || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const PIUTANG_BUMDES_FIELDS = [
+  { key: 'unit_id', label: 'Unit Usaha', type: 'select', options: [] },
+  { key: 'tanggal', label: 'Tanggal', type: 'date' },
+  { key: 'dari', label: 'Dari', required: true },
+  { key: 'nominal', label: 'Nominal (Rp)', type: 'number', required: true },
+  { key: 'jatuh_tempo', label: 'Jatuh Tempo', type: 'date' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Lunas'] },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_PIUTANG_BUMDES = {
+  tambah: { kind: 'form', label: 'Tambah Piutang', title: 'Tambah Piutang', module: 'tambahPiutangBumdes', fields: PIUTANG_BUMDES_FIELDS, prepare: muatOpsiBumdes, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Piutang', module: 'editPiutangBumdes', fields: PIUTANG_BUMDES_FIELDS, prepare: muatOpsiBumdes, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPiutangBumdes', confirm: (row) => `Hapus piutang dari ${row.DARI || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
 // ---------------- BUMDes: Unit & Kas ----------------
@@ -1958,7 +2006,7 @@ export const MODULES = {
       tab('ape', 'APE', 'fas fa-puzzle-piece', 'posyanduAPE', { filters: [SEARCH], actions: [AKSI_APE.edit, AKSI_APE.hapus], create: AKSI_APE.tambah }),
       tab('kader', 'Kader', 'fas fa-user-nurse', 'posyanduKader', { filters: [SEARCH], actions: [AKSI_KADER.edit, AKSI_KADER.hapus], create: AKSI_KADER.tambah }),
       tab('pengurus', 'Pengurus', 'fas fa-sitemap', 'posyanduPengurus', { filters: [SEARCH], actions: [AKSI_PENGURUS.edit, AKSI_PENGURUS.hapus], create: AKSI_PENGURUS.tambah }),
-      tab('tp', 'Tim Pembina (TP)', 'fas fa-people-group', 'posyanduTP', { filters: [SEARCH] }),
+      tab('tp', 'Tim Pembina (TP)', 'fas fa-people-group', 'posyanduTP', { filters: [SEARCH], actions: [AKSI_TP_POSYANDU.edit, AKSI_TP_POSYANDU.hapus], create: AKSI_TP_POSYANDU.tambah }),
       tab('checklist', 'Checklist Registrasi', 'fas fa-clipboard-check', 'posyanduChecklist', { kind: 'stats' }),
     ],
   },
@@ -2057,8 +2105,8 @@ export const MODULES = {
       { id: 'riwayat-pos', label: 'Riwayat Kasir', icon: 'fas fa-receipt', kind: 'pos-riwayat' },
       tab('kas', 'Kas', 'fas fa-wallet', 'bumdesKas', { filters: [SEARCH], actions: [AKSI_KAS_BUMDES.edit, AKSI_KAS_BUMDES.hapus], create: AKSI_KAS_BUMDES.tambah }),
       tab('aset', 'Aset Tetap', 'fas fa-laptop-house', 'bumdesAset', { filters: [SEARCH], actions: [AKSI_ASET_TETAP_BUMDES.edit, AKSI_ASET_TETAP_BUMDES.hapus], create: AKSI_ASET_TETAP_BUMDES.tambah }),
-      tab('utang', 'Utang', 'fas fa-hand-holding-usd', 'bumdesUtang', { filters: [SEARCH] }),
-      tab('piutang', 'Piutang', 'fas fa-hand-holding', 'bumdesPiutang', { filters: [SEARCH] }),
+      tab('utang', 'Utang', 'fas fa-hand-holding-usd', 'bumdesUtang', { filters: [SEARCH], actions: [AKSI_UTANG_BUMDES.edit, AKSI_UTANG_BUMDES.hapus], create: AKSI_UTANG_BUMDES.tambah }),
+      tab('piutang', 'Piutang', 'fas fa-hand-holding', 'bumdesPiutang', { filters: [SEARCH], actions: [AKSI_PIUTANG_BUMDES.edit, AKSI_PIUTANG_BUMDES.hapus], create: AKSI_PIUTANG_BUMDES.tambah }),
       tab('sak-laba-rugi', 'Laba Rugi', 'fas fa-file-invoice-dollar', 'sakLabaRugi', { kind: 'stats', filters: [{ key: 'unitId', label: 'Unit ID', type: 'text' }, { key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('sak-neraca', 'Neraca', 'fas fa-scale-balanced', 'sakNeraca', { kind: 'stats', filters: [{ key: 'unitId', label: 'Unit ID', type: 'text' }, { key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('sak-ekuitas', 'Perubahan Ekuitas', 'fas fa-chart-line', 'sakEkuitas', { kind: 'stats', filters: [{ key: 'unitId', label: 'Unit ID', type: 'text' }, { key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
@@ -2153,6 +2201,7 @@ export const MODULES = {
   pengaturan: {
     tabs: [
       { id: 'setelan', label: 'Setelan Aplikasi', icon: 'fas fa-gear', kind: 'settings', read: { module: 'settings' } },
+      { id: 'backup', label: 'Backup & Restore', icon: 'fas fa-database', kind: 'backup-panel' },
     ],
   },
 

@@ -2355,3 +2355,113 @@ export const MODULES = {
     ],
   },
 }
+
+// ============================================================
+// Hierarki grup → sub-tab, meniru struktur menu aplikasi GAS.
+// Tab yang tidak tercantum otomatis masuk grup "Lainnya".
+// ============================================================
+export const TAB_GROUPS = {
+  surat: [
+    ['Buat Surat', ['buat-surat', 'undangan-massal']],
+    ['Arsip Surat', ['arsip-surat']],
+    ['Draft & Menunggu', ['draft-surat']],
+    ['Approval', ['approval']],
+    ['Antri Warga', ['antri-warga']],
+  ],
+  penduduk: [
+    ['Data Penduduk', ['data-penduduk']],
+    ['Kartu Keluarga', ['kartu-keluarga']],
+    ['Buku Mutasi', ['buku-mutasi']],
+    ['KIA', ['kia', 'kia-belum']],
+    ['Kecerdasan Data', ['analitik', 'kualitas', 'tanya-ai']],
+  ],
+  administrasi: [
+    ['Surat Masuk/Keluar', ['sukel']],
+    ['Buku Tamu', ['tamu']],
+    ['Agenda Ekspedisi', ['ekspedisi']],
+    ['Inventaris', ['inventaris']],
+    ['Produk Hukum', ['hukum']],
+    ['Pemerintahan', ['pemerintahan', 'bpd', 'sejarah']],
+    ['Register LKD', ['lkd']],
+    ['Absensi', ['absensi', 'absensi-harian', 'absensi-laporan']],
+    ['Antrian', ['antrian-digital']],
+    ['Pengumuman', ['pengumuman']],
+  ],
+  keuangan: [
+    ['Ringkasan', ['laporan']],
+    ['Perencanaan', ['sumber-dana', 'apbkam', 'rak', 'rab']],
+    ['Pelaksanaan', ['spp', 'nominatif-siltap', 'nominatif-bpd', 'nominatif-rt']],
+    ['Penatausahaan', ['bku', 'pembantu', 'rekonsiliasi']],
+    ['Pelaporan', ['lra', 'snapshot']],
+    ['Pertanggungjawaban', ['tutupbuku']],
+  ],
+  laporan: [
+    ['Pusat Analisis', ['pusat', 'eksekutif', 'inklusi', 'indeks', 'anomali', 'insight', 'smart', 'fraud', 'cashflow', 'tanya-ai', 'kualitas', 'kepatuhan', 'korelasi', 'prediktif', 'benchmark', 'timemachine', 'tren']],
+    ['Demografi', ['demografi']],
+    ['Ekonomi & Aset', ['ekonomi']],
+    ['Sektor Kampung', ['sektor']],
+    ['BUMDes & Aset Desa', ['bumdes', 'aset-desa']],
+    ['Bank Sampah', ['banksampah']],
+    ['Laporan Bulanan', ['bulanan']],
+    ['Ekspor Data', ['ekspor']],
+    ['Ekspor SPLP', ['splp']],
+    ['Report Builder', ['report-builder']],
+  ],
+  posyandu: [
+    ['Ringkasan', ['ringkasan']],
+    ['Kesehatan', ['balita', 'pengukuran', 'ibuhamil', 'imunisasi', 'dashboard-kesehatan', 'ai-insight']],
+    ['Pendidikan', ['anak', 'kegiatan', 'perpustakaan', 'ape', 'dash-pendidikan']],
+    ['Pekerjaan Umum', ['pu', 'dash-pu']],
+    ['Perumahan', ['rumah', 'dash-perumahan']],
+    ['Trantibumlinmas', ['kejadian', 'poskamling', 'linmas', 'dash-trantibum']],
+    ['Sosial', ['sosial', 'bantuan', 'dash-sosial']],
+    ['Kelembagaan', ['kader', 'pengurus', 'tp', 'checklist']],
+  ],
+  ekonomi: [
+    ['Ikhtisar Ekonomi', ['ikhtisar', 'ai-insight', 'price-alert', 'ai-advisor', 'katalog']],
+    ['Pelaku Ekonomi', ['umkm', 'nelayan', 'kub', 'poktan', 'pokdakan', 'peternak', 'pokdarwis']],
+    ['Harga & Pasar', ['harga-input', 'harga-riwayat', 'harga-master', 'harga-sumber']],
+  ],
+  bumdes: [
+    ['Profil', ['profil']],
+    ['Unit Usaha', ['unit']],
+    ['Perdagangan', ['kasir', 'riwayat-pos']],
+    ['Keuangan', ['kas', 'utang', 'piutang', 'aset']],
+    ['Laporan', ['ringkasan', 'sak-laba-rugi', 'sak-neraca', 'sak-ekuitas', 'sak-arus-kas', 'restock-ai']],
+  ],
+  aset: [
+    ['Ringkasan', ['ringkasan']],
+    ['Peta Aset', ['peta']],
+    ['Data Aset', ['rumah', 'lahan', 'tambak', 'ternak', 'alat-produksi', 'transportasi', 'alat-tangkap']],
+    ['Peminjaman', ['peminjaman']],
+  ],
+  aset_desa: [
+    ['Data Aset', ['data']],
+    ['Peta Aset', ['peta', 'batas-wilayah']],
+    ['Log Mutasi', ['mutasi']],
+    ['Penghapusan', ['disposal']],
+    ['Dokumen & Laporan', ['dokumen', 'laporan-semester', 'statistik']],
+  ],
+  lumbung: [
+    ['Ringkasan', ['ringkasan']],
+    ['Transaksi', ['transaksi']],
+    ['Master Komoditas', ['komoditas']],
+  ],
+  potensi: [
+    ['Ringkasan', ['ringkasan']],
+    ['Potensi', ['sda', 'sdm', 'prasarana', 'kelembagaan']],
+    ['Sosial Budaya', ['sosbud']],
+  ],
+  sdgs: [
+    ['Ringkasan', ['ringkasan', 'ai-advisor']],
+    ['Goal 1–17', ['goal1', 'goal2', 'goal3', 'goal4', 'goal5', 'goal6', 'goal7', 'goal8', 'goal9', 'goal10', 'goal11', 'goal12', 'goal13', 'goal14', 'goal15', 'goal16', 'goal17']],
+  ],
+  indeksdesa: [
+    ['Snapshot', ['snapshot', 'ai-advisor']],
+    ['Input Skor', ['input']],
+  ],
+  user: [
+    ['Daftar User', ['daftar']],
+    ['Log Aktivitas', ['log']],
+  ],
+}

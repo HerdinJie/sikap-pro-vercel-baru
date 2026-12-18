@@ -1701,3 +1701,33 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   border: 0; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.7rem;
   display: grid; place-items: center;
 }
+
+/* Hierarki grup menu (meniru sidebar bertingkat GAS) */
+.tab-grup {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  padding: 8px 10px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--r) var(--r) 0 0;
+  margin-bottom: 10px;
+}
+.tab-grup-item {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tab-grup-item:hover { background: var(--bg-card); color: var(--text-primary); }
+.tab-grup-item.active {
+  background: var(--bg-card);
+  color: var(--primary);
+  border-color: var(--border);
+  box-shadow: var(--sh-sm);
+}
+@media (max-width: 640px) {
+  .tab-grup { flex-wrap: nowrap; overflow-x: auto; }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
-import { MODULES, MENU_CONFIG } from './modules.js'
+import { MODULES, MENU_CONFIG, TAB_GROUPS } from './modules.js'
 import GisMap from './GisMap.jsx'
 import SuratBuilder from './SuratBuilder.jsx'
 import FormModal from './FormModal.jsx'
@@ -355,7 +355,18 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
 
-  const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0]
+  const grupDef = TAB_GROUPS[moduleKey]
+  const grupList = useMemo(() => {
+    if (!grupDef) return []
+    const dikenal = new Set(grupDef.flatMap(([, ids]) => ids))
+    const sisa = tabs.filter((t) => !dikenal.has(t.id)).map((t) => t.id)
+    const list = grupDef.map(([label, ids]) => ({ id: label, label, ids: ids.filter((id) => tabs.some((t) => t.id === id)) }))
+    if (sisa.length) list.push({ id: '__lain', label: 'Lainnya', ids: sisa })
+    return list.filter((g) => g.ids.length)
+  }, [grupDef, tabs])
+  const grupAktif = grupList.find((g) => g.ids.includes(activeTab)) || grupList[0]
+  const tabTampil = grupAktif ? tabs.filter((t) => grupAktif.ids.includes(t.id)) : tabs
+  const currentTab = tabTampil.find((t) => t.id === activeTab) || tabTampil[0] || tabs[0]
 
   useEffect(() => {
     setActiveTab(tabs[0]?.id || '')
@@ -775,10 +786,34 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         </div>
       )}
 
-      {tabs.length > 1 && (
+      {grupList.length > 1 && (
+        <div className="tab-grup">
+          {grupList.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              className={`tab-grup-item ${grupAktif?.id === g.id ? 'active' : ''}`}
+              onClick={() => {
+                setActiveTab(g.ids[0])
+                setFilter({ page: 1, limit: 25 })
+                setSearchText('')
+                setData(null)
+                setError('')
+                setFormState(null)
+                setDetailState(null)
+                setNotice(null)
+              }}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {tabTampil.length > 1 && (
         <div className="sub-tabs-sticky">
           <div className="sub-tabs">
-            {tabs.map((t) => (
+            {tabTampil.map((t) => (
               <button
                 key={t.id}
                 type="button"

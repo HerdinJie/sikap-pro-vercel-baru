@@ -30,6 +30,39 @@ function Dashboard({ startup, goTo }) {
   const alerts = Array.isArray(dashboard?.alerts) ? dashboard.alerts : []
   const user = startup?.user || dashboard?.user || {}
 
+  const [ringkasan, setRingkasan] = useState(null)
+  const [ringkasanErr, setRingkasanErr] = useState('')
+  const [ringkasanLoading, setRingkasanLoading] = useState(true)
+  const [ringkasanReload, setRingkasanReload] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    setRingkasanLoading(true)
+    setRingkasanErr('')
+    api
+      .moduleRead('ringkasanHariIni')
+      .then((res) => {
+        if (cancelled) return
+        const r = res?.result
+        if (r && r.success === false) setRingkasanErr(r.message || 'Tidak punya akses')
+        else setRingkasan(r?.data || {})
+      })
+      .catch((e) => !cancelled && setRingkasanErr(e.message || String(e)))
+      .finally(() => !cancelled && setRingkasanLoading(false))
+    return () => {
+      cancelled = true
+    }
+  }, [ringkasanReload])
+
+  const ringkasanItems = [
+    ['surat_menunggu', 'fa-file-signature', 'surat menunggu persetujuan', 'surat', 'warn'],
+    ['pengaduan_baru', 'fa-comment-dots', 'pengaduan baru', 'pengaduan', 'danger'],
+    ['imunisasi_terlambat', 'fa-syringe', 'balita terlambat imunisasi', 'posyandu', 'danger'],
+    ['bansos_menunggu', 'fa-hand-holding-heart', 'bansos belum tersalur', 'bansos', 'warn'],
+    ['kegiatan_hari_ini', 'fa-calendar-day', 'kegiatan hari ini', 'agenda', 'info'],
+    ['spt_hari_ini', 'fa-route', 'perjalanan dinas hari ini', 'perjadin', 'info'],
+  ].filter(([key]) => Number(ringkasan?.[key]) > 0)
+
   const cards = [
     ['Total Penduduk', stats.totalPenduduk],
     ['Total KK', stats.totalKK],
@@ -50,6 +83,28 @@ function Dashboard({ startup, goTo }) {
           <span className="badge">Role: {user.role_label || user.role}</span>
           <span className="badge topbadge">v{startup?.version || startup?.settings?.VERSI_APLIKASI || '3.35.0'}</span>
         </div>
+      </div>
+
+      <div className="dash-strip">
+        <div className="dash-strip-title"><i className="fas fa-bolt"></i> Hari ini di kampung</div>
+        {ringkasanLoading && <span className="muted dash-strip-note">Memuat ringkasan…</span>}
+        {!ringkasanLoading && ringkasanErr && (
+          <span className="dash-strip-note err">
+            <i className="fas fa-triangle-exclamation"></i> Ringkasan gagal dimuat: {ringkasanErr}
+            <button type="button" className="btn btn-ghost dash-strip-retry" onClick={() => setRingkasanReload((k) => k + 1)}>
+              <i className="fas fa-sync-alt"></i> Coba lagi
+            </button>
+          </span>
+        )}
+        {!ringkasanLoading && !ringkasanErr && ringkasanItems.length === 0 && (
+          <span className="muted dash-strip-note">Tidak ada antrean mendesak hari ini.</span>
+        )}
+        {!ringkasanLoading && !ringkasanErr && ringkasanItems.map(([key, icon, label, target, tone]) => (
+          <button type="button" className={`dash-chip ${tone}`} key={key} onClick={() => goTo(target)}>
+            <i className={`fas ${icon}`}></i>
+            <b>{Number(ringkasan[key]).toLocaleString('id-ID')}</b> {label}
+          </button>
+        ))}
       </div>
 
       <div className="stat-grid">

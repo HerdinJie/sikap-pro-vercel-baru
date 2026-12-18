@@ -707,6 +707,42 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 .alert-card { margin-top: var(--s-md); border-left: 4px solid var(--warning); }
 .foot-note { margin-top: var(--s-md); font-size: 0.8rem; }
 
+/* Strip "Hari ini di kampung" */
+.dash-strip {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: var(--s-md);
+  box-shadow: var(--sh-sm);
+}
+.dash-strip-title {
+  font-size: 0.78rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-muted);
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-right: 4px;
+}
+.dash-strip-title i { color: var(--accent); }
+.dash-strip-note { font-size: 0.78rem; display: inline-flex; align-items: center; gap: 8px; }
+.dash-strip-retry { padding: 2px 8px; min-height: 26px; font-size: 0.72rem; margin: 0; }
+.dash-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  transition: transform var(--t-fast), border-color var(--t-fast);
+}
+.dash-chip:hover { transform: translateY(-1px); border-color: var(--primary); }
+.dash-chip b { font-weight: 800; }
+.dash-chip.warn { background: var(--warning-bg); border-color: color-mix(in srgb, var(--warning) 35%, transparent); color: var(--warning); }
+.dash-chip.danger { background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 35%, transparent); color: var(--danger); }
+.dash-chip.info { background: var(--info-bg); border-color: color-mix(in srgb, var(--info) 35%, transparent); color: var(--info); }
+
 .badge {
   display: inline-block;
   background: var(--primary-soft);

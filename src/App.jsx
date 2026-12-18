@@ -65,6 +65,7 @@ function Dashboard({ startup, goTo }) {
   const [pengumuman, setPengumuman] = useState([])
   const [agenda7, setAgenda7] = useState([])
   const [sektor, setSektor] = useState(null)
+  const [tren, setTren] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -101,6 +102,11 @@ function Dashboard({ startup, goTo }) {
           .sort((a, b) => String(a.TANGGAL_MULAI).localeCompare(String(b.TANGGAL_MULAI)))
         setAgenda7(next.slice(0, 6))
       })
+      .catch(() => {})
+
+    api
+      .moduleRead('trendDashboard')
+      .then((r) => !cancelled && setTren(r?.result || null))
       .catch(() => {})
 
     api
@@ -198,6 +204,28 @@ function Dashboard({ startup, goTo }) {
           ))}
         </div>
       </div>
+
+      {tren && (
+        <div className="card" style={{ marginBottom: 'var(--s-md)' }}>
+          <h3 style={{ fontSize: '0.9rem' }}><i className="fas fa-arrow-trend-up"></i> Tren Bulan Ini</h3>
+          <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: '0.84rem' }}>
+            {[['Penduduk', 'penduduk'], ['Kartu Keluarga', 'kk'], ['Surat', 'surat']].map(([label, key]) => {
+              const t = tren[key] || {}
+              const arah = t.arah || 'baru'
+              const warna = arah === 'naik' ? 'var(--success)' : arah === 'turun' ? 'var(--danger)' : 'var(--text-muted)'
+              const teks = arah === 'baru' ? 'baru' : `${Number(t.delta) > 0 ? '+' : ''}${Number(t.delta) || 0}${t.persen ? ` (${t.persen}%)` : ''}`
+              return (
+                <div key={key}>
+                  <span className="muted">{label}: </span>
+                  <strong style={{ color: warna }}>
+                    <i className={`fas ${arah === 'naik' ? 'fa-arrow-up' : arah === 'turun' ? 'fa-arrow-down' : 'fa-minus'}`}></i> {teks}
+                  </strong>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       {sektor && (
         <div className="stat-grid" style={{ marginTop: 'var(--s-md)' }}>

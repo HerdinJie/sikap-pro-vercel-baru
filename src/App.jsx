@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
-import { toastInfo } from './ui.jsx'
+import { toastError, toastInfo, toastSuccess } from './ui.jsx'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
 import { BarCard, DoughnutCard } from './Charts.jsx'
 import ModulePage from './ModulePage.jsx'
@@ -9,6 +9,7 @@ import WargaPage from './WargaPage.jsx'
 import DisplayTV from './DisplayTV.jsx'
 import DashboardTV from './DashboardTV.jsx'
 import KiosK from './KiosK.jsx'
+import FormModal from './FormModal.jsx'
 import VerifyPage from './VerifyPage.jsx'
 import ReportPublikPage from './ReportPublikPage.jsx'
 import PantauPage from './PantauPage.jsx'
@@ -565,6 +566,7 @@ export default function App() {
   const [contrastHigh, setContrastHigh] = useState(() => localStorage.getItem('sidak-contrast') === 'high')
   const [displayPanelOpen, setDisplayPanelOpen] = useState(false)
   const [userDropdownOpen, setUserDropdownOpen] = useState(false)
+  const [gantiPwdOpen, setGantiPwdOpen] = useState(false)
   const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''))
   const [liveBadges, setLiveBadges] = useState(null)
   const [appColor, setAppColor] = useState(() => localStorage.getItem('sidak-app-color') || 'blue')
@@ -965,7 +967,7 @@ export default function App() {
 
               <div className={`user-dropdown ${userDropdownOpen ? 'show' : ''}`} id="userDropdown" onClick={(e) => e.stopPropagation()}>
                 <div className="user-dropdown-header">Akun Saya</div>
-                <button className="user-dropdown-item" onClick={() => { toastInfo('Ganti password tersedia di menu Kelola User untuk admin.', 'Info'); setUserDropdownOpen(false); }}>
+                <button className="user-dropdown-item" onClick={() => { setGantiPwdOpen(true); setUserDropdownOpen(false) }}>
                   <i className="fas fa-key"></i>Ganti Password
                 </button>
                 <div className="user-dropdown-divider"></div>
@@ -978,6 +980,32 @@ export default function App() {
         </header>
 
         {sessionErr && <div className="session-err" style={{ padding: '12px 24px', background: 'var(--danger-bg)', color: 'var(--danger)', margin: '14px 22px 0', borderRadius: '8px' }}>{sessionErr}</div>}
+
+        {gantiPwdOpen && (
+          <FormModal
+            title="Ganti Password"
+            submitLabel="Simpan Password"
+            fields={[
+              { key: 'oldP', label: 'Password Lama', type: 'password', required: true },
+              { key: 'newP', label: 'Password Baru (min 6)', type: 'password', required: true },
+              { key: 'konfirmasi', label: 'Konfirmasi Password Baru', type: 'password', required: true },
+            ]}
+            onSubmit={async (v) => {
+              if (String(v.newP || '').length < 6) { toastInfo('Password baru minimal 6 karakter.', 'Perhatian'); return }
+              if (v.newP !== v.konfirmasi) { toastInfo('Konfirmasi password tidak cocok.', 'Perhatian'); return }
+              try {
+                const res = await api.moduleWrite('gantiPassword', { oldP: v.oldP, newP: v.newP })
+                const r = res.result || {}
+                if (r.success === false) throw new Error(r.message || 'Gagal mengganti password')
+                toastSuccess(r.message || 'Password berhasil diganti.')
+                setGantiPwdOpen(false)
+              } catch (e) {
+                toastError(e.message || String(e))
+              }
+            }}
+            onClose={() => setGantiPwdOpen(false)}
+          />
+        )}
 
         <main id="contentArea" className="content-area">
           {active === 'dashboard' ? (

@@ -1228,6 +1228,31 @@ const AKSI_TRANSAKSI_LUMBUNG = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusTransaksiLumbung', confirm: (row) => `Hapus transaksi ${row.ID || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Pembangunan ----------------
+const PEMBANGUNAN_FIELDS = [
+  { key: 'nama_proyek', label: 'Nama Proyek', required: true, full: true },
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'tahun_anggaran', label: 'Tahun Anggaran', type: 'number' },
+  { key: 'lokasi', label: 'Lokasi' },
+  { key: 'rt', label: 'RT' },
+  { key: 'koordinat_gps', label: 'Koordinat GPS' },
+  { key: 'sumber_dana', label: 'Sumber Dana' },
+  { key: 'pagu', label: 'Pagu (Rp)', type: 'number' },
+  { key: 'nilai_kontrak', label: 'Nilai Kontrak (Rp)', type: 'number' },
+  { key: 'pelaksana', label: 'Pelaksana' },
+  { key: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date' },
+  { key: 'tanggal_selesai', label: 'Tanggal Selesai', type: 'date' },
+  { key: 'progress_persen', label: 'Progress (%)', type: 'number' },
+  { key: 'status', label: 'Status', type: 'select', options: ['', 'Rencana', 'Berjalan', 'Selesai', 'Batal'] },
+  { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true },
+  { key: 'kendala', label: 'Kendala', type: 'textarea', full: true },
+]
+const AKSI_PEMBANGUNAN = {
+  tambah: { kind: 'form', label: 'Tambah Proyek', title: 'Tambah Proyek Pembangunan', module: 'tambahPembangunan', fields: PEMBANGUNAN_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Proyek Pembangunan', module: 'editPembangunan', fields: PEMBANGUNAN_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPembangunan', confirm: (row) => `Hapus proyek ${row.NAMA_PROYEK || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1588,7 +1613,7 @@ export const MODULES = {
   // ---------------- Pembangunan ----------------
   pembangunan: {
     tabs: [
-      tab('data', 'Data Pembangunan', 'fas fa-hard-hat', 'pembangunan', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('data', 'Data Pembangunan', 'fas fa-hard-hat', 'pembangunan', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_PEMBANGUNAN.edit, AKSI_PEMBANGUNAN.hapus], create: AKSI_PEMBANGUNAN.tambah }),
     ],
   },
 

@@ -277,6 +277,97 @@ function Dashboard({ startup, goTo }) {
   )
 }
 
+function InstallBanner() {
+  const [tampil, setTampil] = useState(false)
+  const [panduan, setPanduan] = useState(false)
+
+  useEffect(() => {
+    const standalone =
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true
+    if (standalone) return
+    let dismiss = 0
+    try { dismiss = parseInt(localStorage.getItem('sikap-pwa-dismiss') || '0', 10) } catch (_e) {}
+    if (Date.now() - dismiss < 14 * 24 * 3600 * 1000) return
+    const t = setTimeout(() => setTampil(true), 4000)
+    return () => clearTimeout(t)
+  }, [])
+
+  function tutup() {
+    try { localStorage.setItem('sikap-pwa-dismiss', String(Date.now())) } catch (_e) {}
+    setTampil(false)
+    setPanduan(false)
+  }
+
+  if (!tampil) return null
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent)
+  const android = /Android/.test(navigator.userAgent)
+
+  return (
+    <>
+      <div className="install-banner">
+        <div className="install-banner-icon"><img src="/icon.svg" alt="SIKAP" /></div>
+        <div className="install-banner-content">
+          <strong>Install SIKAP-PRO</strong>
+          <div className="muted">Akses lebih cepat dari layar utama, tampilan lebih luas.</div>
+        </div>
+        <div className="install-banner-actions">
+          <button className="btn btn-ghost" type="button" onClick={tutup}>Nanti</button>
+          <button className="btn btn-primary" type="button" onClick={() => setPanduan(true)}>
+            <i className="fas fa-mobile-alt"></i> Cara Install
+          </button>
+        </div>
+      </div>
+
+      {panduan && (
+        <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setPanduan(false)}>
+          <div className="modal-dialog" style={{ maxWidth: 480 }}>
+            <div className="modal-header">
+              <h3>Install SIKAP-PRO</h3>
+              <button type="button" className="modal-close" onClick={() => setPanduan(false)}>&times;</button>
+            </div>
+            <div className="modal-body" style={{ fontSize: '0.88rem', lineHeight: 1.7 }}>
+              {ios ? (
+                <>
+                  <p><strong>iPhone / iPad (Safari):</strong></p>
+                  <ol style={{ paddingLeft: 20 }}>
+                    <li>Buka aplikasi ini di <strong>Safari</strong>.</li>
+                    <li>Tap tombol <strong>Share</strong>.</li>
+                    <li>Pilih <strong>Add to Home Screen</strong>.</li>
+                    <li>Tap <strong>Add</strong>.</li>
+                  </ol>
+                </>
+              ) : android ? (
+                <>
+                  <p><strong>Android (Chrome/Edge/Samsung):</strong></p>
+                  <ol style={{ paddingLeft: 20 }}>
+                    <li>Tap menu <strong>⋮</strong> di kanan atas.</li>
+                    <li>Pilih <strong>Install app</strong> atau <strong>Add to Home screen</strong>.</li>
+                    <li>Tap <strong>Install</strong> / <strong>Add</strong>.</li>
+                  </ol>
+                </>
+              ) : (
+                <>
+                  <p><strong>Desktop (Chrome/Edge):</strong></p>
+                  <ol style={{ paddingLeft: 20 }}>
+                    <li>Klik ikon <strong>install</strong> di address bar.</li>
+                    <li>Atau menu <strong>⋮</strong> → <strong>Install page as app</strong>.</li>
+                  </ol>
+                </>
+              )}
+              <p className="muted" style={{ fontSize: '0.8rem' }}>Setelah dipasang, ikon SIKAP muncul di layar utama dan bisa dibuka seperti aplikasi biasa.</p>
+            </div>
+            <div className="modal-footer">
+              <button className="btn btn-ghost" type="button" onClick={() => setPanduan(false)}>Tutup</button>
+              <button className="btn btn-primary" type="button" onClick={tutup}>Jangan tampilkan lagi</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
 function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack, onPublik, sessionErr }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -896,6 +987,7 @@ export default function App() {
           )}
         </main>
       </div>
+      <InstallBanner />
     </div>
   )
 }

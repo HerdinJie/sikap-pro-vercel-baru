@@ -134,6 +134,7 @@ const PENGADUAN_FIELDS = [
   { key: 'link_dokumentasi', label: 'Link Dokumentasi', full: true },
   { key: 'latitude', label: 'Latitude' },
   { key: 'longitude', label: 'Longitude' },
+  { key: 'foto_url', label: 'Foto Bukti', type: 'upload', uploadModule: 'uploadFotoPengaduan', accept: 'image/*', full: true },
 ]
 const AKSI_PENGADUAN = {
   tambah: { kind: 'form', label: 'Tambah Pengaduan', title: 'Tambah Pengaduan', module: 'tambahPengaduan', fields: PENGADUAN_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
@@ -255,7 +256,7 @@ const PEM_PROFIL_FIELDS = [
   { key: 'tanggal_sk', label: 'Tanggal SK', type: 'date' },
   { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
   { key: 'tupoksi', label: 'Tupoksi', type: 'textarea', full: true },
-  { key: 'foto_url', label: 'Link Foto', full: true },
+  { key: 'foto_url', label: 'Foto Aset', type: 'upload', uploadModule: 'uploadFotoAset', accept: 'image/*', full: true },
   { key: 'keterangan', label: 'Keterangan', full: true },
 ]
 const AKSI_PEM_PROFIL = {
@@ -1348,9 +1349,10 @@ const buatAksiAsetWarga = (label, prefix, fields) => {
   const tipe = prefix.toLowerCase()
   const urlQr = (row) =>
     `${window.location.origin}${window.location.pathname}#/verify-aset-warga?type=${encodeURIComponent(tipe)}&id=${encodeURIComponent(row.ID)}`
+  const fieldsUpload = fields.map((f) => (f.key === 'foto_url' ? { ...f, type: 'upload', uploadModule: 'uploadFotoAset', accept: 'image/*' } : f))
   return {
-    tambah: { kind: 'form', label: 'Tambah ' + label, title: 'Tambah ' + label, module: 'tambahAset' + prefix, fields, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
-    edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit ' + label, module: 'editAset' + prefix, fields, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+    tambah: { kind: 'form', label: 'Tambah ' + label, title: 'Tambah ' + label, module: 'tambahAset' + prefix, fields: fieldsUpload, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+    edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit ' + label, module: 'editAset' + prefix, fields: fieldsUpload, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
     hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAset' + prefix, confirm: (row) => `Hapus ${label.toLowerCase()}?`, payload: (row) => ({ id: row.ID }) },
     qr: { kind: 'qr', label: 'QR', icon: 'fas fa-qrcode', title: 'QR Verifikasi ' + label, url: urlQr },
   }

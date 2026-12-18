@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { api } from './api.js'
 
 
 function bacaFileDataUrl(file) {
@@ -65,6 +66,26 @@ export default function FormModal({
   }
   function hapusBaris(key, idx) {
     setValues((v) => ({ ...v, [key]: (v[key] || []).filter((_, i) => i !== idx) }))
+  }
+
+  async function pilihUpload(f, file) {
+    if (!file) return
+    setFileNote((x) => ({ ...x, [f.key]: 'Mengunggah…' }))
+    try {
+      const dataUrl = await bacaFileDataUrl(file)
+      const res = await api.moduleWrite(f.uploadModule || 'uploadDrive', {
+        base64Data: dataUrl.split(',')[1],
+        mimeType: file.type || 'application/octet-stream',
+        fileName: file.name,
+      })
+      const r = res.result
+      const url = typeof r === 'string' ? r : (r && (r.url || r.URL)) || ''
+      if (!url) throw new Error((r && r.message) || 'Server tidak mengembalikan URL file')
+      setValues((v) => ({ ...v, [f.key]: url }))
+      setFileNote((x) => ({ ...x, [f.key]: 'Terunggah: ' + file.name }))
+    } catch (e) {
+      setFileNote((x) => ({ ...x, [f.key]: 'Gagal: ' + (e.message || e) }))
+    }
   }
 
   async function pilihFile(f, file) {
@@ -135,6 +156,23 @@ export default function FormModal({
                       return [...extra, ...opts].map((o) => <option key={o.value} value={o.value}>{o.label}</option>)
                     })()}
                   </select>
+                ) : f.type === 'upload' ? (
+                  <div>
+                    <input
+                      type="file"
+                      accept={f.accept || 'image/*,application/pdf'}
+                      onChange={(e) => {
+                        pilihUpload(f, e.target.files?.[0])
+                        e.target.value = ''
+                      }}
+                    />
+                    {values[f.key] && (
+                      <div className="muted" style={{ fontSize: '0.72rem', wordBreak: 'break-all' }}>
+                        <a href={values[f.key]} target="_blank" rel="noreferrer">Lihat file tersimpan</a>
+                      </div>
+                    )}
+                    {fileNote[f.key] && <div className="muted" style={{ fontSize: '0.72rem' }}>{fileNote[f.key]}</div>}
+                  </div>
                 ) : f.type === 'rows' ? (
                   <div className="rows-editor">
                     <table className="data-table">

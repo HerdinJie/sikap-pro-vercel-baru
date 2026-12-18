@@ -4,6 +4,7 @@ import { MODULES } from './modules.js'
 import GisMap from './GisMap.jsx'
 import SuratBuilder from './SuratBuilder.jsx'
 import FormModal from './FormModal.jsx'
+import RakEditor from './RakEditor.jsx'
 
 // ------------------------------------------------------------
 // Normalisasi bentuk respons backend (array / {data} / {table})
@@ -177,7 +178,7 @@ export default function ModulePage({ moduleKey }) {
 
   useEffect(() => {
     if (!currentTab) return
-    if (currentTab.kind === 'static' || currentTab.kind === 'surat-builder') {
+    if (currentTab.kind === 'static' || currentTab.kind === 'surat-builder' || currentTab.kind === 'rak-editor') {
       setData(null)
       setError('')
       return
@@ -305,7 +306,7 @@ export default function ModulePage({ moduleKey }) {
           <div className="page-title">{currentTab?.label || ''}</div>
           <div className="page-desc">{currentTab?.note || 'Data langsung dari backend Apps Script.'}</div>
         </div>
-        <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder'].includes(currentTab?.kind)}>
+        <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor'].includes(currentTab?.kind)}>
           <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'}`}></i> Muat ulang
         </button>
       </div>
@@ -360,7 +361,9 @@ export default function ModulePage({ moduleKey }) {
 
       {currentTab?.kind === 'surat-builder' && <SuratBuilder />}
 
-      {!['static', 'map', 'surat-builder'].includes(currentTab?.kind) && (
+      {currentTab?.kind === 'rak-editor' && <RakEditor />}
+
+      {!['static', 'map', 'surat-builder', 'rak-editor'].includes(currentTab?.kind) && (
         <>
           {currentTab?.filters && (
             <div className="filter-bar">

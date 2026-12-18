@@ -293,10 +293,10 @@ async function muatOpsiKeuangan() {
   ])
   const master = Array.isArray(m?.result) ? m.result : m?.result?.data || []
   const sumber = Array.isArray(s?.result) ? s.result : s?.result?.data || []
+  const l4 = master.filter((r) => Number(r.LEVEL) === 4)
   return {
-    kategori: master
-      .filter((r) => Number(r.LEVEL) === 4)
-      .map((r) => `${r.KODE} - ${r.URAIAN}`),
+    kategori: l4.map((r) => `${r.KODE} - ${r.URAIAN}`),
+    kode_rekening: l4.map((r) => ({ value: `${r.KODE}||${r.URAIAN}`, label: `${r.KODE} - ${r.URAIAN}` })),
     sumber_dana: sumber.map((r) => ({ value: r.KODE, label: `${r.KODE} - ${r.NAMA_SUMBER}` })),
   }
 }
@@ -318,6 +318,31 @@ const AKSI_BKU = {
   edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Transaksi Kas', module: 'editBKU', fields: BKU_FIELDS, prepare: muatOpsiKeuangan, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
   final: { kind: 'module', label: 'Sahkan (Final)', icon: 'fas fa-check-circle', module: 'finalBKU', confirm: 'Sahkan transaksi ini sebagai Final?', payload: (row) => ({ id: row.ID, status: 'Final' }), show: (row) => String(row.STATUS || '').toLowerCase() !== 'final' },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusBKU', confirm: (row) => `Hapus transaksi "${row.URAIAN || ''}"?`, payload: (row) => ({ id: row.ID }), show: (row) => String(row.STATUS || '').toLowerCase() !== 'final' },
+}
+
+const APB_FIELDS = [
+  { key: 'tahun', label: 'Tahun Anggaran', type: 'number', default: String(new Date().getFullYear()), required: true },
+  { key: 'kode_rekening', label: 'Kode Rekening', type: 'select', options: [], required: true, full: true },
+  { key: 'uraian_kegiatan', label: 'Uraian Kegiatan', required: true, full: true },
+  { key: 'anggaran', label: 'Pagu Anggaran (Rp)', type: 'number', required: true },
+  { key: 'sumber_dana', label: 'Sumber Dana', type: 'select', options: [] },
+]
+function apbPayload(v) {
+  const parts = String(v.kode_rekening || '').split('||')
+  return {
+    data: {
+      tahun: v.tahun,
+      kode_rekening: parts[0],
+      uraian_kegiatan: v.uraian_kegiatan || parts[1] || '',
+      anggaran: v.anggaran,
+      sumber_dana: v.sumber_dana,
+    },
+  }
+}
+const AKSI_APB = {
+  tambah: { kind: 'form', label: 'Input Anggaran', title: 'Input Pagu Anggaran', module: 'tambahAPB', fields: APB_FIELDS, prepare: muatOpsiKeuangan, payload: apbPayload, submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Pagu Anggaran', module: 'editAPB', fields: APB_FIELDS, prepare: muatOpsiKeuangan, payload: (v, row) => ({ id: row.ID, ...apbPayload(v) }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAPB', confirm: (row) => `Hapus pagu ${row.KODE_REKENING || ''} - ${row.URAIAN_KEGIATAN || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
 const COLS = {
@@ -435,6 +460,19 @@ export const MODULES = {
         actions: [AKSI_BKU.final, AKSI_BKU.edit, AKSI_BKU.hapus],
         create: AKSI_BKU.tambah,
       }),
+      tab('apbkam', 'APBKam', 'fas fa-file-invoice-dollar', 'apbKam', {
+        columns: [
+          ['KODE_REKENING', 'Kode'],
+          ['URAIAN_KEGIATAN', 'Uraian'],
+          ['ANGGARAN', 'Anggaran'],
+          ['SUMBER_DANA', 'Sumber'],
+          ['TAHUN', 'Tahun'],
+        ],
+        filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }],
+        actions: [AKSI_APB.edit, AKSI_APB.hapus],
+        create: AKSI_APB.tambah,
+      }),
+      { id: 'rak', label: 'RAK', icon: 'fas fa-calendar-alt', kind: 'rak-editor' },
     ],
   },
 

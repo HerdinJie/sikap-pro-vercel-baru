@@ -116,6 +116,12 @@ const BANSOS_FIELDS = [
   { key: 'status', label: 'Status', type: 'select', options: ['Belum Tersalurkan', 'Tersalurkan', 'Ditolak'] },
   { key: 'keterangan', label: 'Keterangan', full: true },
 ]
+// Aksi detail generik: satu seksi kv dari fungsi get*ById.
+const buatAksiDetail = (moduleById, label, extraReads = []) => ({
+  kind: 'detail', label: 'Detail', icon: 'fas fa-eye', title: 'Detail ' + label,
+  reads: [{ module: moduleById, label: 'Data ' + label, mode: 'kv', filter: (row) => ({ id: row.ID }) }, ...extraReads],
+})
+
 const AKSI_BANSOS = {
   tambah: { kind: 'form', label: 'Tambah Penerima', title: 'Tambah Data Bansos', module: 'tambahBansos', fields: BANSOS_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
   edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Data Bansos', module: 'editBansos', fields: BANSOS_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
@@ -1967,7 +1973,7 @@ export const MODULES = {
       tab('daftar', 'Semua Pengaduan', 'fas fa-comment-dots', 'pengaduan', {
         columns: COLS.pengaduan,
         filters: [SEARCH, { key: 'status', label: 'Status', type: 'select', options: ['', 'Baru', 'Diproses', 'Selesai'] }],
-        actions: [AKSI_PENGADUAN.edit, AKSI_PENGADUAN.hapus],
+        actions: [buatAksiDetail('pengaduanById', 'Pengaduan'), AKSI_PENGADUAN.edit, AKSI_PENGADUAN.hapus],
         create: AKSI_PENGADUAN.tambah,
       }),
     ],
@@ -2150,7 +2156,7 @@ export const MODULES = {
     tabs: [
       tab('penerima', 'Data Penerima', 'fas fa-users', 'bansos', {
         filters: [SEARCH, { key: 'status', label: 'Status', type: 'text' }],
-        actions: [AKSI_BANSOS.edit, AKSI_BANSOS.hapus],
+        actions: [buatAksiDetail('bansosById', 'Bansos'), AKSI_BANSOS.edit, AKSI_BANSOS.hapus],
         create: AKSI_BANSOS.tambah,
       }),
       tab('laporan', 'Laporan Penyaluran', 'fas fa-chart-pie', 'bansosStat', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
@@ -2198,13 +2204,13 @@ export const MODULES = {
   ekonomi: {
     tabs: [
       tab('ikhtisar', 'Ikhtisar Ekonomi', 'fas fa-chart-pie', 'ekonomiIkhtisar', { kind: 'stats', aiQuery: 'ekonomi', aiPanels: [{ module: 'ekonomiInsight', label: 'AI Morning Briefing' }, { module: 'ekonomiPriceAlert', label: 'AI Price Alert' }] }),
-      tab('umkm', 'UMKM', 'fas fa-store', 'umkmList', { filters: [SEARCH], actions: [AKSI_UMKM.edit, AKSI_UMKM.hapus], create: AKSI_UMKM.tambah }),
-      tab('nelayan', 'Kelompok Nelayan', 'fas fa-ship', 'nelayanList', { filters: [SEARCH], actions: [AKSI_NELAYAN.edit, AKSI_NELAYAN.hapus], create: AKSI_NELAYAN.tambah }),
-      tab('kub', 'KUB', 'fas fa-people-group', 'kubList', { filters: [SEARCH], actions: [AKSI_KUB.edit, AKSI_KUB.hapus], create: AKSI_KUB.tambah }),
-      tab('poktan', 'Poktan', 'fas fa-seedling', 'poktanList', { filters: [SEARCH], actions: [AKSI_POKTAN.edit, AKSI_POKTAN.hapus], create: AKSI_POKTAN.tambah }),
-      tab('pokdakan', 'Pokdakan', 'fas fa-fish', 'pokdakanList', { filters: [SEARCH], actions: [AKSI_POKDAKAN.edit, AKSI_POKDAKAN.hapus], create: AKSI_POKDAKAN.tambah }),
-      tab('peternak', 'Peternak', 'fas fa-cow', 'peternakList', { filters: [SEARCH], actions: [AKSI_PETERNAK.edit, AKSI_PETERNAK.hapus], create: AKSI_PETERNAK.tambah }),
-      tab('pokdarwis', 'Pokdarwis', 'fas fa-mountain-sun', 'pokdarwisList', { filters: [SEARCH], actions: [AKSI_POKDARWIS.edit, AKSI_POKDARWIS.hapus], create: AKSI_POKDARWIS.tambah }),
+      tab('umkm', 'UMKM', 'fas fa-store', 'umkmList', { filters: [SEARCH], actions: [buatAksiDetail('umkmById', 'UMKM'), AKSI_UMKM.edit, AKSI_UMKM.hapus], create: AKSI_UMKM.tambah }),
+      tab('nelayan', 'Kelompok Nelayan', 'fas fa-ship', 'nelayanList', { filters: [SEARCH], actions: [buatAksiDetail('nelayanById', 'Kelompok Nelayan'), AKSI_NELAYAN.edit, AKSI_NELAYAN.hapus], create: AKSI_NELAYAN.tambah }),
+      tab('kub', 'KUB', 'fas fa-people-group', 'kubList', { filters: [SEARCH], actions: [buatAksiDetail('kubById', 'KUB'), AKSI_KUB.edit, AKSI_KUB.hapus], create: AKSI_KUB.tambah }),
+      tab('poktan', 'Poktan', 'fas fa-seedling', 'poktanList', { filters: [SEARCH], actions: [buatAksiDetail('poktanById', 'Poktan'), AKSI_POKTAN.edit, AKSI_POKTAN.hapus], create: AKSI_POKTAN.tambah }),
+      tab('pokdakan', 'Pokdakan', 'fas fa-fish', 'pokdakanList', { filters: [SEARCH], actions: [buatAksiDetail('pokdakanById', 'Pokdakan'), AKSI_POKDAKAN.edit, AKSI_POKDAKAN.hapus], create: AKSI_POKDAKAN.tambah }),
+      tab('peternak', 'Peternak', 'fas fa-cow', 'peternakList', { filters: [SEARCH], actions: [buatAksiDetail('peternakById', 'Peternak'), AKSI_PETERNAK.edit, AKSI_PETERNAK.hapus], create: AKSI_PETERNAK.tambah }),
+      tab('pokdarwis', 'Pokdarwis', 'fas fa-mountain-sun', 'pokdarwisList', { filters: [SEARCH], actions: [buatAksiDetail('pokdarwisById', 'Pokdarwis'), AKSI_POKDARWIS.edit, AKSI_POKDARWIS.hapus], create: AKSI_POKDARWIS.tambah }),
       tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalogPublik', { filters: [SEARCH] }),
 
       { id: 'harga-input', label: 'Input Harga Harian', icon: 'fas fa-pen-to-square', kind: 'harga-input' },

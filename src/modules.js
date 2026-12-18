@@ -430,6 +430,95 @@ const AKSI_SPP = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusSPP', confirm: (row) => `Hapus SPP ${row.NO_SPP || ''}?`, payload: (row) => ({ id: row.ID }), show: (r) => ['DRAFT', 'DITOLAK'].includes(_sppStatus(r)) },
 }
 
+// ---------------- Posyandu: Balita / Ibu Hamil / Kejadian / Pos Kamling ----------------
+const BALITA_FIELDS = [
+  { key: 'nama', label: 'Nama Balita', required: true },
+  { key: 'nik', label: 'NIK' },
+  { key: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['Laki-Laki', 'Perempuan'] },
+  { key: 'tanggal_lahir', label: 'Tanggal Lahir', type: 'date' },
+  { key: 'tempat_lahir', label: 'Tempat Lahir' },
+  { key: 'bb_lahir', label: 'BB Lahir (kg)', type: 'number' },
+  { key: 'nama_ayah', label: 'Nama Ayah' },
+  { key: 'nama_ibu', label: 'Nama Ibu' },
+  { key: 'nik_ibu', label: 'NIK Ibu' },
+  { key: 'no_kk', label: 'No KK' },
+  { key: 'rt', label: 'RT' },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Lulus', 'Pindah'] },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_BALITA = {
+  tambah: { kind: 'form', label: 'Tambah Balita', title: 'Tambah Data Balita', module: 'tambahBalita', fields: BALITA_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Data Balita', module: 'editBalita', fields: BALITA_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusBalita', confirm: (row) => `Hapus data balita ${row.NAMA || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const IBU_HAMIL_FIELDS = [
+  { key: 'nama', label: 'Nama Ibu', required: true },
+  { key: 'nik', label: 'NIK' },
+  { key: 'tanggal_lahir', label: 'Tanggal Lahir', type: 'date' },
+  { key: 'umur', label: 'Umur', type: 'number' },
+  { key: 'no_kk', label: 'No KK' },
+  { key: 'rt', label: 'RT' },
+  { key: 'alamat', label: 'Alamat', full: true },
+  { key: 'hpht', label: 'HPHT', type: 'date' },
+  { key: 'hpl', label: 'HPL', type: 'date' },
+  { key: 'usia_kehamilan', label: 'Usia Kehamilan' },
+  { key: 'gravida', label: 'Gravida', type: 'number' },
+  { key: 'para', label: 'Para', type: 'number' },
+  { key: 'abortus', label: 'Abortus', type: 'number' },
+  { key: 'lila', label: 'LiLA (cm)', type: 'number' },
+  { key: 'hb', label: 'HB', type: 'number' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Hamil', 'Nifas', 'Selesai'] },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+]
+const AKSI_IBU_HAMIL = {
+  tambah: { kind: 'form', label: 'Tambah Ibu Hamil', title: 'Tambah Data Ibu Hamil', module: 'tambahIbuHamil', fields: IBU_HAMIL_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Data Ibu Hamil', module: 'editIbuHamil', fields: IBU_HAMIL_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusIbuHamil', confirm: (row) => `Hapus data ibu hamil ${row.NAMA || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const KEJADIAN_FIELDS = [
+  { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
+  { key: 'jam', label: 'Jam', type: 'time' },
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'jenis', label: 'Jenis Kejadian' },
+  { key: 'lokasi', label: 'Lokasi', full: true },
+  { key: 'rt', label: 'RT' },
+  { key: 'korban_jiwa', label: 'Korban Jiwa', type: 'number' },
+  { key: 'kerugian', label: 'Kerugian (Rp)', type: 'number' },
+  { key: 'pelapor', label: 'Pelapor' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Dalam Proses', 'Selesai', 'Dibatalkan'] },
+  { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true },
+  { key: 'tindakan', label: 'Tindakan', type: 'textarea', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+  { key: 'koordinat_gps', label: 'Koordinat GPS (lat,lng)', full: true },
+]
+const AKSI_KEJADIAN = {
+  tambah: { kind: 'form', label: 'Tambah Kejadian', title: 'Tambah Log Kejadian', module: 'tambahKejadian', fields: KEJADIAN_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Log Kejadian', module: 'editKejadian', fields: KEJADIAN_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusKejadian', confirm: (row) => `Hapus kejadian ${row.JENIS || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const POSKAMLING_FIELDS = [
+  { key: 'nama_pos', label: 'Nama Pos', required: true },
+  { key: 'lokasi', label: 'Lokasi', full: true },
+  { key: 'rt', label: 'RT' },
+  { key: 'nama_koordinator', label: 'Nama Koordinator' },
+  { key: 'nik_koordinator', label: 'NIK Koordinator' },
+  { key: 'jumlah_anggota', label: 'Jumlah Anggota', type: 'number' },
+  { key: 'jadwal', label: 'Jadwal' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Tidak Aktif'] },
+  { key: 'fasilitas', label: 'Fasilitas', type: 'textarea', full: true },
+  { key: 'keterangan', label: 'Keterangan', full: true },
+  { key: 'koordinat_gps', label: 'Koordinat GPS (lat,lng)', full: true },
+]
+const AKSI_POSKAMLING = {
+  tambah: { kind: 'form', label: 'Tambah Pos', title: 'Tambah Pos Kamling', module: 'tambahPosKamling', fields: POSKAMLING_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Pos Kamling', module: 'editPosKamling', fields: POSKAMLING_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPosKamling', confirm: (row) => `Hapus pos ${row.NAMA_POS || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
 const COLS = {
   penduduk: [
     ['NIK', 'NIK'],
@@ -628,11 +717,11 @@ export const MODULES = {
   posyandu: {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'posyanduDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
-      tab('balita', 'Data Balita', 'fas fa-baby', 'posyanduBalita', { filters: [SEARCH] }),
+      tab('balita', 'Data Balita', 'fas fa-baby', 'posyanduBalita', { filters: [SEARCH], actions: [AKSI_BALITA.edit, AKSI_BALITA.hapus], create: AKSI_BALITA.tambah }),
       tab('pengukuran', 'Pengukuran', 'fas fa-ruler-vertical', 'posyanduUkur', { filters: [SEARCH] }),
-      tab('ibuhamil', 'Ibu Hamil', 'fas fa-person-pregnant', 'posyanduHamil', { filters: [SEARCH] }),
-      tab('kejadian', 'Log Kejadian', 'fas fa-exclamation-triangle', 'posyanduKejadian', { filters: [SEARCH] }),
-      tab('poskamling', 'Pos Kamling', 'fas fa-shield-alt', 'posyanduKamling', { filters: [SEARCH] }),
+      tab('ibuhamil', 'Ibu Hamil', 'fas fa-person-pregnant', 'posyanduHamil', { filters: [SEARCH], actions: [AKSI_IBU_HAMIL.edit, AKSI_IBU_HAMIL.hapus], create: AKSI_IBU_HAMIL.tambah }),
+      tab('kejadian', 'Log Kejadian', 'fas fa-exclamation-triangle', 'posyanduKejadian', { filters: [SEARCH], actions: [AKSI_KEJADIAN.edit, AKSI_KEJADIAN.hapus], create: AKSI_KEJADIAN.tambah }),
+      tab('poskamling', 'Pos Kamling', 'fas fa-shield-alt', 'posyanduKamling', { filters: [SEARCH], actions: [AKSI_POSKAMLING.edit, AKSI_POSKAMLING.hapus], create: AKSI_POSKAMLING.tambah }),
       tab('linmas', 'Anggota Linmas', 'fas fa-user-shield', 'posyanduLinmas', { filters: [SEARCH] }),
       tab('sosial', 'Data Sosial', 'fas fa-hands-helping', 'posyanduSosial', { filters: [SEARCH] }),
       tab('bantuan', 'Penyaluran Bantuan', 'fas fa-box-open', 'posyanduBantuan', { filters: [SEARCH] }),

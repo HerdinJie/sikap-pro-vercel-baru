@@ -1407,3 +1407,25 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   .cmd-antrian { grid-row: auto; grid-column: 1 / -1; }
 }
 @media (max-width: 600px) { .cmd-grid { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   KIOSK ANJUNGAN MANDIRI
+   ============================================================ */
+.kiosk-page { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-body); }
+.kiosk-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 26px; background: var(--bg-card); border-bottom: 1px solid var(--border); gap: 12px; }
+.kiosk-title { font-size: 1.1rem; font-weight: 800; }
+.kiosk-clock { font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.kiosk-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; gap: 14px; }
+.kiosk-card { width: 100%; max-width: 640px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; box-shadow: var(--sh-md); }
+.kiosk-card h1 { font-size: 1.6rem; text-align: center; }
+.kiosk-hero-icon { width: 88px; height: 88px; border-radius: 24px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-size: 2.2rem; margin: 0 auto 14px; }
+.kiosk-big-btn { min-height: 64px; font-size: 1.05rem; padding: 16px 32px; margin: 18px auto 0; width: 100%; max-width: 420px; display: flex; }
+.kiosk-center { text-align: center; }
+.kiosk-nomor { font-size: clamp(80px, 14vw, 160px); font-weight: 900; line-height: 1; color: var(--primary); margin: 10px 0; font-variant-numeric: tabular-nums; }
+.kiosk-foot { text-align: center; padding: 12px; font-size: 0.72rem; border-top: 1px solid var(--border); }
+.kiosk-card .form-field { text-align: left; }
+@media (max-width: 640px) {
+  .kiosk-main { padding: 14px; }
+  .kiosk-card { padding: 20px; }
+  .kiosk-head { padding: 12px 16px; }
+}

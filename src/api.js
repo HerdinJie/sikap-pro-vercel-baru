@@ -80,6 +80,9 @@ export const api = {
   publicRead(module, filter = {}) {
     return apiPost('public.read', { module, filter }, { requireAuth: false })
   },
+  publicWrite(module, payload = {}) {
+    return apiPost('public.write', { module, payload }, { requireAuth: false })
+  },
   login(username, password) {
     return apiPost('auth.login', { username, password }, { requireAuth: false })
   },

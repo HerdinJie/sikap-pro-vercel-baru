@@ -6,6 +6,7 @@ import PublikPage from './PublikPage.jsx'
 import WargaPage from './WargaPage.jsx'
 import DisplayTV from './DisplayTV.jsx'
 import DashboardTV from './DashboardTV.jsx'
+import KiosK from './KiosK.jsx'
 
 function BarChart({ data, title, limit = 8 }) {
   const entries = Object.entries(data || {}).slice(0, limit)
@@ -625,6 +626,9 @@ export default function App() {
   }
 
   if (!user) {
+    if (hash.indexOf('#/kiosk') === 0) {
+      return <KiosK onMasuk={() => { window.location.hash = '' }} />
+    }
     if (hash.indexOf('#/display') === 0) {
       return <DisplayTV />
     }

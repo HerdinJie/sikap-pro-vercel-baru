@@ -1332,6 +1332,11 @@ const PEMBANGUNAN_FIELDS = [
   { key: 'status', label: 'Status', type: 'select', options: ['', 'Rencana', 'Berjalan', 'Selesai', 'Batal'] },
   { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true },
   { key: 'kendala', label: 'Kendala', type: 'textarea', full: true },
+  { key: 'foto_mulai', label: 'Foto 0% (mulai)', type: 'upload', uploadModule: 'uploadFotoPembangunan', accept: 'image/*', full: true },
+  { key: 'foto_25', label: 'Foto 25%', type: 'upload', uploadModule: 'uploadFotoPembangunan', accept: 'image/*', full: true },
+  { key: 'foto_50', label: 'Foto 50%', type: 'upload', uploadModule: 'uploadFotoPembangunan', accept: 'image/*', full: true },
+  { key: 'foto_75', label: 'Foto 75%', type: 'upload', uploadModule: 'uploadFotoPembangunan', accept: 'image/*', full: true },
+  { key: 'foto_selesai', label: 'Foto 100% (selesai)', type: 'upload', uploadModule: 'uploadFotoPembangunan', accept: 'image/*', full: true },
 ]
 const AKSI_PEMBANGUNAN = {
   tambah: { kind: 'form', label: 'Tambah Proyek', title: 'Tambah Proyek Pembangunan', module: 'tambahPembangunan', fields: PEMBANGUNAN_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },

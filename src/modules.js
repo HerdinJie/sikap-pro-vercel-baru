@@ -1735,6 +1735,21 @@ const AKSI_MUTASI = {
   },
 }
 
+// ---------------- Administrasi: PPID ----------------
+const PPID_FIELDS = [
+  { key: 'kategori', label: 'Kategori', type: 'select', options: [{ value: 'BERKALA', label: 'Informasi Berkala' }, { value: 'SERTA_MERTA', label: 'Informasi Serta-Merta' }, { value: 'SETIAP_SAAT', label: 'Tersedia Setiap Saat' }, { value: 'DIKECUALIKAN', label: 'Dikecualikan (Internal)' }] },
+  { key: 'jenis_file', label: 'Jenis File', type: 'select', options: ['PDF', 'TEKS', 'LINK', 'GAMBAR'] },
+  { key: 'judul', label: 'Judul Dokumen', required: true, full: true },
+  { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true, rows: 2 },
+  { key: 'link_file', label: 'Link File (Drive/URL)', full: true },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Arsip'] },
+]
+const AKSI_PPID = {
+  tambah: { kind: 'form', label: 'Tambah Dokumen PPID', title: 'Tambah Dokumen PPID', module: 'tambahPpid', fields: PPID_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Dokumen PPID', module: 'editPpid', fields: PPID_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPpid', confirm: (row) => `Hapus dokumen PPID "${row.JUDUL || ''}"?`, payload: (row) => ({ id: row.ID }) },
+}
+
 // ---------------- Keuangan: sumber dana ----------------
 const SUMBER_DANA_FIELDS = [
   { key: 'kode', label: 'Kode', required: true },
@@ -1958,6 +1973,7 @@ export const MODULES = {
       { id: 'antrian-digital', label: 'Antrian Digital', icon: 'fas fa-ticket', kind: 'antrian-petugas' },
       { id: 'absensi-harian', label: 'Input Absensi Harian', icon: 'fas fa-calendar-check', kind: 'absensi-harian' },
       tab('absensi-laporan', 'Laporan Kinerja', 'fas fa-chart-bar', 'absensiLaporan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
+      tab('ppid', 'PPID Desa', 'fas fa-info-circle', 'ppidList', { fixedFilter: { kategori: 'all' }, actions: [AKSI_PPID.edit, AKSI_PPID.hapus], create: AKSI_PPID.tambah }),
       tab('pengumuman', 'Pengumuman', 'fas fa-bullhorn', 'pengumuman', { filters: [SEARCH], actions: [AKSI_PENGUMUMAN.edit, AKSI_PENGUMUMAN.hapus], create: AKSI_PENGUMUMAN.tambah }),
     ],
   },
@@ -2478,6 +2494,7 @@ export const TAB_GROUPS = {
     ['Register LKD', ['lkd']],
     ['Absensi', ['absensi', 'absensi-harian', 'absensi-laporan']],
     ['Antrian', ['antrian-digital']],
+  ['PPID Desa', ['ppid']],
     ['Pengumuman', ['pengumuman']],
   ],
   keuangan: [

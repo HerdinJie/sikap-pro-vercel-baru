@@ -6,6 +6,7 @@ import SuratBuilder from './SuratBuilder.jsx'
 import FormModal from './FormModal.jsx'
 import RakEditor from './RakEditor.jsx'
 import DetailModal from './DetailModal.jsx'
+import { muatXLSX } from './xlsx.js'
 import SpjForm from './SpjForm.jsx'
 import PosKasir from './PosKasir.jsx'
 import RiwayatKasir from './RiwayatKasir.jsx'
@@ -16,6 +17,7 @@ import ReportBuilder from './ReportBuilder.jsx'
 import { AgendaKalender, AgendaDokumentasi } from './AgendaExtras.jsx'
 import HargaInput from './HargaInput.jsx'
 import AntrianPetugas from './AntrianPetugas.jsx'
+import EksporData from './EksporData.jsx'
 import OtpAction from './OtpAction.jsx'
 import { confirmDialog } from './ui.jsx'
 import RekonsiliasiPanel from './RekonsiliasiPanel.jsx'
@@ -273,23 +275,6 @@ function bukaPdfHasil(r) {
   }
 }
 
-// Muat SheetJS sekali saja (CDN), dipakai ekspor Excel semua modul.
-function muatXLSX() {
-  if (window.XLSX) return Promise.resolve(window.XLSX)
-  if (window._xlsxPromise) return window._xlsxPromise
-  window._xlsxPromise = new Promise((resolve, reject) => {
-    const s = document.createElement('script')
-    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
-    s.onload = () => resolve(window.XLSX)
-    s.onerror = () => {
-      window._xlsxPromise = null
-      reject(new Error('Gagal memuat library Excel (butuh koneksi internet).'))
-    }
-    document.head.appendChild(s)
-  })
-  return window._xlsxPromise
-}
-
 // ------------------------------------------------------------
 // Komponen utama
 // ------------------------------------------------------------
@@ -337,7 +322,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
   useEffect(() => {
     if (!currentTab) return
-    if (['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas'].includes(currentTab.kind)) {
+    if (['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp'].includes(currentTab.kind)) {
       setData(null)
       setError('')
       return
@@ -599,7 +584,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
               <i className={`fas ${exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'}`}></i> Excel
             </button>
           )}
-          <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas'].includes(currentTab?.kind)}>
+          <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp'].includes(currentTab?.kind)}>
             <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'}`}></i> Muat ulang
           </button>
         </div>
@@ -680,7 +665,11 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
       {currentTab?.kind === 'antrian-petugas' && <AntrianPetugas />}
 
-      {!['static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas'].includes(currentTab?.kind) && (
+      {currentTab?.kind === 'ekspor-data' && <EksporData mode="ekspor" />}
+
+      {currentTab?.kind === 'ekspor-splp' && <EksporData mode="splp" />}
+
+      {!['static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp'].includes(currentTab?.kind) && (
         <>
           {statsData && <MetaStats meta={statsData} />}
 

@@ -1872,6 +1872,9 @@ export const MODULES = {
       tab('sektor', 'Sektor Kampung', 'fas fa-th-large', 'sektorKampung', { kind: 'stats' }),
       tab('bumdes', 'BUMDes & Aset', 'fas fa-landmark', 'bumdesDash', { kind: 'stats' }),
       tab('banksampah', 'Bank Sampah', 'fas fa-recycle', 'sampahDash', { kind: 'stats' }),
+      tab('aset-desa', 'Aset Desa', 'fas fa-landmark', 'asetDesaStats', { kind: 'stats' }),
+      { id: 'ekspor', label: 'Ekspor Data', icon: 'fas fa-file-export', kind: 'ekspor-data' },
+      { id: 'splp', label: 'Ekspor SPLP', icon: 'fas fa-share-nodes', kind: 'ekspor-splp' },
       tab('bulanan', 'Laporan Bulanan', 'fas fa-calendar-alt', 'laporan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('kualitas', 'Kualitas Data', 'fas fa-shield-halved', 'lapKualitas', { kind: 'stats' }),
       tab('kepatuhan', 'Kepatuhan Regulasi', 'fas fa-gavel', 'lapKepatuhan', { kind: 'stats' }),
@@ -2001,6 +2004,28 @@ export const MODULES = {
       tab('mutasi', 'Log Mutasi', 'fas fa-exchange-alt', 'asetMutasi', { filters: [SEARCH], actions: [AKSI_MUTASI_ASET.hapus], create: AKSI_MUTASI_ASET.tambah }),
       tab('disposal', 'Penghapusan', 'fas fa-trash-alt', 'asetDisposal', { filters: [SEARCH], actions: [AKSI_DISPOSAL_ASET.hapus], create: AKSI_DISPOSAL_ASET.tambah }),
       { id: 'peta', label: 'Peta Aset', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'asetDesaPeta' }, simple: true },
+      {
+        id: 'dokumen', label: 'Dokumen & Laporan', icon: 'fas fa-file-pdf', kind: 'static',
+        create: {
+          kind: 'form', label: 'Cetak Dokumen', title: 'Cetak Dokumen Aset', module: 'generateDokumenAset', openPdf: true, submitLabel: 'Generate PDF',
+          fields: [
+            { key: 'jenis', label: 'Jenis Dokumen', type: 'select', options: [{ value: 'buku_inventaris', label: 'Buku Inventaris' }, { value: 'sk_penggunaan', label: 'SK Penggunaan' }] },
+            { key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) },
+          ],
+        },
+        content: [['Dokumen Aset Desa', 'Buku Inventaris dan SK Penggunaan dibuat dari data aset terkini. PDF akan terbuka di tab baru.']],
+      },
+      {
+        id: 'laporan-semester', label: 'Laporan Semester', icon: 'fas fa-file-lines', kind: 'static',
+        create: {
+          kind: 'form', label: 'Cetak Laporan Semester', title: 'Laporan Semester Aset', module: 'generateLapSemesterAset', openPdf: true, submitLabel: 'Generate PDF',
+          fields: [
+            { key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) },
+            { key: 'semester', label: 'Semester', type: 'select', options: ['1', '2'] },
+          ],
+        },
+        content: [['Laporan Semester Aset', 'Rekapitulasi aset per semester berdasarkan snapshot. PDF akan terbuka di tab baru.']],
+      },
       tab('statistik', 'Statistik Aset', 'fas fa-chart-pie', 'asetDesaStats', { kind: 'stats' }),
     ],
   },

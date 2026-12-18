@@ -5,6 +5,7 @@ import GisMap from './GisMap.jsx'
 import SuratBuilder from './SuratBuilder.jsx'
 import FormModal from './FormModal.jsx'
 import RakEditor from './RakEditor.jsx'
+import DetailModal from './DetailModal.jsx'
 
 // ------------------------------------------------------------
 // Normalisasi bentuk respons backend (array / {data} / {table})
@@ -48,6 +49,30 @@ const prettify = (key) =>
     .replace(/_/g, ' ')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/\b\w/g, (c) => c.toUpperCase())
+
+// Bangun satu seksi modal detail dari hasil module.read.
+function buildDetailSection(label, result, mode) {
+  const n = normalize(result)
+  if (mode === 'kv' && n.rows.length) {
+    const rows = Object.entries(n.rows[0])
+      .filter(([, v]) => v !== null && v !== undefined && v !== '' && typeof v !== 'object')
+      .slice(0, 24)
+      .map(([k, v]) => [k, fmt(k, v)])
+    if (rows.length) return { label, rows }
+  }
+  if (n.rows.length) {
+    const cols = Object.keys(n.rows[0]).slice(0, 7)
+    return { label, table: { cols, rows: n.rows.slice(0, 50) } }
+  }
+  if (n.meta && typeof n.meta === 'object') {
+    const rows = Object.entries(n.meta)
+      .filter(([k, v]) => !['success', 'message', 'error', 'raw'].includes(k) && v !== null && v !== undefined && typeof v !== 'object')
+      .slice(0, 14)
+      .map(([k, v]) => [k, fmt(k, v)])
+    if (rows.length) return { label, rows }
+  }
+  return { label }
+}
 
 // ------------------------------------------------------------
 // Render meta hasil (statistik / objek ringkasan)
@@ -155,6 +180,7 @@ export default function ModulePage({ moduleKey }) {
   const [busyId, setBusyId] = useState('')
   const [formState, setFormState] = useState(null)
   const [statsData, setStatsData] = useState(null)
+  const [detailState, setDetailState] = useState(null)
   const reqId = useRef(0)
 
   const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0]
@@ -166,6 +192,7 @@ export default function ModulePage({ moduleKey }) {
     setData(null)
     setError('')
     setFormState(null)
+    setDetailState(null)
     setNotice(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moduleKey])
@@ -290,6 +317,26 @@ export default function ModulePage({ moduleKey }) {
       openForm(a, row)
       return
     }
+    if (a.kind === 'detail') {
+      setDetailState({ action: a, loading: true, error: '', sections: [] })
+      try {
+        const reads = a.reads || []
+        const results = await Promise.allSettled(
+          reads.map((rd) => api.moduleRead(rd.module, rd.filter ? rd.filter(row) : {})),
+        )
+        const sections = results.map((r, i) => {
+          const rd = reads[i]
+          if (r.status !== 'fulfilled') {
+            return { label: rd.label, error: r.reason?.message || String(r.reason) }
+          }
+          return buildDetailSection(rd.label, r.value?.result, rd.mode)
+        })
+        setDetailState({ action: a, loading: false, error: '', sections })
+      } catch (e) {
+        setDetailState({ action: a, loading: false, error: e.message || String(e), sections: [] })
+      }
+      return
+    }
     const id = row.ID || row.id || ''
     const confirmMsg = typeof a.confirm === 'function' ? a.confirm(row) : a.confirm
     if (confirmMsg && !window.confirm(confirmMsg)) return
@@ -356,6 +403,7 @@ export default function ModulePage({ moduleKey }) {
                   setData(null)
                   setError('')
                   setFormState(null)
+                  setDetailState(null)
                   setNotice(null)
                 }}
               >
@@ -541,6 +589,16 @@ export default function ModulePage({ moduleKey }) {
           submitLabel={formState.action.submitLabel || 'Simpan'}
           onSubmit={submitForm}
           onClose={() => setFormState(null)}
+        />
+      )}
+
+      {detailState && (
+        <DetailModal
+          title={detailState.action.title || detailState.action.label}
+          loading={detailState.loading}
+          error={detailState.error}
+          sections={detailState.sections}
+          onClose={() => setDetailState(null)}
         />
       )}
     </section>

@@ -22,6 +22,7 @@ import BackupPanel from './BackupPanel.jsx'
 import RabItems from './RabItems.jsx'
 import IntegrasiPanel from './IntegrasiPanel.jsx'
 import PetaBatas from './PetaBatas.jsx'
+import BukuTabungan from './BukuTabungan.jsx'
 import AiQuery from './AiQuery.jsx'
 import QrModal from './QrModal.jsx'
 import GrafikTumbuh from './GrafikTumbuh.jsx'
@@ -343,6 +344,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [suratEditRow, setSuratEditRow] = useState(null)
   const [qrState, setQrState] = useState(null)
   const [chartRow, setChartRow] = useState(null)
+  const [bukuRow, setBukuRow] = useState(null)
   const [programRow, setProgramRow] = useState(null)
   const [otpState, setOtpState] = useState(null)
   const reqId = useRef(0)
@@ -528,6 +530,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'chart') {
       setChartRow(row)
+      return
+    }
+    if (a.kind === 'buku-tabungan') {
+      setBukuRow(row)
       return
     }
     if (a.kind === 'program') {
@@ -1062,6 +1068,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {qrState && <QrModal title={qrState.title} url={qrState.url} onClose={() => setQrState(null)} />}
 
       {chartRow && <GrafikTumbuh row={chartRow} onClose={() => setChartRow(null)} />}
+
+      {bukuRow && <BukuTabungan row={bukuRow} onClose={() => setBukuRow(null)} />}
 
       {suratEditRow && (
         <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setSuratEditRow(null)}>

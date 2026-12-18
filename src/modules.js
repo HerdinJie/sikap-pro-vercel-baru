@@ -2122,6 +2122,7 @@ export const MODULES = {
   posyandu: {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'posyanduDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }], aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Lintas Bidang', filter: { bidang: 'ringkasan' } }] }),
+      { id: 'peta-sebaran', label: 'Peta Sebaran', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'posyanduPeta' }, simple: true },
       tab('dashboard-kesehatan', 'Dashboard Kesehatan', 'fas fa-heart-pulse', 'posyanduKesehatanDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }], aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Kesehatan', filter: { bidang: 'kesehatan' } }] }),
       tab('imunisasi', 'Imunisasi', 'fas fa-syringe', 'imunisasiScan', { kind: 'stats' }),
 
@@ -2147,6 +2148,7 @@ export const MODULES = {
       tab('kader', 'Kader', 'fas fa-user-nurse', 'posyanduKader', { filters: [SEARCH], actions: [AKSI_KADER.edit, AKSI_KADER.hapus], create: AKSI_KADER.tambah }),
       tab('pengurus', 'Pengurus', 'fas fa-sitemap', 'posyanduPengurus', { filters: [SEARCH], actions: [AKSI_PENGURUS.edit, AKSI_PENGURUS.hapus], create: AKSI_PENGURUS.tambah }),
       tab('tp', 'Tim Pembina (TP)', 'fas fa-people-group', 'posyanduTP', { filters: [SEARCH], actions: [AKSI_TP_POSYANDU.edit, AKSI_TP_POSYANDU.hapus], create: AKSI_TP_POSYANDU.tambah }),
+      tab('profil-posyandu', 'Profil Posyandu', 'fas fa-building-user', 'posyanduProfil', { kind: 'stats' }),
       tab('checklist', 'Checklist Registrasi', 'fas fa-clipboard-check', 'posyanduChecklist', { kind: 'stats' }),
     ],
   },
@@ -2424,14 +2426,14 @@ export const TAB_GROUPS = {
     ['Report Builder', ['report-builder']],
   ],
   posyandu: [
-    ['Ringkasan', ['ringkasan']],
+    ['Ringkasan', ['ringkasan', 'peta-sebaran']],
     ['Kesehatan', ['balita', 'pengukuran', 'ibuhamil', 'imunisasi', 'dashboard-kesehatan']],
     ['Pendidikan', ['anak', 'kegiatan', 'perpustakaan', 'ape', 'dash-pendidikan']],
     ['Pekerjaan Umum', ['pu', 'dash-pu']],
     ['Perumahan', ['rumah', 'dash-perumahan']],
     ['Trantibumlinmas', ['kejadian', 'poskamling', 'linmas', 'dash-trantibum']],
     ['Sosial', ['sosial', 'bantuan', 'dash-sosial']],
-    ['Kelembagaan', ['kader', 'pengurus', 'tp', 'checklist']],
+    ['Kelembagaan', ['profil-posyandu', 'kader', 'pengurus', 'tp', 'checklist']],
   ],
   ekonomi: [
     ['Ikhtisar Ekonomi', ['ikhtisar', 'ai-insight', 'price-alert', 'ai-advisor', 'katalog']],

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
+import FormModal from './FormModal.jsx'
 import { confirmDialog, toastError } from './ui.jsx'
 
 const SESSION_KEY = 'sikap_warga_session_v1'
@@ -101,6 +102,8 @@ export default function WargaPage({ onMasuk }) {
   const [chat, setChat] = useState([])
   const [chatInput, setChatInput] = useState('')
   const [chatBusy, setChatBusy] = useState(false)
+  const [editRow, setEditRow] = useState(null)
+  const [editBusy, setEditBusy] = useState(false)
 
   function simpanSesi(s) {
     setSesi(s)
@@ -245,6 +248,24 @@ export default function WargaPage({ onMasuk }) {
       setError(e.message || String(e))
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function simpanEditAntrian(values) {
+    if (!editRow) return
+    setEditBusy(true)
+    setError('')
+    try {
+      const res = await api.wargaWrite('editAntrian', sesi.token, { ...values }, { id: editRow.ID })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'Gagal mengubah antrian')
+      setNotice(r.message || 'Antrian diperbarui.')
+      setEditRow(null)
+      await muatUlang('antri')
+    } catch (e) {
+      setError(e.message || String(e))
+    } finally {
+      setEditBusy(false)
     }
   }
 
@@ -464,11 +485,16 @@ export default function WargaPage({ onMasuk }) {
                             <td>{r.NAMA_SURAT || r.KODE_SURAT || '—'}</td>
                             <td>{String(r.TANGGAL_KEDATANGAN || '').slice(0, 10)}</td>
                             <td><span className="badge-soft">{r.STATUS || '—'}</span></td>
-                            <td>
+                            <td className="row-actions">
                               {String(r.STATUS || '') === 'Menunggu' && (
-                                <button className="btn btn-ghost btn-icon-only" type="button" title="Batalkan" onClick={() => batalAntrian(r.ID)}>
-                                  <i className="fas fa-times" style={{ color: 'var(--danger)' }}></i>
-                                </button>
+                                <>
+                                  <button className="btn btn-ghost btn-icon-only" type="button" title="Edit" onClick={() => setEditRow(r)}>
+                                    <i className="fas fa-edit"></i>
+                                  </button>
+                                  <button className="btn btn-ghost btn-icon-only" type="button" title="Batalkan" onClick={() => batalAntrian(r.ID)}>
+                                    <i className="fas fa-times" style={{ color: 'var(--danger)' }}></i>
+                                  </button>
+                                </>
                               )}
                             </td>
                           </tr>
@@ -485,6 +511,22 @@ export default function WargaPage({ onMasuk }) {
           </>
         )}
       </main>
+
+      {editRow && (
+        <FormModal
+          title="Edit Antrian Surat"
+          busy={editBusy}
+          submitLabel="Simpan Perubahan"
+          fields={[
+            { key: 'tanggal', label: 'Tanggal Kedatangan', type: 'date' },
+            { key: 'kode_surat', label: 'Jenis Surat', type: 'select', options: normalize(data.jenisSurat).rows.map((j) => ({ value: j.kode || j.KODE_SURAT || j.id, label: j.nama || j.NAMA_SURAT || j.kode || j.KODE_SURAT })) },
+            { key: 'catatan', label: 'Catatan', full: true },
+          ]}
+          initial={{ tanggal: String(editRow.TANGGAL_KEDATANGAN || '').slice(0, 10), kode_surat: editRow.KODE_SURAT || '', catatan: editRow.CATATAN || '' }}
+          onSubmit={simpanEditAntrian}
+          onClose={() => setEditRow(null)}
+        />
+      )}
 
       <footer className="publik-footer muted">SIKAP-PRO · Portal Warga</footer>
     </div>

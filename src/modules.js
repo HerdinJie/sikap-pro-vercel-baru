@@ -768,6 +768,90 @@ const AKSI_USER = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusUser', confirm: (row) => `Hapus user ${row.USERNAME || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Ekonomi: pelaku usaha ----------------
+const UMKM_FIELDS = [
+  { key: 'nik_pemilik', label: 'NIK Pemilik' },
+  { key: 'nama_pemilik', label: 'Nama Pemilik' },
+  { key: 'nama_usaha', label: 'Nama Usaha', required: true },
+  { key: 'jenis_usaha', label: 'Jenis Usaha' },
+  { key: 'rt', label: 'RT' },
+  { key: 'modal_awal', label: 'Modal Awal (Rp)', type: 'number' },
+  { key: 'omzet_bulanan', label: 'Omzet Bulanan (Rp)', type: 'number' },
+  { key: 'jumlah_tenaga_kerja', label: 'Jumlah Tenaga Kerja', type: 'number' },
+  { key: 'tahun_berdiri', label: 'Tahun Berdiri' },
+  { key: 'status_umkm', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+  { key: 'kontak', label: 'Kontak' },
+  { key: 'alamat_usaha', label: 'Alamat Usaha', full: true },
+  { key: 'koordinat_gps', label: 'Koordinat GPS', full: true },
+  { key: 'link_sk', label: 'Link SK', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_UMKM = {
+  tambah: { kind: 'form', label: 'Tambah UMKM', title: 'Tambah UMKM', module: 'tambahUMKM', fields: UMKM_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit UMKM', module: 'editUMKM', fields: UMKM_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusUMKM', confirm: (row) => `Hapus UMKM ${row.NAMA_USAHA || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const NELAYAN_FIELDS = [
+  { key: 'nama_kelompok', label: 'Nama Kelompok', required: true },
+  { key: 'nama_ketua', label: 'Nama Ketua' },
+  { key: 'nik_ketua', label: 'NIK Ketua' },
+  { key: 'jumlah_anggota', label: 'Jumlah Anggota', type: 'number' },
+  { key: 'alat_tangkap_utama', label: 'Alat Tangkap Utama' },
+  { key: 'wilayah_tangkap', label: 'Wilayah Tangkap' },
+  { key: 'lokasi_base', label: 'Lokasi Base' },
+  { key: 'rt_base', label: 'RT Base' },
+  { key: 'kontak_ketua', label: 'Kontak Ketua' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+  { key: 'link_sk', label: 'Link SK', full: true },
+  { key: 'koordinat_gps', label: 'Koordinat GPS', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_NELAYAN = {
+  tambah: { kind: 'form', label: 'Tambah Kelompok', title: 'Tambah Kelompok Nelayan', module: 'tambahNelayan', fields: NELAYAN_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Kelompok Nelayan', module: 'editNelayan', fields: NELAYAN_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusNelayan', confirm: (row) => `Hapus kelompok ${row.NAMA_KELOMPOK || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const KUB_FIELDS = [
+  { key: 'nama_kelompok', label: 'Nama Kelompok', required: true },
+  { key: 'nama_ketua', label: 'Nama Ketua' },
+  { key: 'nik_ketua', label: 'NIK Ketua' },
+  { key: 'jenis_usaha', label: 'Jenis Usaha' },
+  { key: 'bidang_usaha', label: 'Bidang Usaha' },
+  { key: 'jumlah_anggota', label: 'Jumlah Anggota', type: 'number' },
+  { key: 'tahun_berdiri', label: 'Tahun Berdiri' },
+  { key: 'lokasi_base', label: 'Lokasi Base' },
+  { key: 'rt_base', label: 'RT Base' },
+  { key: 'kontak_ketua', label: 'Kontak Ketua' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
+  { key: 'link_sk', label: 'Link SK', full: true },
+  { key: 'koordinat_gps', label: 'Koordinat GPS', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_KUB = {
+  tambah: { kind: 'form', label: 'Tambah KUB', title: 'Tambah KUB', module: 'tambahKUB', fields: KUB_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit KUB', module: 'editKUB', fields: KUB_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusKUB', confirm: (row) => `Hapus KUB ${row.NAMA_KELOMPOK || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
+const ASET_TETAP_BUMDES_FIELDS = [
+  { key: 'unit_id', label: 'Unit Usaha', type: 'select', options: [] },
+  { key: 'nama_aset', label: 'Nama Aset', required: true },
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'tanggal_perolehan', label: 'Tanggal Perolehan', type: 'date' },
+  { key: 'nilai_perolehan', label: 'Nilai Perolehan (Rp)', type: 'number' },
+  { key: 'umur_ekonomis_tahun', label: 'Umur Ekonomis (tahun)', type: 'number' },
+  { key: 'nilai_residu', label: 'Nilai Residu (Rp)', type: 'number' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif', 'Dihapuskan'] },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_ASET_TETAP_BUMDES = {
+  tambah: { kind: 'form', label: 'Tambah Aset Tetap', title: 'Tambah Aset Tetap BUMDes', module: 'tambahAsetTetapBumdes', fields: ASET_TETAP_BUMDES_FIELDS, prepare: muatOpsiBumdes, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Aset Tetap BUMDes', module: 'editAsetTetapBumdes', fields: ASET_TETAP_BUMDES_FIELDS, prepare: muatOpsiBumdes, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAsetTetapBumdes', confirm: (row) => `Hapus aset ${row.NAMA_ASET || ''}?`, payload: (row) => ({ id: row.ID }) },
+}
+
 // ---------------- BUMDes: Unit & Kas ----------------
 async function muatOpsiBumdes() {
   const res = await api.moduleRead('bumdesUnit', { limit: 999 }).catch(() => null)
@@ -1049,6 +1133,9 @@ export const MODULES = {
   ekonomi: {
     tabs: [
       tab('ikhtisar', 'Ikhtisar Ekonomi', 'fas fa-chart-pie', 'ekonomiIkhtisar', { kind: 'stats' }),
+      tab('umkm', 'UMKM', 'fas fa-store', 'umkmList', { filters: [SEARCH], actions: [AKSI_UMKM.edit, AKSI_UMKM.hapus], create: AKSI_UMKM.tambah }),
+      tab('nelayan', 'Kelompok Nelayan', 'fas fa-ship', 'nelayanList', { filters: [SEARCH], actions: [AKSI_NELAYAN.edit, AKSI_NELAYAN.hapus], create: AKSI_NELAYAN.tambah }),
+      tab('kub', 'KUB', 'fas fa-people-group', 'kubList', { filters: [SEARCH], actions: [AKSI_KUB.edit, AKSI_KUB.hapus], create: AKSI_KUB.tambah }),
       tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalogPublik', { filters: [SEARCH] }),
     ],
   },
@@ -1096,7 +1183,7 @@ export const MODULES = {
       { id: 'kasir', label: 'Kasir (POS)', icon: 'fas fa-cash-register', kind: 'pos' },
       { id: 'riwayat-pos', label: 'Riwayat Kasir', icon: 'fas fa-receipt', kind: 'pos-riwayat' },
       tab('kas', 'Kas', 'fas fa-wallet', 'bumdesKas', { filters: [SEARCH], actions: [AKSI_KAS_BUMDES.edit, AKSI_KAS_BUMDES.hapus], create: AKSI_KAS_BUMDES.tambah }),
-      tab('aset', 'Aset Tetap', 'fas fa-laptop-house', 'bumdesAset', { filters: [SEARCH] }),
+      tab('aset', 'Aset Tetap', 'fas fa-laptop-house', 'bumdesAset', { filters: [SEARCH], actions: [AKSI_ASET_TETAP_BUMDES.edit, AKSI_ASET_TETAP_BUMDES.hapus], create: AKSI_ASET_TETAP_BUMDES.tambah }),
     ],
   },
 

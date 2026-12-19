@@ -415,7 +415,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
   useEffect(() => {
     if (!currentTab) return
-    if (['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk'].includes(currentTab.kind)) {
+    if (['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif'].includes(currentTab.kind)) {
       setData(null)
       setError('')
       return
@@ -880,7 +880,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
               <i className={`fas ${exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'}`}></i> Excel
             </button>
           )}
-          <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk'].includes(currentTab?.kind)}>
+          <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif'].includes(currentTab?.kind)}>
             <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'}`}></i> Muat ulang
           </button>
         </div>
@@ -1019,7 +1019,9 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
       {currentTab?.kind === 'impor-penduduk' && <ImportPenduduk />}
 
-      {!['static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk'].includes(currentTab?.kind) && (
+      {currentTab?.kind === 'nominatif' && <NominatifPanel />}
+
+      {!['static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif'].includes(currentTab?.kind) && (
         <>
           {statsData && <MetaStats meta={statsData} />}
 

@@ -1838,6 +1838,17 @@ const AKSI_SUMBER_DANA = {
   tambah: { kind: 'form', label: 'Tambah Sumber', title: 'Tambah Sumber Dana', module: 'tambahSumberDana', fields: SUMBER_DANA_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
   edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Sumber Dana', module: 'editSumberDana', fields: SUMBER_DANA_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusSumberDana', confirm: (row) => `Hapus sumber dana ${row.NAMA_SUMBER || ''}?`, payload: (row) => ({ id: row.ID }) },
+  saldoAwal: {
+    kind: 'form', label: 'Ubah Saldo Awal', icon: 'fas fa-coins', title: 'Ubah Saldo Awal Tahun', module: 'setSaldoAwal', submitLabel: 'Simpan Saldo',
+    fields: [
+      { key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) },
+      { key: 'listSaldo', label: 'Saldo per Sumber', type: 'rows', full: true, columns: [{ key: 'kode', label: 'Kode' }, { key: 'nominal', label: 'Nominal', type: 'number' }] },
+    ],
+    payload: (v) => ({
+      tahun: Number(v.tahun) || new Date().getFullYear(),
+      listSaldo: (Array.isArray(v.listSaldo) ? v.listSaldo : []).filter((x) => String(x.kode || '').trim()).map((x) => ({ kode: String(x.kode).trim(), nominal: Number(x.nominal) || 0 })),
+    }),
+  },
 }
 
 // ---------------- Keuangan: RAB ----------------
@@ -2153,7 +2164,7 @@ export const MODULES = {
   // ---------------- Keuangan ----------------
   keuangan: {
     tabs: [
-      tab('sumber-dana', 'Sumber Dana', 'fas fa-database', 'sumberDana', { filters: [SEARCH], actions: [AKSI_SUMBER_DANA.edit, AKSI_SUMBER_DANA.hapus], create: AKSI_SUMBER_DANA.tambah }),
+      tab('sumber-dana', 'Sumber Dana', 'fas fa-database', 'sumberDana', { filters: [SEARCH], actions: [AKSI_SUMBER_DANA.edit, AKSI_SUMBER_DANA.saldoAwal, AKSI_SUMBER_DANA.hapus], create: AKSI_SUMBER_DANA.tambah }),
       tab('bku', 'Buku Kas Umum', 'fas fa-book', 'keuangan', {
         filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'jenis', label: 'Jenis', type: 'select', options: ['', 'PENERIMAAN', 'PENGELUARAN'] }],
         actions: [AKSI_BKU.final, AKSI_BKU.edit, AKSI_BKU.hapus],
@@ -2195,13 +2206,18 @@ export const MODULES = {
         },
         content: [['Cetak Daftar Hadir', 'Daftar hadir perangkat untuk pembayaran siltap pada periode terpilih.']],
       },
-      tab('nominatif-siltap', 'Nominatif Siltap', 'fas fa-users', 'nominatifSiltap', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
-      tab('nominatif-bpd', 'Nominatif BPD', 'fas fa-landmark', 'nominatifBpd', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
-      tab('nominatif-rt', 'Nominatif RT', 'fas fa-house', 'nominatifRt', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('pembantu', 'Buku Pembantu', 'fas fa-bookmark', 'keuangan', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'sumber', label: 'Sumber Dana', type: 'text' }] }),
       tab('laporan', 'Laporan Keuangan', 'fas fa-file-invoice', 'lapKeuBulanan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('lra', 'Laporan LRA', 'fas fa-scale-balanced', 'lapLRA', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('snapshot', 'Snapshot Saldo', 'fas fa-camera', 'snapshotList', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      { id: 'snapshot-bulan', label: 'Generate Snapshot Bulan', icon: 'fas fa-calendar-day', kind: 'static',
+        create: { kind: 'form', label: 'Snapshot 1 Bulan', title: 'Generate Snapshot Bulan', module: 'generateSnapshotBulanW', submitLabel: 'Generate',
+          fields: [{ key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) }, { key: 'bulan', label: 'Bulan', type: 'number', default: String(new Date().getMonth() + 1) }] },
+        content: [['Snapshot 1 Bulan', 'Menyimpan saldo akhir bulan sebagai catatan tetap. Data BKU tidak berubah.']] },
+      { id: 'snapshot-tahun', label: 'Generate Snapshot Setahun', icon: 'fas fa-calendar', kind: 'static',
+        create: { kind: 'form', label: 'Snapshot 1 Tahun', title: 'Generate Snapshot Setahun', module: 'generateSnapshotTahunW', submitLabel: 'Generate 12 Bulan',
+          fields: [{ key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) }] },
+        content: [['Snapshot Setahun', 'Membuat snapshot untuk 12 bulan sekaligus. Bulan tanpa transaksi mewarisi saldo bulan sebelumnya.']] },
       { id: 'rekonsiliasi', label: 'Rekonsiliasi Bank', icon: 'fas fa-university', kind: 'rekonsiliasi' },
       tab('tutupbuku', 'Tutup Buku', 'fas fa-lock', 'pkStatus', {
         filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }],
@@ -2223,6 +2239,7 @@ export const MODULES = {
         ],
       }),
       tab('rab', 'RAB', 'fas fa-clipboard-list', 'rabKegiatan', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [{ kind: 'rab-items', label: 'Kelola Item', icon: 'fas fa-list-check' }, AKSI_RAB_KEGIATAN.detail, AKSI_RAB_KEGIATAN.edit, AKSI_RAB_KEGIATAN.hapus], create: AKSI_RAB_KEGIATAN.tambah }),
+      { id: 'nominatif', label: 'Nominatif', icon: 'fas fa-users-rectangle', kind: 'nominatif' },
       tab('spp', 'SPP & SPJ', 'fas fa-file-signature', 'spp', {
         columns: [
           ['NO_SPP', 'No SPP'],
@@ -2654,9 +2671,9 @@ export const TAB_GROUPS = {
   keuangan: [
     ['Ringkasan', ['laporan']],
     ['Perencanaan', ['sumber-dana', 'apbkam', 'rak', 'rab']],
-    ['Pelaksanaan', ['spp', 'nominatif-siltap', 'nominatif-bpd', 'nominatif-rt']],
+    ['Pelaksanaan', ['spp', 'nominatif']],
     ['Penatausahaan', ['bku', 'pembantu', 'rekonsiliasi']],
-    ['Pelaporan', ['lra', 'snapshot']],
+    ['Pelaporan', ['lra', 'snapshot', 'snapshot-bulan', 'snapshot-tahun']],
     ['Pertanggungjawaban', ['tutupbuku']],
   ],
   laporan: [

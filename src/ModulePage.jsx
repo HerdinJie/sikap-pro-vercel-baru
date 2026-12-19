@@ -891,14 +891,6 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         </div>
       </div>
 
-      {currentTab?.create && (
-        <div style={{ marginBottom: 'var(--s-md)' }}>
-          <button className="btn btn-primary" type="button" onClick={() => openForm(currentTab.create, null)}>
-            <i className="fas fa-plus"></i> {currentTab.create.label || 'Tambah'}
-          </button>
-        </div>
-      )}
-
       {grupList.length > 1 && (
         <div className="tab-grup">
           {grupList.map((g) => (
@@ -950,6 +942,14 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       )}
 
       <Suspense fallback={<div className="skeleton skeleton-card"></div>}>
+      {currentTab?.create && (
+        <div style={{ marginBottom: 'var(--s-md)' }}>
+          <button className="btn btn-primary" type="button" onClick={() => openForm(currentTab.create, null)}>
+            <i className="fas fa-plus"></i> {currentTab.create.label || 'Tambah'}
+          </button>
+        </div>
+      )}
+
       {currentTab?.kind === 'static' && (
         <div style={{ display: 'grid', gap: 'var(--s-md)' }}>
           {(currentTab.content || []).map(([title, text]) => (

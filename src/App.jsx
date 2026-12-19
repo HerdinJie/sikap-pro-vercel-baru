@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import { toastError, toastInfo, toastSuccess } from './ui.jsx'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
-import { BarCard, DoughnutCard } from './Charts.jsx'
+import { BarCard, DoughnutCard, PiramidaChart, TrenChart, TopList } from './Charts.jsx'
 import ModulePage from './ModulePage.jsx'
 import PublikPage from './PublikPage.jsx'
 import WargaPage from './WargaPage.jsx'
@@ -67,6 +67,7 @@ function Dashboard({ startup, goTo }) {
   const [sektor, setSektor] = useState(null)
   const [memuatInfo, setMemuatInfo] = useState({ pengumuman: true, agenda: true })
   const [tren, setTren] = useState(null)
+  const [analitik, setAnalitik] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -106,6 +107,11 @@ function Dashboard({ startup, goTo }) {
       })
       .catch(() => {})
       .finally(() => setMemuatInfo((x) => ({ ...x, agenda: false })))
+
+    api
+      .moduleRead('dashboardAnalytics', { tahun: new Date().getFullYear(), rt: 'all' })
+      .then((r) => !cancelled && setAnalitik(r?.result || null))
+      .catch(() => {})
 
     api
       .moduleRead('trendDashboard')
@@ -313,6 +319,38 @@ function Dashboard({ startup, goTo }) {
         <DoughnutCard data={stats.status_kawin} title="Status Perkawinan" limit={6} />
         <BarCard data={stats.pekerjaan} title="Pekerjaan Teratas" limit={6} horizontal />
       </div>
+
+      {analitik && (
+        <>
+          <div className="section-title"><i className="fas fa-scale-balanced"></i> Analitik &amp; Tren</div>
+          <div className="stat-grid" style={{ marginBottom: 'var(--s-md)' }}>
+            {[['Penduduk', 'penduduk'], ['Surat Dibuat', 'surat'], ['Bansos Tersalur', 'bansos'], ['Mutasi Warga', 'mutasi']].map(([label, key]) => {
+              const k = (analitik.komparasi || {})[key] || {}
+              const kini = Number(k.tahun) || 0
+              const lalu = Number(k.tahun_lalu) || 0
+              const delta = kini - lalu
+              return (
+                <div className="card stat-card" key={key}>
+                  <span className="stat-label">{label}</span>
+                  <strong>{kini.toLocaleString('id-ID')}</strong>
+                  <span className={`meta-tren ${delta > 0 ? 'naik' : delta < 0 ? 'turun' : ''}`}>
+                    <i className={`fas ${delta > 0 ? 'fa-arrow-up' : delta < 0 ? 'fa-arrow-down' : 'fa-minus'}`}></i>
+                    {delta > 0 ? '+' : ''}{delta.toLocaleString('id-ID')} vs tahun lalu ({lalu.toLocaleString('id-ID')})
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+          <div className="chart-grid">
+            <PiramidaChart piramida={analitik.piramida} />
+            <TrenChart tren={analitik.tren_bulanan} />
+          </div>
+          <div className="two-col">
+            <TopList title="5 RT Terbanyak" data={analitik.top?.rt} />
+            <TopList title="5 Pekerjaan Terbanyak" data={analitik.top?.pekerjaan} color="#059669" />
+          </div>
+        </>
+      )}
 
       <div className="section-title"><i className="fas fa-bolt"></i> Aksi Cepat</div>
       <div className="two-col">

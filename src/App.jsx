@@ -134,6 +134,8 @@ function Dashboard({ startup, goTo }) {
   const sapaan = jamAngka >= 5 && jamAngka < 11 ? 'Selamat pagi' : jamAngka >= 11 && jamAngka < 15 ? 'Selamat siang' : jamAngka >= 15 && jamAngka < 18 ? 'Selamat sore' : 'Selamat malam'
   const subSapaan = jamAngka >= 5 && jamAngka < 15 ? 'Semoga hari ini produktif dan menyenangkan' : jamAngka >= 15 && jamAngka < 18 ? 'Terima kasih atas kerja keras hari ini' : 'Selamat beristirahat, besok pasti lebih baik'
 
+  const trenData = tren || startup?.dashboard?.trend || null
+
   const cards = [
     ['Total Penduduk', stats.totalPenduduk, 'penduduk'],
     ['Total KK', stats.totalKK, 'kk'],
@@ -147,7 +149,7 @@ function Dashboard({ startup, goTo }) {
     <div className="dashboard animate-fade">
       <div className="dash-hero">
         <div className="dash-hero-left">
-          <div className="dash-hero-sapaan">{sapaan}, {user.nama || user.username}</div>
+          <div className="dash-hero-sapaan">{sapaan}, Kak {String(user.nama || user.username || "").split(" ")[0]}</div>
           <div className="dash-hero-sub">{subSapaan}</div>
         </div>
         <div className="dash-hero-clock">
@@ -183,25 +185,6 @@ function Dashboard({ startup, goTo }) {
       </div>
       )}
 
-      <div className="section-title"><i className="fas fa-chart-simple"></i> Ringkasan Data</div>
-      <div className="stat-grid">
-        {cards.map(([label, value, trKey]) => {
-          const t = trKey && tren ? tren[trKey] : null
-          return (
-            <div className="card stat-card" key={label}>
-              <span className="muted">{label}</span>
-              <strong>{value == null ? '—' : Number(value).toLocaleString('id-ID')}</strong>
-              {t && (
-                <span className={`meta-tren ${t.arah || 'baru'}`}>
-                  <i className={`fas ${t.arah === 'naik' ? 'fa-arrow-up' : t.arah === 'turun' ? 'fa-arrow-down' : 'fa-minus'}`}></i>
-                  {t.arah === 'baru' ? 'baru' : `${Number(t.delta) > 0 ? '+' : ''}${Number(t.delta) || 0}${t.persen ? ` (${t.persen}%)` : ''} vs bulan lalu`}
-                </span>
-              )}
-            </div>
-          )
-        })}
-      </div>
-
       <div className="two-col">
         <div className="card">
           <h3><i className="fas fa-bullhorn"></i> Pengumuman</h3>
@@ -219,22 +202,58 @@ function Dashboard({ startup, goTo }) {
         <div className="card">
           <h3><i className="fas fa-calendar-days"></i> Agenda 7 Hari ke Depan</h3>
           {!agenda7.length && <p className="muted">Tidak ada kegiatan dalam 7 hari ke depan.</p>}
-          {agenda7.map((a, i) => (
-            <div className="activity" key={i}>
-              <span className="muted">{String(a.TANGGAL_MULAI || '').slice(0, 10)}</span>
-              <div><strong>{a.JUDUL_KEGIATAN}</strong></div>
-              <div className="muted">{[a.KATEGORI, a.TEMPAT].filter(Boolean).join(' · ') || '-'}</div>
-            </div>
-          ))}
+          {agenda7.map((a, i) => {
+            const mulai = String(a.TANGGAL_MULAI || '').slice(0, 10)
+            const selesai = String(a.TANGGAL_SELESAI || mulai).slice(0, 10)
+            const fmt = (v) => {
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v || '-'
+              const d = new Date(v + 'T00:00:00')
+              return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+            }
+            const hariIni = new Date().toISOString().slice(0, 10) >= mulai && new Date().toISOString().slice(0, 10) <= selesai
+            const rentang = selesai && selesai !== mulai ? `${fmt(mulai)} – ${fmt(selesai)}` : fmt(mulai)
+            return (
+              <div className="activity" key={i}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span className="muted">{rentang}</span>
+                  {hariIni && <span className="badge-soft green">HARI INI</span>}
+                </div>
+                <div><strong>{a.JUDUL_KEGIATAN}</strong></div>
+                <div className="muted">{[a.KATEGORI, a.TEMPAT].filter(Boolean).join(' · ') || '-'}</div>
+              </div>
+            )
+          })}
+          <button type="button" className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => goTo('agenda')}>
+            Buka Agenda <i className="fas fa-arrow-right"></i>
+          </button>
         </div>
       </div>
 
-      {tren && (
+      <div className="section-title"><i className="fas fa-chart-simple"></i> Ringkasan Data</div>
+      <div className="stat-grid">
+        {cards.map(([label, value, trKey]) => {
+          const t = trKey && trenData ? trenData[trKey] : null
+          return (
+            <div className="card stat-card" key={label}>
+              <span className="stat-label">{label}</span>
+              <strong>{value == null ? '—' : Number(value).toLocaleString('id-ID')}</strong>
+              {t && (
+                <span className={`meta-tren ${t.arah || 'baru'}`}>
+                  <i className={`fas ${t.arah === 'naik' ? 'fa-arrow-up' : t.arah === 'turun' ? 'fa-arrow-down' : 'fa-minus'}`}></i>
+                  {t.arah === 'baru' ? 'baru' : `${Number(t.delta) > 0 ? '+' : ''}${Number(t.delta) || 0}${t.persen ? ` (${t.persen}%)` : ''} vs bulan lalu`}
+                </span>
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      {trenData && (
         <div className="card" style={{ marginBottom: 'var(--s-md)' }}>
           <h3 style={{ fontSize: '0.9rem' }}><i className="fas fa-arrow-trend-up"></i> Tren Bulan Ini</h3>
           <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: '0.84rem' }}>
             {[['Penduduk', 'penduduk'], ['Kartu Keluarga', 'kk'], ['Surat', 'surat']].map(([label, key]) => {
-              const t = tren[key] || {}
+              const t = trenData[key] || {}
               const arah = t.arah || 'baru'
               const warna = arah === 'naik' ? 'var(--success)' : arah === 'turun' ? 'var(--danger)' : 'var(--text-muted)'
               const teks = arah === 'baru' ? 'baru' : `${Number(t.delta) > 0 ? '+' : ''}${Number(t.delta) || 0}${t.persen ? ` (${t.persen}%)` : ''}`

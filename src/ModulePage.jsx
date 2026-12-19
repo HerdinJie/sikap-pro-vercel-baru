@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
-import { MODULES, MENU_CONFIG, TAB_GROUPS } from './modules.js'
+import { MODULES, MENU_CONFIG, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN } from './modules.js'
 import { muatXLSX } from './xlsx.js'
 import AiQuery from './AiQuery.jsx'
 import { confirmDialog } from './ui.jsx'
@@ -961,7 +961,22 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
       {currentTab?.kind === 'report-builder' && <ReportBuilder />}
 
-      {currentTab?.kind === 'agenda-kalender' && <AgendaKalender />}
+      {currentTab?.kind === 'agenda-kalender' && (
+        <AgendaKalender
+          onTambah={(preset) => openForm(AKSI_AGENDA.tambah, null, preset)}
+          onEdit={(row) => openForm(AKSI_AGENDA.edit, row)}
+          onPengumuman={(row) =>
+            openForm(AKSI_PENGUMUMAN.tambah, null, {
+              judul: 'Pengumuman: ' + (row.JUDUL_KEGIATAN || ''),
+              isi: `Diberitahukan kepada seluruh warga bahwa akan dilaksanakan kegiatan "${row.JUDUL_KEGIATAN || ''}".\n\nHari/Tanggal: ${String(row.TANGGAL_MULAI || '').slice(0, 10)}\nTempat: ${row.TEMPAT || '-'}\n\nDemikian pengumuman ini disampaikan, atas perhatiannya diucapkan terima kasih.`,
+              tanggal_mulai: new Date().toISOString().slice(0, 10),
+              tanggal_selesai: String(row.TANGGAL_SELESAI || row.TANGGAL_MULAI || '').slice(0, 10),
+              prioritas: 'Biasa',
+              status: 'Aktif',
+            })
+          }
+        />
+      )}
 
       {currentTab?.kind === 'agenda-dokumentasi' && <AgendaDokumentasi />}
 

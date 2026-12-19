@@ -20,7 +20,7 @@ const tglPendek = (v) => {
   return `${Number(d)} ${BULAN[Number(m) - 1].slice(0, 3)} ${y}`
 }
 
-export function AgendaKalender() {
+export function AgendaKalender({ onTambah, onEdit, onPengumuman }) {
   const now = new Date()
   const [thn, setThn] = useState(now.getFullYear())
   const [bln, setBln] = useState(now.getMonth() + 1)
@@ -93,6 +93,9 @@ export function AgendaKalender() {
           <button className="btn btn-ghost" type="button" onClick={() => geser(1)}><i className="fas fa-chevron-right"></i></button>
           <button className="btn btn-ghost" type="button" onClick={() => { const n = new Date(); setThn(n.getFullYear()); setBln(n.getMonth() + 1) }}>Hari Ini</button>
         </div>
+        <button className="btn btn-primary" type="button" onClick={() => onTambah && onTambah()}>
+          <i className="fas fa-plus"></i> Tambah Kegiatan
+        </button>
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', margin: 0 }}>
           <input type="checkbox" checked={tampilSpt} onChange={(e) => setTampilSpt(e.target.checked)} /> Tampilkan Perjalanan Dinas
         </label>
@@ -130,6 +133,33 @@ export function AgendaKalender() {
             })}
           </div>
 
+          {(() => {
+            const today = ymd(new Date())
+            const akhir = ymd(new Date(Date.now() + 7 * 86400000))
+            const depan = data
+              .filter((x) => {
+                if (String(x.STATUS || '') === 'Dibatalkan') return false
+                const m = String(x.TANGGAL_MULAI || '').slice(0, 10)
+                const sl = String(x.TANGGAL_SELESAI || m).slice(0, 10)
+                return sl >= today && m <= akhir
+              })
+              .sort((a, b) => String(a.TANGGAL_MULAI).localeCompare(String(b.TANGGAL_MULAI)))
+              .slice(0, 6)
+            if (!depan.length) return null
+            return (
+              <div style={{ marginTop: 12 }}>
+                <div className="section-title" style={{ margin: '8px 0' }}><i className="fas fa-clock"></i> Agenda 7 Hari ke Depan</div>
+                {depan.map((x, i) => (
+                  <div className="activity" key={i} style={{ cursor: 'pointer', borderLeft: `4px solid ${warnaKat(x.KATEGORI)}`, paddingLeft: 10 }} onClick={() => setDetail(x)}>
+                    <div className="muted" style={{ fontSize: '0.72rem' }}>{tglPendek(x.TANGGAL_MULAI)}</div>
+                    <strong>{x.JUDUL_KEGIATAN}</strong>
+                    <div className="muted" style={{ fontSize: '0.75rem' }}>{[x.KATEGORI, x.TEMPAT].filter(Boolean).join(' · ') || '-'}</div>
+                  </div>
+                ))}
+              </div>
+            )
+          })()}
+
           <div className="kal-legend">
             {Object.entries(WARNA_KAT).map(([k, w]) => (
               <span key={k}><i style={{ background: w }}></i>{k}</span>
@@ -156,6 +186,12 @@ export function AgendaKalender() {
                   </div>
                 </div>
               ))}
+            </div>
+            <div className="modal-footer">
+              <button className="btn btn-ghost" type="button" onClick={() => setHari(null)}>Tutup</button>
+              <button className="btn btn-primary" type="button" onClick={() => { const t = hari; setHari(null); onTambah && onTambah({ tanggal_mulai: t, tanggal_selesai: t }) }}>
+                <i className="fas fa-plus"></i> Tambah di Tanggal Ini
+              </button>
             </div>
           </div>
         </div>
@@ -188,6 +224,19 @@ export function AgendaKalender() {
                 </a>
               )}
             </div>
+            <div className="modal-footer">
+              <button className="btn btn-ghost" type="button" onClick={() => setDetail(null)}>Tutup</button>
+              {String(detail.SUMBER || '') !== 'SPT' && (
+                <>
+                  <button className="btn btn-ghost" type="button" onClick={() => { const d = detail; setDetail(null); onPengumuman && onPengumuman(d) }}>
+                    <i className="fas fa-bullhorn"></i> Buat Pengumuman
+                  </button>
+                  <button className="btn btn-primary" type="button" onClick={() => { const d = detail; setDetail(null); onEdit && onEdit(d) }}>
+                    <i className="fas fa-edit"></i> Edit
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -205,36 +254,39 @@ export function AgendaDokumentasi() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [foto, setFoto] = useState(null)
+  const [halaman, setHalaman] = useState(1)
+  const [metaHal, setMetaHal] = useState({ total: 0, totalPages: 1 })
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
     setError('')
     api
-      .moduleRead('agendaDok', { bulan, tahun, page: 1, limit: 24 })
+      .moduleRead('agendaDok', { bulan, tahun, page: halaman, limit: 24 })
       .then((r) => {
         if (cancelled) return
         const res = r?.result || {}
         setData(Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [])
+        setMetaHal({ total: Number(res.total || 0), totalPages: Number(res.totalPages || 1) })
       })
       .catch((e) => !cancelled && setError(e.message || String(e)))
       .finally(() => !cancelled && setLoading(false))
     return () => { cancelled = true }
-  }, [bulan, tahun])
+  }, [bulan, tahun, halaman])
 
   return (
     <div>
       <div className="filter-bar">
         <div className="filter-group">
           <label className="filter-label">Bulan</label>
-          <select className="filter-select" value={bulan} onChange={(e) => setBulan(e.target.value)}>
+          <select className="filter-select" value={bulan} onChange={(e) => { setBulan(e.target.value); setHalaman(1) }}>
             <option value="all">Semua</option>
             {BULAN.map((b, i) => <option key={b} value={i + 1}>{b}</option>)}
           </select>
         </div>
         <div className="filter-group">
           <label className="filter-label">Tahun</label>
-          <select className="filter-select" value={tahun} onChange={(e) => setTahun(e.target.value)}>
+          <select className="filter-select" value={tahun} onChange={(e) => { setTahun(e.target.value); setHalaman(1) }}>
             {Array.from({ length: 5 }, (_, i) => now.getFullYear() - 3 + i).map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
         </div>
@@ -281,6 +333,16 @@ export function AgendaDokumentasi() {
           )
         })}
       </div>
+
+      {metaHal.totalPages > 1 && (
+        <div className="pagination">
+          <span className="pagination-info">{metaHal.total.toLocaleString('id-ID')} kegiatan · halaman {halaman} / {metaHal.totalPages}</span>
+          <div className="pagination-controls">
+            <button className="btn btn-ghost" type="button" disabled={halaman <= 1} onClick={() => setHalaman((x) => Math.max(1, x - 1))}><i className="fas fa-chevron-left"></i> Sebelumnya</button>
+            <button className="btn btn-ghost" type="button" disabled={halaman >= metaHal.totalPages} onClick={() => setHalaman((x) => x + 1)}>Berikutnya <i className="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      )}
 
       {foto && (
         <div className="modal-overlay" style={{ zIndex: 3500 }} onMouseDown={(e) => e.target === e.currentTarget && setFoto(null)}>

@@ -169,7 +169,7 @@ const unggahFotoAgenda = async (v, r, row) => {
   const ur = up.result || {}
   if (ur.success === false) throw new Error(ur.message || 'Gagal unggah foto')
 }
-const AKSI_AGENDA = {
+export const AKSI_AGENDA = {
   tambah: { kind: 'form', label: 'Tambah Kegiatan', title: 'Tambah Agenda', module: 'tambahAgenda', fields: AGENDA_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan', after: unggahFotoAgenda },
   edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Agenda', module: 'editAgenda', fields: AGENDA_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update', after: unggahFotoAgenda },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAgenda', confirm: (row) => `Hapus agenda "${row.JUDUL_KEGIATAN || ''}"?`, payload: (row) => ({ id: row.ID }) },
@@ -794,7 +794,7 @@ const PENGUMUMAN_FIELDS = [
   { key: 'prioritas', label: 'Prioritas', type: 'select', options: ['Biasa', 'Penting', 'Mendesak'] },
   { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
 ]
-const AKSI_PENGUMUMAN = {
+export const AKSI_PENGUMUMAN = {
   tambah: { kind: 'form', label: 'Tambah Pengumuman', title: 'Tambah Pengumuman', module: 'tambahPengumuman', fields: PENGUMUMAN_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
   edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Pengumuman', module: 'editPengumuman', fields: PENGUMUMAN_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusPengumuman', confirm: (row) => `Hapus pengumuman "${row.JUDUL || ''}"?`, payload: (row) => ({ id: row.ID }) },

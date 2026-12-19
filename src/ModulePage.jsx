@@ -557,7 +557,12 @@ export default function ModulePage({ moduleKey, onNavigate }) {
           catatanEkstra = ' (catatan: ' + (eAfter.message || eAfter) + ')'
         }
       }
-      setNotice({ type: 'ok', text: `${action.label || 'Simpan'}: ${r.message || 'berhasil.'}${catatanEkstra}` })
+      if (action.kind === 'share-link' && r.url) {
+        try { await navigator.clipboard.writeText(r.url) } catch (_e) { /* clipboard opsional */ }
+        setNotice({ type: 'ok', text: `${action.label}: ${r.url} (disalin ke clipboard)` })
+      } else {
+        setNotice({ type: 'ok', text: `${action.label || 'Simpan'}: ${r.message || 'berhasil.'}${catatanEkstra}` })
+      }
       setFormState(null)
       setReloadKey((k) => k + 1)
     } catch (e) {

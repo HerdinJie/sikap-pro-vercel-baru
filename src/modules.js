@@ -832,6 +832,20 @@ const AKSI_PRODUK_HUKUM = {
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusProdukHukum', confirm: (row) => `Hapus produk hukum "${row.TENTANG || row.NOMOR || ''}"?`, payload: (row) => ({ id: row.ID }) },
 }
 
+// ---------------- Laporan: link publik ----------------
+export const AKSI_LINK_LAPORAN = {
+  buat: {
+    kind: 'share-link', label: 'Buat Link Publik', icon: 'fas fa-link',
+    title: 'Buat Link Publik Laporan', module: 'buatLinkLaporan', submitLabel: 'Buat Link',
+    fields: [
+      { key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) },
+      { key: 'bulan', label: 'Bulan', type: 'number', default: String(new Date().getMonth() + 1) },
+      { key: 'masa', label: 'Masa Berlaku', type: 'select', options: [{ value: '7', label: '7 hari' }, { value: '30', label: '30 hari' }, { value: '90', label: '90 hari' }, { value: '365', label: '1 tahun' }] },
+    ],
+    payload: (v) => ({ jenis: 'bulanan', parameter: { tahun: Number(v.tahun), bulan: Number(v.bulan) }, expiredDays: Number(v.masa) || 30 }),
+  },
+}
+
 // ---------------- Layanan Surat: undangan massal ----------------
 const AKSI_UNDANGAN_MASSAL = {
   kind: 'form',
@@ -2289,6 +2303,7 @@ export const MODULES = {
       { id: 'ekspor', label: 'Ekspor Data', icon: 'fas fa-file-export', kind: 'ekspor-data' },
       { id: 'splp', label: 'Ekspor SPLP', icon: 'fas fa-share-nodes', kind: 'ekspor-splp' },
       tab('bulanan', 'Laporan Bulanan', 'fas fa-calendar-alt', 'laporan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
+      { id: 'link-publik', label: 'Buat Link Publik', icon: 'fas fa-link', kind: 'static', create: AKSI_LINK_LAPORAN.buat, content: [['Bagikan Laporan', 'Membuat tautan laporan tanpa login dengan masa berlaku. URL otomatis disalin ke clipboard.']] },
       {
         id: 'bagikan-wa', label: 'Bagikan Laporan WA', icon: 'fab fa-whatsapp', kind: 'static',
         create: {
@@ -2678,7 +2693,8 @@ export const TAB_GROUPS = {
     ['Pertanggungjawaban', ['tutupbuku']],
   ],
   laporan: [
-    ['Pusat Analisis', ['pusat', 'eksekutif', 'inklusi', 'indeks', 'anomali', 'insight', 'smart', 'fraud', 'cashflow', 'tanya-ai', 'kualitas', 'kepatuhan', 'korelasi', 'prediktif', 'benchmark', 'timemachine', 'tren']],
+    ['Pusat Analisis', ['pusat', 'eksekutif', 'inklusi', 'indeks', 'anomali', 'insight', 'smart']],
+    ['Analitik Lanjutan', ['kualitas', 'kepatuhan', 'korelasi', 'prediktif', 'benchmark', 'timemachine', 'tren', 'fraud', 'cashflow', 'tanya-ai']],
     ['Demografi', ['demografi']],
     ['Ekonomi & Aset', ['ekonomi']],
     ['Sektor Kampung', ['sektor']],

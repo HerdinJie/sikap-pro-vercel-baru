@@ -82,6 +82,43 @@ const FORM = {
   },
 }
 
+// Form turunan: edit indikator, catat capaian, edit program.
+FORM.indikatorEdit = { ...FORM.indikator, title: 'Edit Indikator', module: 'editIndikatorN', submitLabel: 'Update Indikator' }
+FORM.capaian = {
+  title: 'Catat Capaian Indikator',
+  module: 'tambahCapaianN',
+  submitLabel: 'Simpan Capaian',
+  fields: [
+    { key: 'tanggal', label: 'Tanggal', type: 'date' },
+    { key: 'nilai', label: 'Nilai Capaian', type: 'number', required: true },
+    { key: 'catatan', label: 'Catatan', type: 'textarea', full: true },
+  ],
+}
+FORM.programEdit = {
+  title: 'Edit Program',
+  module: 'editProgramN',
+  submitLabel: 'Update Program',
+  fields: [
+    { key: 'nama_program', label: 'Nama Program', required: true, full: true },
+    { key: 'mitra', label: 'Mitra' },
+    { key: 'sumber_dana', label: 'Sumber Dana' },
+    { key: 'anggaran', label: 'Anggaran (Rp)', type: 'number' },
+    { key: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date' },
+    { key: 'tanggal_selesai', label: 'Tanggal Selesai', type: 'date' },
+    { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Selesai', 'Ditunda', 'Dibatalkan'] },
+    { key: 'penanggung_jawab', label: 'Penanggung Jawab' },
+    { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true },
+  ],
+}
+
+// Aksi tambahan per baris tabel (selain Hapus).
+const EKSTRA = {
+  indikator: [
+    { label: 'Edit Indikator', icon: 'fas fa-edit', buka: (row) => bukaForm('indikatorEdit', row, { payload: (v, r) => ({ id: r.ID, data: v }) }) },
+    { label: 'Catat Capaian', icon: 'fas fa-plus-circle', buka: (row) => bukaForm('capaian', row, { payload: (v, r) => ({ data: { ...v, indikator_id: r.ID } }) }) },
+  ],
+}
+
 const KOLS = {
   indikator: [
     ['NAMA_INDIKATOR', 'Indikator'],
@@ -172,20 +209,22 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
-  function bukaForm(type) {
+  function bukaForm(type, row = null, extra = {}) {
     const cfg = FORM[type]
     let fields = cfg.fields
     if (type === 'penerima' || type === 'dokumen') {
       const opsi = lists.kegiatan.map((k) => ({ value: k.ID, label: k.NAMA_KEGIATAN || k.ID }))
       fields = fields.map((f) => (f.key === 'kegiatan_id' ? { ...f, options: opsi } : f))
     }
-    setForm({ type, cfg, fields, busy: false, error: '' })
+    const modul = extra.modul || cfg.module
+    const payload = extra.payload || ((values) => ({ data: { program_id: id, ...values } }))
+    setForm({ type, cfg, fields, modul, payload, row, busy: false, error: '' })
   }
 
   async function submitForm(values) {
     setForm((f) => ({ ...f, busy: true, error: '' }))
     try {
-      const res = await api.moduleWrite(form.cfg.module, { data: { program_id: id, ...values } })
+      const res = await api.moduleWrite(form.modul, form.payload(values, form.row))
       const r = res.result || {}
       if (r.success === false) {
         setForm((f) => ({ ...f, busy: false, error: r.message || 'Gagal menyimpan' }))
@@ -234,7 +273,12 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
               {[detail?.MITRA, detail?.STATUS, detail?.TANGGAL_MULAI && String(detail.TANGGAL_MULAI).slice(0, 10)].filter(Boolean).join(' · ') || 'Program'}
             </div>
           </div>
-          <button type="button" className="modal-close" onClick={onClose}>&times;</button>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <button className="btn btn-ghost" type="button" onClick={() => bukaForm('programEdit', null, { payload: (v) => ({ id, data: v }) })}>
+              <i className="fas fa-edit"></i> Edit Program
+            </button>
+            <button type="button" className="modal-close" onClick={onClose}>&times;</button>
+          </div>
         </div>
 
         <div className="modal-body">
@@ -282,6 +326,11 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
                     <tr key={r.ID || i}>
                       {kols.map(([k]) => <td key={k}>{fmt(r[k])}</td>)}
                       <td className="row-actions">
+                        {(EKSTRA[tab] || []).map((x) => (
+                          <button key={x.label} className="btn btn-ghost btn-icon-only" type="button" title={x.label} disabled={busyId === r.ID} onClick={() => x.buka(r)}>
+                            <i className={x.icon}></i>
+                          </button>
+                        ))}
                         <button className="btn btn-ghost btn-icon-only" type="button" title="Hapus" disabled={busyId === r.ID} onClick={() => hapus(tab, r)}>
                           <i className={busyId === r.ID ? 'fas fa-spinner fa-spin' : 'fas fa-trash'} style={{ color: 'var(--danger)' }}></i>
                         </button>

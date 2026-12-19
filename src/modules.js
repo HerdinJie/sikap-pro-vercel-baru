@@ -2052,7 +2052,16 @@ export const MODULES = {
   administrasi: {
     tabs: [
       tab('sukel', 'Surat Masuk/Keluar', 'fas fa-envelope', 'suratAgenda', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_SURAT_AGENDA.edit, AKSI_SURAT_AGENDA.hapus], create: AKSI_SURAT_AGENDA.tambah }),
-      tab('tamu', 'Buku Tamu', 'fas fa-user-friends', 'bukuTamu', { filters: [SEARCH], actions: [AKSI_TAMU.edit, AKSI_TAMU.hapus], create: AKSI_TAMU.tambah }),
+      tab('tamu', 'Buku Tamu', 'fas fa-user-friends', 'bukuTamu', {
+        filters: [SEARCH],
+        actions: [
+          { kind: 'form', label: 'Jam Keluar', icon: 'fas fa-clock', title: 'Set Jam Keluar Tamu', module: 'jamKeluarTamu', submitLabel: 'Simpan Jam',
+            fields: [{ key: 'jamKeluar', label: 'Jam Keluar', type: 'time', required: true }],
+            payload: (v, row) => ({ id: row.ID, jamKeluar: v.jamKeluar }) },
+          AKSI_TAMU.edit, AKSI_TAMU.hapus,
+        ],
+        create: AKSI_TAMU.tambah,
+      }),
       tab('ekspedisi', 'Agenda Ekspedisi', 'fas fa-paper-plane', 'ekspedisi', { filters: [SEARCH], actions: [AKSI_EKSPEDISI.edit, AKSI_EKSPEDISI.hapus], create: AKSI_EKSPEDISI.tambah }),
       tab('inventaris', 'Inventaris', 'fas fa-warehouse', 'inventaris', { filters: [SEARCH], actions: [AKSI_INVENTARIS.edit, AKSI_INVENTARIS.hapus], create: AKSI_INVENTARIS.tambah }),
       tab('hukum', 'Produk Hukum', 'fas fa-gavel', 'produkHukum', { filters: [SEARCH], actions: [{ kind: 'sk-generator', label: 'Generator SK AI', icon: 'fas fa-wand-magic-sparkles' }, AKSI_PRODUK_HUKUM.edit, AKSI_PRODUK_HUKUM.hapus], create: AKSI_PRODUK_HUKUM.tambah }),
@@ -2060,7 +2069,7 @@ export const MODULES = {
       tab('bpd', 'BPD', 'fas fa-users-rectangle', 'pemerintahanBpd', { filters: [SEARCH], actions: [AKSI_BPD.edit, AKSI_BPD.hapus], create: AKSI_BPD.tambah }),
       tab('sejarah', 'Sejarah Kampung', 'fas fa-book-open', 'pemerintahanSejarah', { filters: [SEARCH], actions: [AKSI_SEJARAH.edit, AKSI_SEJARAH.hapus], create: AKSI_SEJARAH.tambah }),
       tab('lkd', 'Register LKD', 'fas fa-users-rectangle', 'registerLKD', { filters: [SEARCH], actions: [AKSI_LKD.edit, AKSI_LKD.hapus], create: AKSI_LKD.tambah }),
-      tab('absensi', 'Absensi', 'fas fa-user-check', 'absensi', { filters: [SEARCH] }),
+      tab('absensi', 'Absensi', 'fas fa-user-check', 'absensi', { filters: [SEARCH], actions: [{ kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusAbsensiById', confirm: (row) => `Hapus absensi ${row.NAMA_PEGAWAI || ''} tanggal ${row.TANGGAL || ''}?`, payload: (row) => ({ id: row.ID }) }] }),
       { id: 'antrian-digital', label: 'Antrian Digital', icon: 'fas fa-ticket', kind: 'antrian-petugas' },
       { id: 'absensi-harian', label: 'Input Absensi Harian', icon: 'fas fa-calendar-check', kind: 'absensi-harian' },
       tab('absensi-laporan', 'Laporan Kinerja', 'fas fa-chart-bar', 'absensiLaporan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),

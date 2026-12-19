@@ -1922,3 +1922,26 @@ h3 { font-size: 1rem; margin-bottom: 8px; }
 }
 .meta-tren.naik { color: var(--success); }
 .meta-tren.turun { color: var(--danger); }
+
+/* Info kategori surat */
+.tpl-card .kategori-info {
+  position: absolute; top: 8px; right: 8px;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--primary);
+  font-size: 0.72rem;
+}
+.tpl-card .kategori-info:hover { background: var(--primary); color: #fff; }
+
+/* Info kategori surat */
+.tpl-card { position: relative; }
+.tpl-card .kategori-info {
+  position: absolute; top: 8px; right: 8px;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--primary);
+  font-size: 0.72rem;
+}
+.tpl-card .kategori-info:hover { background: var(--primary); color: #fff; }

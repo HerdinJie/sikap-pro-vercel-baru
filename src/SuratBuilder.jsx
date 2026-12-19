@@ -40,7 +40,7 @@ function Stepper({ step }) {
   )
 }
 
-export default function SuratBuilder({ editRow, onDone }) {
+export default function SuratBuilder({ editRow, onDone, onPindahTab, onKeArsip }) {
   const [step, setStep] = useState(1)
   const [kategori, setKategori] = useState('')
   const [templates, setTemplates] = useState([])
@@ -57,6 +57,7 @@ export default function SuratBuilder({ editRow, onDone }) {
   const [aiPrompt, setAiPrompt] = useState('')
   const [aiBusy, setAiBusy] = useState(false)
   const [aiMsg, setAiMsg] = useState('')
+  const [previewKat, setPreviewKat] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -279,6 +280,9 @@ export default function SuratBuilder({ editRow, onDone }) {
           <button className="btn btn-ghost" type="button" onClick={reset}>
             <i className="fas fa-plus"></i> Buat Surat Lagi
           </button>
+          <button className="btn btn-ghost" type="button" onClick={() => onKeArsip && onKeArsip()}>
+            <i className="fas fa-folder-open"></i> Ke Arsip Surat
+          </button>
         </div>
       </div>
     )
@@ -315,6 +319,20 @@ export default function SuratBuilder({ editRow, onDone }) {
             {aiMsg && <p className="muted" style={{ fontSize: '0.78rem', marginTop: 8 }}>{aiMsg}</p>}
           </div>
 
+          <div className="card" style={{ marginBottom: 'var(--s-md)', background: 'var(--primary-soft)', borderColor: 'transparent' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <div>
+                <strong><i className="fas fa-envelope-open-text"></i> Cetak Undangan Banyak</strong>
+                <div className="muted" style={{ fontSize: '0.8rem' }}>
+                  Isi data acara sekali, tambah daftar penerima, PDF dibuat untuk semua penerima dengan nomor surat yang sama.
+                </div>
+              </div>
+              <button className="btn btn-primary" type="button" onClick={() => onPindahTab && onPindahTab('undangan-massal')}>
+                <i className="fas fa-plus"></i> Buat Undangan Massal
+              </button>
+            </div>
+          </div>
+
           <h3 className="surat-builder-title">Pilih Kategori Surat</h3>
           <div className="tpl-grid">
             {KATEGORI.map((k) => {
@@ -328,6 +346,14 @@ export default function SuratBuilder({ editRow, onDone }) {
                     setStep(2)
                   }}
                 >
+                  <button
+                    type="button"
+                    className="kategori-info"
+                    title="Lihat daftar surat kategori ini"
+                    onClick={(e) => { e.stopPropagation(); setPreviewKat(k) }}
+                  >
+                    <i className="fas fa-info-circle"></i>
+                  </button>
                   <div className="tpl-card-icon"><i className={k.icon}></i></div>
                   <div>
                     <div className="tpl-card-title">{k.label}</div>
@@ -441,6 +467,27 @@ export default function SuratBuilder({ editRow, onDone }) {
             </div>
           </div>
         </>
+      )}
+      {previewKat && (
+        <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setPreviewKat(null)}>
+          <div className="modal-dialog" style={{ maxWidth: 560 }}>
+            <div className="modal-header">
+              <h3><i className={previewKat.icon}></i> {previewKat.label}</h3>
+              <button type="button" className="modal-close" onClick={() => setPreviewKat(null)}>&times;</button>
+            </div>
+            <div className="modal-body">
+              {templates.filter((t) => String(t.kategori || '').toUpperCase() === previewKat.id).map((t) => (
+                <div className="activity" key={t.kode} style={{ cursor: 'pointer' }} onClick={() => { setPreviewKat(null); pilihTemplate(t) }}>
+                  <strong>{t.nama}</strong>
+                  <div className="muted" style={{ fontSize: '0.75rem' }}>Kode: {t.kode}</div>
+                </div>
+              ))}
+              {!templates.some((t) => String(t.kategori || '').toUpperCase() === previewKat.id) && (
+                <p className="muted">Belum ada jenis surat di kategori ini.</p>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

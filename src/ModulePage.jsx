@@ -940,7 +940,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         <GisMap read={currentTab.read} simple={!!currentTab.simple} pdf={!!currentTab.pdf} />
       )}
 
-      {currentTab?.kind === 'surat-builder' && <SuratBuilder />}
+      {currentTab?.kind === 'surat-builder' && <SuratBuilder onPindahTab={(id) => { setActiveTab(id); setData(null); setError('') }} onKeArsip={() => { setActiveTab('arsip-surat'); setData(null); setError('') }} />}
 
       {currentTab?.kind === 'rak-editor' && <RakEditor />}
 

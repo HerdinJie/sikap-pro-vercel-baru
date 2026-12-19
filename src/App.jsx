@@ -19,6 +19,12 @@ function Dashboard({ startup, goTo }) {
   const stats = dashboard?.stats || {}
   const badges = dashboard?.badges || {}
   const alerts = Array.isArray(dashboard?.alerts) ? dashboard.alerts : []
+  // Buang pemberitahuan yang isinya sudah tampil di strip "Hari ini di kampung".
+  const KATA_STRIP = ['pengaduan', 'imunisasi', 'bansos', 'kegiatan', 'perjalanan dinas', 'surat']
+  const alertsUnik = alerts.filter((a) => {
+    const t = String(a.teks || a.message || '').toLowerCase()
+    return !KATA_STRIP.some((k) => t.includes(k))
+  })
   const user = startup?.user || dashboard?.user || {}
   const role = user?.role || 'WARGA'
 
@@ -305,10 +311,10 @@ function Dashboard({ startup, goTo }) {
         </div>
       )}
 
-      {alerts.length > 0 && (
+      {alertsUnik.length > 0 && (
         <div className="card alert-card">
           <h3><i className="fas fa-bell"></i> Pemberitahuan & Pengumuman</h3>
-          {alerts.map((a, i) => <p className="err" key={i}>{a.teks || a.message || JSON.stringify(a)}</p>)}
+          {alertsUnik.map((a, i) => <p className="err" key={i}>{a.teks || a.message || JSON.stringify(a)}</p>)}
         </div>
       )}
 

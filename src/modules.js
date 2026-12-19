@@ -2690,6 +2690,7 @@ export const MODULES = {
       { id: 'backup', label: 'Backup & Restore', icon: 'fas fa-database', kind: 'backup-panel' },
       { id: 'integrasi', label: 'Uji Integrasi', icon: 'fas fa-satellite-dish', kind: 'integrasi-panel' },
       { id: 'status-sistem', label: 'Status Sistem', icon: 'fas fa-heart-pulse', kind: 'status-sistem' },
+      { id: 'pemeliharaan', label: 'Pemeliharaan & File', icon: 'fas fa-broom', kind: 'pemeliharaan-panel' },
     ],
   },
 

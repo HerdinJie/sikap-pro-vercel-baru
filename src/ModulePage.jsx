@@ -367,6 +367,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [rabRow, setRabRow] = useState(null)
   const [suratEditRow, setSuratEditRow] = useState(null)
   const [qrState, setQrState] = useState(null)
+  const [scanSuratOpen, setScanSuratOpen] = useState(false)
   const [chartRow, setChartRow] = useState(null)
   const [bukuRow, setBukuRow] = useState(null)
   const [fotoRow, setFotoRow] = useState(null)
@@ -613,6 +614,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'chart') {
       setChartRow(row)
+      return
+    }
+    if (a.kind === 'scan-surat') {
+      setScanSuratOpen(true)
       return
     }
     if (a.kind === 'buku-tabungan') {
@@ -1239,6 +1244,13 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {rabRow && <RabItems row={rabRow} onClose={() => setRabRow(null)} />}
 
       {qrState && <QrModal title={qrState.title} url={qrState.url} onClose={() => setQrState(null)} />}
+
+      {scanSuratOpen && currentTab?.create && (
+        <ScanSurat
+          onClose={() => setScanSuratOpen(false)}
+          onIsiForm={(nilai) => openForm(currentTab.create, null, nilai)}
+        />
+      )}
 
       {chartRow && <GrafikTumbuh row={chartRow} onClose={() => setChartRow(null)} />}
 

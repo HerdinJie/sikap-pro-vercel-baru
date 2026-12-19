@@ -2051,7 +2051,7 @@ export const MODULES = {
   // ---------------- Administrasi ----------------
   administrasi: {
     tabs: [
-      tab('sukel', 'Surat Masuk/Keluar', 'fas fa-envelope', 'suratAgenda', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_SURAT_AGENDA.edit, AKSI_SURAT_AGENDA.hapus], create: AKSI_SURAT_AGENDA.tambah }),
+      tab('sukel', 'Surat Masuk/Keluar', 'fas fa-envelope', 'suratAgenda', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [{ kind: 'scan-surat', label: 'Scan Surat AI', icon: 'fas fa-file-circle-plus' }, AKSI_SURAT_AGENDA.edit, AKSI_SURAT_AGENDA.hapus], create: AKSI_SURAT_AGENDA.tambah }),
       tab('tamu', 'Buku Tamu', 'fas fa-user-friends', 'bukuTamu', {
         filters: [SEARCH],
         actions: [

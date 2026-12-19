@@ -2192,6 +2192,19 @@ export const MODULES = {
       { id: 'ekspor', label: 'Ekspor Data', icon: 'fas fa-file-export', kind: 'ekspor-data' },
       { id: 'splp', label: 'Ekspor SPLP', icon: 'fas fa-share-nodes', kind: 'ekspor-splp' },
       tab('bulanan', 'Laporan Bulanan', 'fas fa-calendar-alt', 'laporan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
+      {
+        id: 'bagikan-wa', label: 'Bagikan Laporan WA', icon: 'fab fa-whatsapp', kind: 'static',
+        create: {
+          kind: 'form', label: 'Kirim Laporan ke WA', title: 'Bagikan Laporan Bulanan ke WhatsApp', module: 'bagikanLaporanWA', submitLabel: 'Kirim WA',
+          fields: [
+            { key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) },
+            { key: 'bulan', label: 'Bulan', type: 'number', default: String(new Date().getMonth() + 1) },
+            { key: 'nomorWA', label: 'Nomor WhatsApp Tujuan', required: true, placeholder: '08xxxxxxxxxx' },
+            { key: 'narasiAI', label: 'Narasi (opsional)', type: 'textarea', full: true, rows: 3 },
+          ],
+        },
+        content: [['Bagikan Laporan', 'Mengirim narasi + ringkasan angka laporan bulanan ke nomor WhatsApp tujuan melalui Fonnte. Narasi boleh dikosongkan.']],
+      },
       tab('kualitas', 'Kualitas Data', 'fas fa-shield-halved', 'lapKualitas', { kind: 'stats' }),
       tab('kepatuhan', 'Kepatuhan Regulasi', 'fas fa-gavel', 'lapKepatuhan', { kind: 'stats' }),
       tab('korelasi', 'Korelasi Modul', 'fas fa-diagram-project', 'lapKorelasi', { kind: 'stats' }),

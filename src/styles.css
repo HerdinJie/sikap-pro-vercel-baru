@@ -763,10 +763,14 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
    ============================================================ */
 .sub-tabs-sticky { position: sticky; top: var(--topbar-h); z-index: 20; background: var(--bg-body); padding: 8px 0; margin-bottom: 8px; }
 .sub-tabs {
-  display: flex; gap: 6px; flex-wrap: wrap;
+  display: flex; gap: 6px; flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
   border-bottom: 1px solid var(--border);
   padding-bottom: 8px;
 }
+.sub-tabs .sub-tab { flex: 0 0 auto; }
 .sub-tab {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 14px;
@@ -1778,4 +1782,32 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   display: flex; justify-content: space-between; align-items: flex-end;
   border-top: 1px solid rgba(255,255,255,0.18);
   padding-top: 8px;
+}
+
+
+/* Modal penuh di layar kecil (seperti GAS) */
+@media (max-width: 600px) {
+  .modal-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 100dvh !important;
+    height: 100dvh;
+    border-radius: 0 !important;
+  }
+  .modal-body { padding-bottom: 90px; }
+  .modal-footer {
+    position: sticky; bottom: 0;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* Hormati preferensi mengurangi animasi */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

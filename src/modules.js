@@ -2470,16 +2470,6 @@ export const MODULES = {
       tab('pokdakan', 'Pokdakan', 'fas fa-fish', 'pokdakanList', { filters: [SEARCH], actions: [buatAksiDetail('pokdakanById', 'Pokdakan'), AKSI_POKDAKAN.edit, AKSI_POKDAKAN.hapus], create: AKSI_POKDAKAN.tambah }),
       tab('peternak', 'Peternak', 'fas fa-cow', 'peternakList', { filters: [SEARCH], actions: [buatAksiDetail('peternakById', 'Peternak'), AKSI_PETERNAK.edit, AKSI_PETERNAK.hapus], create: AKSI_PETERNAK.tambah }),
       tab('pokdarwis', 'Pokdarwis', 'fas fa-mountain-sun', 'pokdarwisList', { filters: [SEARCH], actions: [buatAksiDetail('pokdarwisById', 'Pokdarwis'), AKSI_POKDARWIS.edit, AKSI_POKDARWIS.hapus], create: AKSI_POKDARWIS.tambah }),
-      tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalog', {
-        filters: [SEARCH],
-        actions: [
-          AKSI_KATALOG_EDIT.edit,
-          { kind: 'detail', label: 'Saran Harga AI', icon: 'fas fa-tags', title: 'Saran Harga AI', reads: [{ module: 'saranHargaProduk', label: 'Saran Harga', mode: 'kv', filter: (row) => ({ id: row.ID }) }] },
-          { kind: 'module', label: 'Tampil/Sembunyikan', icon: 'fas fa-eye', module: 'toggleKatalog', confirm: 'Ubah status tampil produk ini?', payload: (r) => ({ id: r.ID }), show: (r) => String(r.STATUS || '') !== 'Dihapus' },
-          { kind: 'module', label: 'Hapus Produk', icon: 'fas fa-trash', module: 'hapusKatalog', confirm: 'Pindahkan produk ini ke sampah?', payload: (r) => ({ id: r.ID }), show: (r) => String(r.STATUS || '') !== 'Dihapus' },
-          { kind: 'module', label: 'Pulihkan', icon: 'fas fa-rotate-left', module: 'pulihkanKatalog', confirm: 'Pulihkan produk ini?', payload: (r) => ({ id: r.ID }), show: (r) => String(r.STATUS || '') === 'Dihapus' },
-        ],
-      }),
 
       { id: 'harga-input', label: 'Input Harga Harian', icon: 'fas fa-pen-to-square', kind: 'harga-input' },
       tab('harga-riwayat', 'Riwayat Harga', 'fas fa-clock-rotate-left', 'riwayatHarga', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
@@ -2563,6 +2553,17 @@ export const MODULES = {
       { id: 'kasir', label: 'Kasir (POS)', icon: 'fas fa-cash-register', kind: 'pos' },
       tab('profil', 'Profil BUMDes', 'fas fa-id-card', 'bumdesProfil', { actions: [AKSI_PROFIL_BUMDES.simpan], create: AKSI_PROFIL_BUMDES.simpan }),
       { id: 'riwayat-pos', label: 'Riwayat Kasir', icon: 'fas fa-receipt', kind: 'pos-riwayat' },
+      tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalog', {
+        filters: [SEARCH],
+        actions: [
+          AKSI_KATALOG_EDIT.edit,
+          { kind: 'detail', label: 'Saran Harga AI', icon: 'fas fa-tags', title: 'Saran Harga AI', reads: [{ module: 'saranHargaProduk', label: 'Saran Harga', mode: 'kv', filter: (row) => ({ id: row.ID }) }] },
+          { kind: 'module', label: 'Tampil/Sembunyikan', icon: 'fas fa-eye', module: 'toggleKatalog', confirm: 'Ubah status tampil produk ini?', payload: (r) => ({ id: r.ID }), show: (r) => String(r.STATUS || '') !== 'Dihapus' },
+          { kind: 'module', label: 'Hapus Produk', icon: 'fas fa-trash', module: 'hapusKatalog', confirm: 'Pindahkan produk ini ke sampah?', payload: (r) => ({ id: r.ID }), show: (r) => String(r.STATUS || '') !== 'Dihapus' },
+          { kind: 'module', label: 'Pulihkan', icon: 'fas fa-rotate-left', module: 'pulihkanKatalog', confirm: 'Pulihkan produk ini?', payload: (r) => ({ id: r.ID }), show: (r) => String(r.STATUS || '') === 'Dihapus' },
+        ],
+      }),
+
       tab('kas', 'Kas', 'fas fa-wallet', 'bumdesKas', { filters: [SEARCH], actions: [AKSI_KAS_BUMDES.edit, AKSI_KAS_BUMDES.hapus], create: AKSI_KAS_BUMDES.tambah }),
       tab('aset', 'Aset Tetap', 'fas fa-laptop-house', 'bumdesAset', { filters: [SEARCH], actions: [AKSI_ASET_TETAP_BUMDES.edit, AKSI_ASET_TETAP_BUMDES.hapus], create: AKSI_ASET_TETAP_BUMDES.tambah }),
       tab('utang', 'Utang', 'fas fa-hand-holding-usd', 'bumdesUtang', { filters: [SEARCH], actions: [AKSI_UTANG_BUMDES.edit, AKSI_UTANG_BUMDES.hapus], create: AKSI_UTANG_BUMDES.tambah }),
@@ -2756,14 +2757,14 @@ export const TAB_GROUPS = {
     ['Kelembagaan', ['profil-posyandu', 'kader', 'pengurus', 'tp', 'checklist']],
   ],
   ekonomi: [
-    ['Ikhtisar Ekonomi', ['ikhtisar', 'ai-insight', 'price-alert', 'ai-advisor', 'katalog']],
+    ['Ikhtisar Ekonomi', ['ikhtisar', 'ai-insight', 'price-alert', 'ai-advisor']],
     ['Pelaku Ekonomi', ['umkm', 'nelayan', 'kub', 'poktan', 'pokdakan', 'peternak', 'pokdarwis']],
     ['Harga & Pasar', ['harga-input', 'harga-riwayat', 'harga-master', 'harga-sumber']],
   ],
   bumdes: [
     ['Profil', ['profil']],
     ['Unit Usaha', ['unit']],
-    ['Perdagangan', ['kasir', 'riwayat-pos']],
+    ['Perdagangan', ['kasir', 'riwayat-pos', 'katalog']],
     ['Keuangan', ['kas', 'utang', 'piutang', 'aset']],
     ['Laporan', ['ringkasan', 'sak-laba-rugi', 'sak-neraca', 'sak-ekuitas', 'sak-arus-kas', 'restock-ai']],
   ],

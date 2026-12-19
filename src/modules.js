@@ -2463,6 +2463,7 @@ export const MODULES = {
   ekonomi: {
     tabs: [
       tab('ikhtisar', 'Ikhtisar Ekonomi', 'fas fa-chart-pie', 'ekonomiIkhtisar', { kind: 'stats', aiQuery: 'ekonomi', aiPanels: [{ module: 'ekonomiInsight', label: 'AI Morning Briefing' }, { module: 'ekonomiPriceAlert', label: 'AI Price Alert' }] }),
+      { id: 'deteksi-hama', label: 'Deteksi Hama', icon: 'fas fa-bug', kind: 'deteksi-hama' },
       tab('umkm', 'UMKM', 'fas fa-store', 'umkmList', { filters: [SEARCH], actions: [buatAksiDetail('umkmById', 'UMKM'), { kind: 'detail', label: 'Skor Kesehatan AI', icon: 'fas fa-heart-pulse', title: 'AI Health Score UMKM', reads: [{ module: 'umkmHealth', label: 'Analisis Kesehatan', mode: 'kv', filter: (row) => ({ id: row.ID }) }] }, AKSI_UMKM.edit, AKSI_UMKM.hapus], create: AKSI_UMKM.tambah }),
       tab('nelayan', 'Kelompok Nelayan', 'fas fa-ship', 'nelayanList', { filters: [SEARCH], actions: [buatAksiDetail('nelayanById', 'Kelompok Nelayan'), AKSI_NELAYAN.edit, AKSI_NELAYAN.hapus], create: AKSI_NELAYAN.tambah }),
       tab('kub', 'KUB', 'fas fa-people-group', 'kubList', { filters: [SEARCH], actions: [buatAksiDetail('kubById', 'KUB'), AKSI_KUB.edit, AKSI_KUB.hapus], create: AKSI_KUB.tambah }),

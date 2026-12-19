@@ -1798,6 +1798,35 @@ const AKSI_COUNTER_SURAT = {
   },
 }
 
+// ---------------- Kependudukan: KIA ----------------
+const KIA_FIELDS = [
+  { key: 'no_kia', label: 'Nomor KIA', required: true },
+  { key: 'tanggal_terbit', label: 'Tanggal Terbit', type: 'date', required: true },
+  { key: 'nama_orangtua', label: 'Nama Orang Tua' },
+  { key: 'nik_orangtua', label: 'NIK Orang Tua' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Kadaluarsa'] },
+  { key: 'foto_url', label: 'Link Foto KIA', full: true },
+  { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
+]
+const AKSI_KIA = {
+  input: {
+    kind: 'form', label: 'Input KIA', icon: 'fas fa-plus', title: 'Input KIA Baru', module: 'tambahKIA', submitLabel: 'Simpan KIA',
+    fields: KIA_FIELDS,
+    payload: (v, row) => ({ data: { nik_anak: row.nik || row.NIK || '', nama_anak: row.nama || row.NAMA || '', ...v } }),
+  },
+  edit: {
+    kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit KIA', module: 'editKIA', submitLabel: 'Update KIA',
+    fields: KIA_FIELDS,
+    fromRow: (row, f) => row[f.key.toUpperCase()] ?? row[f.key] ?? '',
+    payload: (v, row) => ({ id: row.ID, data: { nik_anak: row.NIK_ANAK || '', nama_anak: row.NAMA_ANAK || '', ...v } }),
+  },
+  hapus: {
+    kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusKIA',
+    confirm: (row) => `Hapus KIA ${row.NAMA_ANAK || ''}?`,
+    payload: (row) => ({ id: row.ID }),
+  },
+}
+
 // ---------------- Kependudukan: buku mutasi ----------------
 const MUTASI_FIELDS = [
   { key: 'jenis', label: 'Jenis Peristiwa', type: 'select', required: true, options: ['LAHIR', 'MATI', 'PINDAH_DATANG', 'PINDAH_PERG1', 'NIKAH', 'CERAI'] },
@@ -2355,8 +2384,8 @@ export const MODULES = {
     tabs: [
       tab('kartu-keluarga', 'Kartu Keluarga', 'fas fa-house', 'kartuKeluarga', { filters: [SEARCH], actions: [{ kind: 'anggota-kk', label: 'Kelola Anggota', icon: 'fas fa-users' }, AKSI_KK_INFO.edit] }),
       tab('buku-mutasi', 'Buku Mutasi', 'fas fa-exchange-alt', 'peristiwa', { filters: [SEARCH], create: AKSI_MUTASI.tambah }),
-      tab('kia', 'KIA Terdaftar', 'fas fa-id-card', 'kiaList', { filters: [SEARCH] }),
-      tab('kia-belum', 'Anak Belum KIA', 'fas fa-user-clock', 'kiaBelum', { filters: [SEARCH] }),
+      tab('kia', 'KIA Terdaftar', 'fas fa-id-card', 'kiaList', { filters: [SEARCH], actions: [AKSI_KIA.edit, AKSI_KIA.hapus] }),
+      tab('kia-belum', 'Anak Belum KIA', 'fas fa-user-clock', 'kiaBelum', { filters: [SEARCH], actions: [AKSI_KIA.input] }),
       { id: 'impor-penduduk', label: 'Impor Excel', icon: 'fas fa-file-import', kind: 'impor-penduduk' },
       tab('analitik', 'Kecerdasan Data', 'fas fa-brain', 'pendudukStats', { kind: 'stats' }),
       { id: 'tanya-ai', label: 'Tanya AI', icon: 'fas fa-wand-magic-sparkles', kind: 'ai-query' },

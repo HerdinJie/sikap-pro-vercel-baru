@@ -2671,7 +2671,21 @@ export const MODULES = {
   // ---------------- Kelola User ----------------
   user: {
     tabs: [
-      tab('daftar', 'Daftar User', 'fas fa-user-cog', 'users', { actions: [AKSI_USER.edit, AKSI_USER.hapus], create: AKSI_USER.tambah }),
+      tab('daftar', 'Daftar User', 'fas fa-user-cog', {
+        columns: [['USERNAME', 'Username'], ['NAMA_LENGKAP', 'Nama'], ['ROLE', 'Role'], ['STATUS', 'Status'], ['LAST_LOGIN', 'Terakhir Login']],
+        actions: [
+          AKSI_USER.edit,
+          {
+            kind: 'form', label: 'Test OTP', icon: 'fas fa-paper-plane', title: 'Test Kirim OTP Telegram',
+            module: 'tesOtpUser', submitLabel: 'Kirim OTP',
+            fields: [{ key: 'chatId', label: 'Chat ID Telegram', required: true }],
+            fromRow: (row, f) => (f.key === 'chatId' ? String(row.TELEGRAM_CHAT_ID || '') : row[f.key.toUpperCase()] ?? ''),
+            payload: (v) => ({ chatId: String(v.chatId || '').trim() }),
+          },
+          AKSI_USER.hapus,
+        ],
+        create: AKSI_USER.tambah,
+      }),
       tab('log', 'Log Aktivitas', 'fas fa-history', 'userLog', { filters: [{ key: 'limit', label: 'Jumlah', type: 'number' }] }),
     ],
   },
@@ -2679,7 +2693,14 @@ export const MODULES = {
   // ---------------- Audit Trail ----------------
   audit: {
     tabs: [
-      tab('log', 'Audit Trail', 'fas fa-clipboard-list', 'auditTrail', { filters: [SEARCH] }),
+      tab('log', 'Audit Trail', 'fas fa-clipboard-list', 'auditTrail', {
+        filters: [
+          SEARCH,
+          { key: 'user', label: 'User', type: 'text' },
+          { key: 'modul', label: 'Modul', type: 'text' },
+          { key: 'aksi', label: 'Aksi', type: 'text' },
+        ],
+      }),
     ],
   },
 

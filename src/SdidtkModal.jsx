@@ -3,12 +3,10 @@ import { api } from './api.js'
 import FormModal from './FormModal.jsx'
 import { confirmDialog, toastError, toastSuccess } from './ui.jsx'
 
-const KELOMPOK = ['0-3 bulan', '3-6 bulan', '6-9 bulan', '9-12 bulan', '12-18 bulan', '18-24 bulan', '24-36 bulan', '36-48 bulan', '48-60 bulan', '60-72 bulan']
-
 const FIELDS = [
   { key: 'tanggal', label: 'Tanggal Skrining', type: 'date', required: true },
   { key: 'umur_bulan', label: 'Umur (bulan)', type: 'number' },
-  { key: 'kelompok_umur', label: 'Kelompok Umur', type: 'select', options: KELOMPOK },
+  { key: 'kelompok_umur', label: 'Kelompok Umur', type: 'select', options: [] },
   { key: 'tindakan', label: 'Tindakan', type: 'select', options: ['', 'Lanjutkan Stimulasi', 'Rujuk', 'Stimulasi Tambahan'] },
   { key: 'motorik_kasar', label: 'Motorik Kasar', type: 'textarea', rows: 2, full: true },
   { key: 'motorik_halus', label: 'Motorik Halus', type: 'textarea', rows: 2, full: true },
@@ -25,6 +23,7 @@ export default function SdidtkModal({ row, onClose }) {
   const [error, setError] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [bankSoal, setBankSoal] = useState({})
 
   async function muat() {
     setLoading(true)
@@ -39,6 +38,13 @@ export default function SdidtkModal({ row, onClose }) {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    api.moduleRead('bankSoalSdidtk').then((r) => {
+      const b = r.result?.data || r.result || {}
+      if (b && typeof b === 'object') setBankSoal(b)
+    }).catch(() => {})
+  }, [])
 
   useEffect(() => {
     muat()
@@ -127,8 +133,22 @@ export default function SdidtkModal({ row, onClose }) {
 
       {formOpen && (
         <FormModal
+          fields={(() => {
+            const opsi = Object.keys(bankSoal).map((k) => ({ value: k, label: bankSoal[k].label || k }))
+            return FIELDS.map((f) => {
+              if (f.key === 'kelompok_umur') {
+                return {
+                  ...f, options: opsi,
+                  onChange: (v) => {
+                    const x = bankSoal[v] || {}
+                    return { motorik_kasar: x.motorik_kasar || '', motorik_halus: x.motorik_halus || '', bahasa: x.bahasa || '', sosial_emosional: x.sosial_emosional || '' }
+                  },
+                }
+              }
+              return f
+            })
+          })()}
           title="Skrining SDIDTK Baru"
-          fields={FIELDS}
           busy={busy}
           submitLabel="Simpan Skrining"
           onSubmit={simpan}

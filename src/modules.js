@@ -2426,9 +2426,8 @@ export const MODULES = {
   // ---------------- Posyandu ----------------
   posyandu: {
     tabs: [
-      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'posyanduDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }], aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Lintas Bidang', filter: { bidang: 'ringkasan' } }] }),
+      { id: 'ringkasan', label: 'Ringkasan', icon: 'fas fa-chart-pie', kind: 'posyandu-ringkasan' },
       { id: 'peta-sebaran', label: 'Peta Sebaran', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'posyanduPeta' }, simple: true },
-      { id: 'cetak-posyandu', label: 'Cetak Laporan PDF', icon: 'fas fa-file-pdf', kind: 'static', create: { kind: 'form', label: 'Cetak PDF Laporan', title: 'Cetak Laporan Posyandu', module: 'pdfPosyandu', openPdf: true, submitLabel: 'Generate PDF', fields: [{ key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) }] }, content: [['Cetak Laporan', 'PDF rekapitulasi 6 SPM Posyandu berkop surat resmi.']] },
       tab('dashboard-kesehatan', 'Laporan', 'fas fa-heart-pulse', 'posyanduKesehatanDash', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }], aiPanels: [{ module: 'posyanduAI', label: 'AI Insight Kesehatan', filter: { bidang: 'kesehatan' } }] }),
       tab('imunisasi', 'Imunisasi', 'fas fa-syringe', 'imunisasiScan', { kind: 'stats' }),
 

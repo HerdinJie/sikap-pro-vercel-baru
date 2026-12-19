@@ -380,6 +380,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [skOpen, setSkOpen] = useState(false)
   const [scanHukumOpen, setScanHukumOpen] = useState(false)
   const [scanUndanganOpen, setScanUndanganOpen] = useState(false)
+  const [triggerPinjamOpen, setTriggerPinjamOpen] = useState(false)
   const [bersihOpen, setBersihOpen] = useState(false)
   const [ancRow, setAncRow] = useState(null)
   const [sdidtkRow, setSdidtkRow] = useState(null)
@@ -658,6 +659,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'scan-undangan') {
       setScanUndanganOpen(true)
+      return
+    }
+    if (a.kind === 'trigger-pinjam') {
+      setTriggerPinjamOpen(true)
       return
     }
     if (a.kind === 'pembersihan-draft') {
@@ -1353,6 +1358,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
           </div>
         </div>
       )}
+
+      {triggerPinjamOpen && <TriggerPinjam onClose={() => setTriggerPinjamOpen(false)} />}
 
       {scanUndanganOpen && (
         <ScanUndangan

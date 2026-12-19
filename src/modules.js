@@ -2501,7 +2501,7 @@ export const MODULES = {
       tab('alat-produksi', 'Alat Produksi', 'fas fa-tools', 'asetAlatProduksi', { filters: [SEARCH], actions: [AKSI_ASET_ALAT_PRODUKSI.edit, AKSI_ASET_ALAT_PRODUKSI.qr, AKSI_ASET_ALAT_PRODUKSI.hapus], create: AKSI_ASET_ALAT_PRODUKSI.tambah }),
       tab('transportasi', 'Transportasi', 'fas fa-ship', 'asetTransportasi', { filters: [SEARCH], actions: [AKSI_ASET_TRANSPORTASI.edit, AKSI_ASET_TRANSPORTASI.qr, AKSI_ASET_TRANSPORTASI.hapus], create: AKSI_ASET_TRANSPORTASI.tambah }),
       tab('alat-tangkap', 'Alat Tangkap', 'fas fa-fish', 'asetAlatTangkap', { filters: [SEARCH], actions: [AKSI_ASET_ALAT_TANGKAP.edit, AKSI_ASET_ALAT_TANGKAP.qr, AKSI_ASET_ALAT_TANGKAP.hapus], create: AKSI_ASET_ALAT_TANGKAP.tambah }),
-      tab('peminjaman', 'Peminjaman Aset', 'fas fa-hand-holding', 'asetWargaPinjam', { filters: [SEARCH], create: AKSI_PINJAM_ASET.tambah }),
+      tab('peminjaman', 'Peminjaman Aset', 'fas fa-hand-holding', 'asetWargaPinjam', { filters: [SEARCH], actions: [{ kind: 'trigger-pinjam', label: 'Notif Telegram', icon: 'fab fa-telegram' }], create: AKSI_PINJAM_ASET.tambah }),
     ],
   },
 

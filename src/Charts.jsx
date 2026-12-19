@@ -178,3 +178,28 @@ export function TopList({ title, data, limit = 5, color = '#1E3A5F' }) {
     </div>
   )
 }
+
+export function BarGanda({ title, labels, series }) {
+  if (!labels || !labels.length) return null
+  const o = opsiDasar()
+  return (
+    <div className="card chart-card">
+      <h3>{title}</h3>
+      <div style={{ height: 260 }}>
+        <Bar
+          data={{
+            labels,
+            datasets: (series || []).map((x) => ({ label: x.label, data: x.data, backgroundColor: x.color || '#1E3A5F', borderRadius: 4 })),
+          }}
+          options={{
+            ...o,
+            scales: {
+              x: { ticks: { color: warnaTeks() }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: warnaTeks() }, grid: { color: warnaGrid() } },
+            },
+          }}
+        />
+      </div>
+    </div>
+  )
+}

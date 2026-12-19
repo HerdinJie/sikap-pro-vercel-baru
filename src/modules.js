@@ -2558,7 +2558,8 @@ export const MODULES = {
   // ---------------- BUMDes ----------------
   bumdes: {
     tabs: [
-      tab('ringkasan', 'Ringkasan & Tren', 'fas fa-chart-pie', 'bumdesDash', { kind: 'stats', aiPanels: [{ module: 'bumdesRestock', label: 'AI Smart Restock' }] }),
+      { id: 'ringkasan', label: 'Ringkasan & Tren', icon: 'fas fa-chart-pie', kind: 'bumdes-laporan' },
+      tab('restock-ai', 'AI Smart Restock', 'fas fa-boxes-packing', 'bumdesRestock', { kind: 'stats' }),
       tab('unit', 'Unit Usaha', 'fas fa-store', 'bumdesUnit', { filters: [SEARCH], actions: [AKSI_UNIT_BUMDES.edit, AKSI_UNIT_BUMDES.hapus], create: AKSI_UNIT_BUMDES.tambah }),
       { id: 'kasir', label: 'Kasir (POS)', icon: 'fas fa-cash-register', kind: 'pos' },
       tab('profil', 'Profil BUMDes', 'fas fa-id-card', 'bumdesProfil', { actions: [AKSI_PROFIL_BUMDES.simpan], create: AKSI_PROFIL_BUMDES.simpan }),
@@ -2776,7 +2777,7 @@ export const TAB_GROUPS = {
     ['Unit Usaha', ['unit']],
     ['Perdagangan', ['kasir', 'riwayat-pos', 'katalog']],
     ['Keuangan', ['kas', 'utang', 'piutang', 'aset']],
-    ['Laporan', ['ringkasan', 'sak-laba-rugi', 'sak-neraca', 'sak-ekuitas', 'sak-arus-kas', 'restock-ai']],
+    ['Laporan', ['ringkasan', 'restock-ai', 'sak-laba-rugi', 'sak-neraca', 'sak-ekuitas', 'sak-arus-kas']],
   ],
   aset: [
     ['Ringkasan', ['ringkasan']],

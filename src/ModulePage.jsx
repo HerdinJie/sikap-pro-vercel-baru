@@ -137,11 +137,11 @@ function MetaStats({ meta, depth = 0 }) {
   return (
     <>
       {scalar.length > 0 && (
-        <div className="stat-grid" style={{ marginBottom: 'var(--s-md)' }}>
-          {scalar.slice(0, 12).map(([k, v]) => (
-            <div className="card stat-card" key={k}>
-              <span className="stat-label">{prettify(k)}</span>
-              <strong style={{ fontSize: '1.25rem' }}>{fmt(k, v)}</strong>
+        <div className="meta-grid">
+          {scalar.slice(0, 8).map(([k, v]) => (
+            <div className="meta-item" key={k}>
+              <span className="meta-label">{prettify(k)}</span>
+              <strong>{fmt(k, v)}</strong>
             </div>
           ))}
         </div>
@@ -825,26 +825,25 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
   return (
     <section className="animate-fade">
-      <div className="breadcrumb">
-        <button type="button" className="bc-link" onClick={() => onNavigate && onNavigate('dashboard')}>
-          <i className="fas fa-home"></i> Dashboard
-        </button>
-        {menuMeta && (
-          <>
-            <i className="fas fa-chevron-right bc-sep"></i>
-            <span>{menuMeta.label}</span>
-          </>
-        )}
-        {currentTab && (!menuMeta || currentTab.label !== menuMeta.label) && (
-          <>
-            <i className="fas fa-chevron-right bc-sep"></i>
-            <span className="bc-current">{currentTab.label}</span>
-          </>
-        )}
-      </div>
-
       <div className="page-header">
-        <div>
+        <div style={{ minWidth: 0 }}>
+          <div className="breadcrumb">
+            <button type="button" className="bc-link" onClick={() => onNavigate && onNavigate('dashboard')}>
+              <i className="fas fa-home"></i> Dashboard
+            </button>
+            {menuMeta && (
+              <>
+                <i className="fas fa-chevron-right bc-sep"></i>
+                <span>{menuMeta.label}</span>
+              </>
+            )}
+            {currentTab && (!menuMeta || currentTab.label !== menuMeta.label) && (
+              <>
+                <i className="fas fa-chevron-right bc-sep"></i>
+                <span className="bc-current">{currentTab.label}</span>
+              </>
+            )}
+          </div>
           <div className="page-title">{menuMeta?.label || currentTab?.label || ''}</div>
           <div className="page-desc">{currentTab?.note || 'Data langsung dari backend Apps Script.'}</div>
         </div>

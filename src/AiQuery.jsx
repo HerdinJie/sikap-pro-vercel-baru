@@ -38,6 +38,8 @@ export default function AiQuery({ context = 'penduduk' }) {
     try {
       const res = context === 'penduduk'
         ? await api.moduleRead('aiPenduduk', { question: q.trim() })
+        : context === 'penduduk-chat'
+          ? await api.moduleRead('aiPendudukChat', { pertanyaan: q.trim() })
         : context === 'ekonomi'
           ? await api.moduleRead('aiAdvisor', { question: q.trim(), historyJson: '[]' })
           : context === 'laporan'
@@ -57,7 +59,7 @@ export default function AiQuery({ context = 'penduduk' }) {
 
   return (
     <div className="card">
-      <h3><i className="fas fa-wand-magic-sparkles"></i> {context === 'penduduk' ? 'Tanya AI Data Penduduk' : context === 'ekonomi' ? 'AI Economic Advisor' : context === 'laporan' ? 'Tanya AI Laporan' : 'Pemandu Kampung AI'}</h3>
+      <h3><i className="fas fa-wand-magic-sparkles"></i> {context === 'penduduk' ? 'Tanya AI Data Penduduk' : context === 'penduduk-chat' ? 'Asisten AI Kependudukan' : context === 'ekonomi' ? 'AI Economic Advisor' : context === 'laporan' ? 'Tanya AI Laporan' : 'Pemandu Kampung AI'}</h3>
       <p className="muted" style={{ fontSize: '0.82rem' }}>
         {context === 'penduduk'
           ? 'Contoh: "Berapa jumlah nelayan di RT 02?" atau "Siapa saja perempuan yang belum kawin di RT 01?"'

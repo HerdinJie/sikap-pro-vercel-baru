@@ -462,7 +462,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       return
     }
     let cancelled = false
-    Promise.allSettled(panels.map((p) => api.moduleRead(p.module, p.filter || {}))).then((hasil) => {
+    Promise.allSettled(panels.map((p) => api.moduleRead(p.module, p.pakaiFilter ? { ...(p.filter || {}), ...filter } : (p.filter || {})))).then((hasil) => {
       if (cancelled) return
       const next = {}
       panels.forEach((pnl, i) => {
@@ -1036,7 +1036,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
       {currentTab?.kind === 'backup-panel' && <BackupPanel />}
 
-      {currentTab?.kind === 'ai-query' && <AiQuery context={moduleKey === 'ekonomi' ? 'ekonomi' : 'penduduk'} />}
+      {currentTab?.kind === 'ai-query' && <AiQuery context={currentTab?.aiContext || (moduleKey === 'ekonomi' ? 'ekonomi' : 'penduduk')} />}
 
       {currentTab?.kind === 'integrasi-panel' && <IntegrasiPanel />}
 

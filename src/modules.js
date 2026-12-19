@@ -2364,7 +2364,7 @@ export const MODULES = {
       tab('aset-desa', 'Aset Desa', 'fas fa-landmark', 'asetDesaStats', { kind: 'stats' }),
       { id: 'ekspor', label: 'Ekspor Data', icon: 'fas fa-file-export', kind: 'ekspor-data' },
       { id: 'splp', label: 'Ekspor SPLP', icon: 'fas fa-share-nodes', kind: 'ekspor-splp' },
-      tab('bulanan', 'Laporan Bulanan', 'fas fa-calendar-alt', 'laporan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
+      tab('bulanan', 'Laporan Bulanan', 'fas fa-calendar-alt', 'laporan', { kind: 'stats', aiPanels: [{ module: 'narasiBulanan', label: 'Narasi AI Laporan', pakaiFilter: true }], filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       { id: 'link-publik', label: 'Buat Link Publik', icon: 'fas fa-link', kind: 'static', create: AKSI_LINK_LAPORAN.buat, content: [['Bagikan Laporan', 'Membuat tautan laporan tanpa login dengan masa berlaku. URL otomatis disalin ke clipboard.']] },
       {
         id: 'bagikan-wa', label: 'Bagikan Laporan WA', icon: 'fab fa-whatsapp', kind: 'static',
@@ -2395,9 +2395,11 @@ export const MODULES = {
       tab('fraud', 'Fraud Detection', 'fas fa-user-secret', 'lapFraud', { kind: 'stats' }),
       tab('cashflow', 'Cash Flow Forecast', 'fas fa-money-bill-trend-up', 'lapCashFlow', { kind: 'stats', filters: [{ key: 'monthsBack', label: 'Bulan ke belakang', type: 'number' }] }),
       { id: 'tanya-ai', label: 'Tanya AI', icon: 'fas fa-wand-magic-sparkles', kind: 'ai-query' },
+      { id: 'asisten-ai', label: 'Asisten AI', icon: 'fas fa-robot', kind: 'ai-query', aiContext: 'penduduk-chat' },
       tab('timemachine', 'Time Machine', 'fas fa-clock-rotate-left', 'lapTimeMachine', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('tren', 'Tren Multi-Tahun', 'fas fa-arrow-trend-up', 'lapTren', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       { id: 'cetak-eksekutif', label: 'Cetak Eksekutif', icon: 'fas fa-file-pdf', kind: 'static', create: { kind: 'form', label: 'Generate PDF Eksekutif', title: 'Laporan Eksekutif PDF', module: 'generateEksekutifPdf', openPdf: true, submitLabel: 'Generate PDF', fields: [{ key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) }] }, content: [['Laporan Eksekutif', 'PDF ringkasan demografi, keuangan, program, dan SDGs dari data terkini.']] },
+      { id: 'cetak-ringkas', label: 'Cetak Ringkas Eksekutif', icon: 'fas fa-file-pdf', kind: 'static', create: { kind: 'form', label: 'Generate PDF Ringkas', title: 'Ringkasan Eksekutif PDF', module: 'pdfRingkasEksekutif', openPdf: true, submitLabel: 'Generate PDF', fields: [] }, content: [['Ringkasan Eksekutif', 'PDF ringkas kondisi kampung untuk pimpinan.']] },
       { id: 'report-builder', label: 'Report Builder', icon: 'fas fa-table-columns', kind: 'report-builder' },
     ],
   },
@@ -2786,7 +2788,7 @@ export const TAB_GROUPS = {
     ['Kartu Keluarga', ['kartu-keluarga']],
     ['Buku Mutasi', ['buku-mutasi']],
     ['KIA', ['kia', 'kia-belum']],
-    ['Kecerdasan Data', ['analitik', 'kualitas', 'tanya-ai']],
+    ['Kecerdasan Data', ['analitik', 'kualitas', 'tanya-ai', 'asisten-ai']],
   ],
   administrasi: [
     ['Surat Masuk/Keluar', ['sukel']],
@@ -2810,7 +2812,7 @@ export const TAB_GROUPS = {
     ['Pertanggungjawaban', ['tutupbuku']],
   ],
   laporan: [
-    ['Pusat Analisis', ['pusat', 'eksekutif', 'inklusi', 'indeks', 'anomali', 'insight', 'smart']],
+    ['Pusat Analisis', ['pusat', 'eksekutif', 'cetak-ringkas', 'inklusi', 'indeks', 'anomali', 'insight', 'smart']],
     ['Analitik Lanjutan', ['kualitas', 'kepatuhan', 'korelasi', 'prediktif', 'benchmark', 'timemachine', 'tren', 'fraud', 'cashflow', 'seasonal', 'tanya-ai']],
     ['Demografi', ['demografi']],
     ['Ekonomi & Aset', ['ekonomi']],

@@ -2482,6 +2482,7 @@ export const MODULES = {
   aset: {
     tabs: [
       tab('ringkasan', 'Ringkasan Aset', 'fas fa-chart-pie', 'asetWargaDashboard', { kind: 'stats' }),
+      tab('indeks', 'Indeks Kesejahteraan', 'fas fa-chart-line', 'lapIndeks', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
       { id: 'peta', label: 'Peta Aset', icon: 'fas fa-map-marked-alt', kind: 'map', read: { module: 'asetWargaPeta' }, simple: true },
       tab('rumah', 'Rumah', 'fas fa-home', 'asetRumah', { filters: [SEARCH], actions: [AKSI_ASET_RUMAH.edit, AKSI_ASET_RUMAH.qr, AKSI_ASET_RUMAH.hapus], create: AKSI_ASET_RUMAH.tambah }),
       tab('lahan', 'Lahan', 'fas fa-seedling', 'asetLahan', { filters: [SEARCH], actions: [AKSI_ASET_LAHAN.edit, AKSI_ASET_LAHAN.qr, AKSI_ASET_LAHAN.hapus], create: AKSI_ASET_LAHAN.tambah }),
@@ -2771,6 +2772,7 @@ export const TAB_GROUPS = {
   aset: [
     ['Ringkasan', ['ringkasan']],
     ['Peta Aset', ['peta']],
+    ['Indeks Kesejahteraan', ['indeks']],
     ['Data Aset', ['rumah', 'lahan', 'tambak', 'ternak', 'alat-produksi', 'transportasi', 'alat-tangkap']],
     ['Peminjaman', ['peminjaman']],
   ],

@@ -2408,11 +2408,16 @@ export const MODULES = {
   bansos: {
     tabs: [
       tab('penerima', 'Data Penerima', 'fas fa-users', 'bansos', {
-        filters: [SEARCH, { key: 'status', label: 'Status', type: 'text' }],
+        filters: [
+          SEARCH,
+          { key: 'jenis_bantuan', label: 'Jenis Bantuan', type: 'select', options: ['', 'BLT Dana Desa', 'Bantuan Fakir Miskin', 'Bantuan Jompo/Lansia', 'Bantuan Sembako', 'Bantuan Tunai', 'Lainnya'] },
+          { key: 'status', label: 'Status', type: 'select', options: ['', 'Tersalurkan', 'Belum Tersalurkan', 'Ditolak'] },
+          { key: 'periode', label: 'Periode', type: 'text' },
+        ],
         actions: [buatAksiDetail('bansosById', 'Bansos'), AKSI_BANSOS.edit, AKSI_BANSOS.hapus],
         create: AKSI_BANSOS.tambah,
       }),
-      tab('laporan', 'Laporan Penyaluran', 'fas fa-chart-pie', 'bansosStat', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      { id: 'laporan', label: 'Laporan Penyaluran', icon: 'fas fa-chart-pie', kind: 'bansos-laporan' },
       tab('usulan', 'Rekap Usulan per RT', 'fas fa-clipboard-list', 'bansosUsulan', { kind: 'stats' }),
       tab('audit-ai', 'Audit AI', 'fas fa-robot', 'bansosAudit', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
     ],

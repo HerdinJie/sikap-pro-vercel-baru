@@ -2263,7 +2263,7 @@ export const MODULES = {
         content: [['Cetak Daftar Hadir', 'Daftar hadir perangkat untuk pembayaran siltap pada periode terpilih.']],
       },
       tab('pembantu', 'Buku Pembantu', 'fas fa-bookmark', 'keuangan', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'sumber', label: 'Sumber Dana', type: 'text' }] }),
-      tab('laporan', 'Laporan Keuangan', 'fas fa-file-invoice', 'lapKeuBulanan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }], aiPanels: [{ module: 'aiFinancialHealth', label: 'AI Financial Health' }, { module: 'awasNara', label: 'AwasNara · Deteksi Anomali' }] }),
+      tab('laporan', 'Laporan Keuangan', 'fas fa-file-invoice', 'lapKeuBulanan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }], aiPanels: [{ module: 'aiFinancialHealth', label: 'AI Financial Health' }, { module: 'awasNara', label: 'AwasNara · Deteksi Anomali' }, { module: 'statistikKeuangan', label: 'Statistik Keuangan' }, { module: 'serapanAnggaran', label: 'Serapan Anggaran' }] }),
       tab('lra', 'Laporan LRA', 'fas fa-scale-balanced', 'lapLRA', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       { id: 'cetak-lra', label: 'Cetak LRA PDF', icon: 'fas fa-file-pdf', kind: 'static', create: { kind: 'form', label: 'Cetak LRA', title: 'Cetak Laporan Realisasi Anggaran', module: 'pdfLRA', openPdf: true, submitLabel: 'Generate PDF', fields: [{ key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) }] }, content: [['Cetak LRA', 'PDF Laporan Realisasi Anggaran berisi pagu, realisasi, sisa, dan persentase per rekening.']] },
       tab('snapshot', 'Snapshot Saldo', 'fas fa-camera', 'snapshotList', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
@@ -2370,6 +2370,7 @@ export const MODULES = {
       tab('eksekutif', 'Laporan Eksekutif', 'fas fa-file-invoice', 'lapEksekutif', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('inklusi', 'Inklusi', 'fas fa-venus-mars', 'lapInklusi', { kind: 'stats' }),
       tab('smart', 'Smart Analytics', 'fas fa-brain', 'lapSmart', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
+      tab('seasonal', 'Pola Musiman', 'fas fa-chart-area', 'seasonalEkonomi', { kind: 'stats' }),
 
       tab('fraud', 'Fraud Detection', 'fas fa-user-secret', 'lapFraud', { kind: 'stats' }),
       tab('cashflow', 'Cash Flow Forecast', 'fas fa-money-bill-trend-up', 'lapCashFlow', { kind: 'stats', filters: [{ key: 'monthsBack', label: 'Bulan ke belakang', type: 'number' }] }),
@@ -2471,7 +2472,7 @@ export const MODULES = {
   // ---------------- Ekonomi ----------------
   ekonomi: {
     tabs: [
-      tab('ikhtisar', 'Ikhtisar Ekonomi', 'fas fa-chart-pie', 'ekonomiIkhtisar', { kind: 'stats', aiQuery: 'ekonomi', aiPanels: [{ module: 'ekonomiInsight', label: 'AI Morning Briefing' }, { module: 'ekonomiPriceAlert', label: 'AI Price Alert' }] }),
+      tab('ikhtisar', 'Ikhtisar Ekonomi', 'fas fa-chart-pie', 'ekonomiIkhtisar', { kind: 'stats', aiQuery: 'ekonomi', aiPanels: [{ module: 'ekonomiInsight', label: 'AI Morning Briefing' }, { module: 'ekonomiPriceAlert', label: 'AI Price Alert' }, { module: 'cockpitEkonomi', label: 'Cockpit Ekonomi' }, { module: 'sinergiKelompok', label: 'Analisis Sinergi Kelompok' }] }),
       { id: 'deteksi-hama', label: 'Deteksi Hama', icon: 'fas fa-bug', kind: 'deteksi-hama' },
       tab('umkm', 'UMKM', 'fas fa-store', 'umkmList', { filters: [SEARCH], actions: [buatAksiDetail('umkmById', 'UMKM'), { kind: 'detail', label: 'Skor Kesehatan AI', icon: 'fas fa-heart-pulse', title: 'AI Health Score UMKM', reads: [{ module: 'umkmHealth', label: 'Analisis Kesehatan', mode: 'kv', filter: (row) => ({ id: row.ID }) }] }, AKSI_UMKM.edit, AKSI_UMKM.hapus], create: AKSI_UMKM.tambah }),
       tab('nelayan', 'Kelompok Nelayan', 'fas fa-ship', 'nelayanList', { filters: [SEARCH], actions: [buatAksiDetail('nelayanById', 'Kelompok Nelayan'), AKSI_NELAYAN.edit, AKSI_NELAYAN.hapus], create: AKSI_NELAYAN.tambah }),
@@ -2482,7 +2483,7 @@ export const MODULES = {
       tab('pokdarwis', 'Pokdarwis', 'fas fa-mountain-sun', 'pokdarwisList', { filters: [SEARCH], actions: [buatAksiDetail('pokdarwisById', 'Pokdarwis'), AKSI_POKDARWIS.edit, AKSI_POKDARWIS.hapus], create: AKSI_POKDARWIS.tambah }),
 
       { id: 'harga-input', label: 'Input Harga Harian', icon: 'fas fa-pen-to-square', kind: 'harga-input' },
-      tab('harga-riwayat', 'Riwayat Harga', 'fas fa-clock-rotate-left', 'riwayatHarga', { filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      tab('harga-riwayat', 'Riwayat Harga', 'fas fa-clock-rotate-left', 'riwayatHarga', { actions: [{ kind: 'detail', label: 'Prediksi Harga AI', icon: 'fas fa-chart-line', title: 'Prediksi Harga AI', reads: [{ module: 'prediksiHarga', label: 'Prediksi 7 Hari', mode: 'kv', filter: (row) => ({ komoditasId: row.KOMODITAS_ID || row.ID_KOMODITAS || '', sumberId: row.SUMBER_ID || '' }) }] }], filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
       tab('harga-master', 'Master Komoditas', 'fas fa-list', 'masterKomoditas', { filters: [SEARCH] }),
       tab('harga-sumber', 'Master Sumber Harga', 'fas fa-tags', 'masterSumberHarga', { filters: [SEARCH] }),
     ],
@@ -2559,7 +2560,7 @@ export const MODULES = {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'programDash', { kind: 'stats' }),
       tab('program', 'Daftar Program', 'fas fa-list', 'programList', { filters: [SEARCH], actions: [AKSI_PROGRAM.detail] }),
-      tab('konvergensi', 'Konvergensi', 'fas fa-project-diagram', 'programRingkas', { kind: 'stats' }),
+      tab('konvergensi', 'Konvergensi', 'fas fa-project-diagram', 'konvergensiData', { kind: 'stats' }),
       tab('kapasitas', 'Kapasitas Lembaga', 'fas fa-clipboard-check', 'kapasitasList', { kind: 'stats' }),
       { id: 'penilaian-kapasitas', label: 'Penilaian Kapasitas', icon: 'fas fa-file-circle-check', kind: 'kapasitas-form' },
     ],
@@ -2790,7 +2791,7 @@ export const TAB_GROUPS = {
   ],
   laporan: [
     ['Pusat Analisis', ['pusat', 'eksekutif', 'inklusi', 'indeks', 'anomali', 'insight', 'smart']],
-    ['Analitik Lanjutan', ['kualitas', 'kepatuhan', 'korelasi', 'prediktif', 'benchmark', 'timemachine', 'tren', 'fraud', 'cashflow', 'tanya-ai']],
+    ['Analitik Lanjutan', ['kualitas', 'kepatuhan', 'korelasi', 'prediktif', 'benchmark', 'timemachine', 'tren', 'fraud', 'cashflow', 'seasonal', 'tanya-ai']],
     ['Demografi', ['demografi']],
     ['Ekonomi & Aset', ['ekonomi']],
     ['Sektor Kampung', ['sektor']],

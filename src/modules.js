@@ -2591,6 +2591,7 @@ export const MODULES = {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'lumbungDash', { kind: 'stats' }),
       tab('komoditas', 'Komoditas', 'fas fa-wheat-awn', 'lumbungKomoditas', { filters: [SEARCH], actions: [AKSI_KOMODITAS_LUMBUNG.edit, AKSI_KOMODITAS_LUMBUNG.hapus], create: AKSI_KOMODITAS_LUMBUNG.tambah }),
+      tab('laporan', 'Laporan Bulanan', 'fas fa-file-alt', 'lumbungLaporan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('transaksi', 'Transaksi', 'fas fa-exchange-alt', 'lumbungTransaksi', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_TRANSAKSI_LUMBUNG.edit, AKSI_TRANSAKSI_LUMBUNG.hapus], create: AKSI_TRANSAKSI_LUMBUNG.tambah }),
     ],
   },
@@ -2797,6 +2798,7 @@ export const TAB_GROUPS = {
   lumbung: [
     ['Ringkasan', ['ringkasan']],
     ['Transaksi', ['transaksi']],
+    ['Laporan', ['laporan']],
     ['Master Komoditas', ['komoditas']],
   ],
   potensi: [

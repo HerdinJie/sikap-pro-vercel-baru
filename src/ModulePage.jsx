@@ -674,6 +674,23 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       }
       return
     }
+    if (a.kind === 'unduh') {
+      setBusyId(id)
+      setNotice(null)
+      try {
+        const res = await api.moduleWrite(a.module, { id: row.ID })
+        const r = res.result || {}
+        if (r.success === false) throw new Error(r.message || 'Gagal mengunduh')
+        if (!r.data) throw new Error(r.message || 'Server tidak mengirim file')
+        unduhBlob(r.fileName || a.namaFile || 'unduhan.zip', base64KeBytes(r.data), a.mime || 'application/zip')
+        setNotice({ type: 'ok', text: `${a.label}: file diunduh.` })
+      } catch (e) {
+        setNotice({ type: 'err', text: `${a.label} gagal: ${e.message || e}` })
+      } finally {
+        setBusyId('')
+      }
+      return
+    }
     if (a.kind === 'otp') {
       const cmsg = typeof a.confirm === 'function' ? a.confirm(row) : a.confirm
       if (cmsg && !(await confirmDialog({ title: a.label, message: cmsg, type: 'warning' }))) return

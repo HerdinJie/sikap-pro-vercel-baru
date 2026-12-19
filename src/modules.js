@@ -2104,7 +2104,13 @@ export const MODULES = {
       tab('spt', 'SPT & SPD', 'fas fa-file-signature', 'perjadinSpt', {
         filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }],
         create: AKSI_SPT.tambah,
-        actions: [{ kind: 'delete', label: 'Hapus SPT', icon: 'fas fa-trash', module: 'hapusSptPerjadin', confirm: (row) => `Hapus SPT ${row.NO_SURAT || row.ID || ''}? File PDF terkait juga dihapus.`, payload: (row) => ({ id: row.ID }) }],
+        actions: [
+          { kind: 'detail', label: 'Detail SPT', icon: 'fas fa-eye', title: 'Detail SPT', reads: [{ module: 'sptById', label: 'Data SPT', mode: 'kv', filter: (row) => ({ id: row.ID }) }] },
+          { kind: 'pdf', label: 'PDF SPT', icon: 'fas fa-file-pdf', module: 'pdfSptPerjadin', confirm: 'Generate PDF SPT untuk SPT ini?', payload: (row) => ({ id: row.ID }) },
+          { kind: 'pdf', label: 'PDF SPD', icon: 'fas fa-file-signature', module: 'pdfSpdPerjadin', confirm: 'Generate PDF SPD untuk semua pegawai di SPT ini?', payload: (row) => ({ id: row.ID }) },
+          { kind: 'unduh', label: 'ZIP Dokumen', icon: 'fas fa-file-archive', module: 'zipSptPerjadin', mime: 'application/zip', namaFile: 'SPT.zip', payload: (row) => ({ id: row.ID }) },
+          { kind: 'delete', label: 'Hapus SPT', icon: 'fas fa-trash', module: 'hapusSptPerjadin', confirm: (row) => `Hapus SPT ${row.NO_SURAT || row.ID || ''}? File PDF terkait juga dihapus.`, payload: (row) => ({ id: row.ID }) },
+        ],
       }),
       tab('laporan', 'Laporan Perjalanan', 'fas fa-book-open', 'perjadinSpt', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_LAPORAN_PERJADIN.isi] }),
       tab('pegawai', 'Data Pegawai', 'fas fa-users', 'masterPegawai', { filters: [SEARCH], actions: [AKSI_PEGAWAI.edit, AKSI_PEGAWAI.hapus], create: AKSI_PEGAWAI.tambah }),

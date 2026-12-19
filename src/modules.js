@@ -1743,7 +1743,15 @@ const AKSI_JEMPUT_SAMPAH = {
 const SPT_FIELDS = [
   { key: 'tgl_berangkat', label: 'Tanggal Berangkat', type: 'date', required: true },
   { key: 'tgl_kembali', label: 'Tanggal Kembali', type: 'date', required: true },
-  { key: 'maksud_perjalanan', label: 'Maksud Perjalanan', required: true, full: true },
+  {
+    key: 'maksud_perjalanan', label: 'Maksud Perjalanan', required: true, full: true,
+    aiTool: {
+      label: 'Perhalus AI', module: 'aiMaksudPerjadin', inputKey: 'maksud_perjalanan',
+      params: (v) => ({ teksSingkat: v.maksud_perjalanan || '', tujuan: v.kota_tujuan || v.tempat_kegiatan || '' }),
+      apply: (r) => ({ maksud_perjalanan: r.maksud || r.hasil || r.answer || r.teks || '' }),
+      summary: (r) => String(r.maksud || r.hasil || r.answer || '').slice(0, 120),
+    },
+  },
   { key: 'dasar_pelaksanaan', label: 'Dasar Pelaksanaan', full: true },
   { key: 'kategori_rute', label: 'Kategori Rute', type: 'select', options: ['', 'Dalam Daerah', 'Luar Daerah'] },
   { key: 'alat_angkut', label: 'Alat Angkut', type: 'select', options: ['', 'Speed Boat', 'Mobil', 'Pesawat', 'Motor', 'Lainnya'] },
@@ -2163,6 +2171,7 @@ export const MODULES = {
         filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }],
         create: AKSI_SPT.tambah,
         actions: [
+          { kind: 'scan-undangan', label: 'Scan Surat Undangan AI', icon: 'fas fa-file-circle-plus' },
           { kind: 'detail', label: 'Detail SPT', icon: 'fas fa-eye', title: 'Detail SPT', reads: [{ module: 'sptById', label: 'Data SPT', mode: 'kv', filter: (row) => ({ id: row.ID }) }] },
           { kind: 'pdf', label: 'PDF SPT', icon: 'fas fa-file-pdf', module: 'pdfSptPerjadin', confirm: 'Generate PDF SPT untuk SPT ini?', payload: (row) => ({ id: row.ID }) },
           { kind: 'pdf', label: 'PDF SPD', icon: 'fas fa-file-signature', module: 'pdfSpdPerjadin', confirm: 'Generate PDF SPD untuk semua pegawai di SPT ini?', payload: (row) => ({ id: row.ID }) },

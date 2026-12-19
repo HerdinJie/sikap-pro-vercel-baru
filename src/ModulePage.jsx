@@ -379,6 +379,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [ktpRow, setKtpRow] = useState(null)
   const [skOpen, setSkOpen] = useState(false)
   const [scanHukumOpen, setScanHukumOpen] = useState(false)
+  const [scanUndanganOpen, setScanUndanganOpen] = useState(false)
   const [bersihOpen, setBersihOpen] = useState(false)
   const [ancRow, setAncRow] = useState(null)
   const [sdidtkRow, setSdidtkRow] = useState(null)
@@ -653,6 +654,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'scan-hukum') {
       setScanHukumOpen(true)
+      return
+    }
+    if (a.kind === 'scan-undangan') {
+      setScanUndanganOpen(true)
       return
     }
     if (a.kind === 'pembersihan-draft') {
@@ -1347,6 +1352,13 @@ export default function ModulePage({ moduleKey, onNavigate }) {
             </div>
           </div>
         </div>
+      )}
+
+      {scanUndanganOpen && (
+        <ScanUndangan
+          onClose={() => setScanUndanganOpen(false)}
+          onIsiForm={(nilai) => openForm(MODULES.perjadin.tabs.find((t) => t.id === 'spt').create, null, nilai)}
+        />
       )}
 
       {scanHukumOpen && (

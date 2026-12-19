@@ -2551,6 +2551,7 @@ export const MODULES = {
       tab('program', 'Daftar Program', 'fas fa-list', 'programList', { filters: [SEARCH], actions: [AKSI_PROGRAM.detail] }),
       tab('konvergensi', 'Konvergensi', 'fas fa-project-diagram', 'programRingkas', { kind: 'stats' }),
       tab('kapasitas', 'Kapasitas Lembaga', 'fas fa-clipboard-check', 'kapasitasList', { kind: 'stats' }),
+      { id: 'penilaian-kapasitas', label: 'Penilaian Kapasitas', icon: 'fas fa-file-circle-check', kind: 'kapasitas-form' },
     ],
   },
 

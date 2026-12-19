@@ -65,6 +65,7 @@ function Dashboard({ startup, goTo }) {
   const [pengumuman, setPengumuman] = useState([])
   const [agenda7, setAgenda7] = useState([])
   const [sektor, setSektor] = useState(null)
+  const [memuatInfo, setMemuatInfo] = useState({ pengumuman: true, agenda: true })
   const [tren, setTren] = useState(null)
 
   useEffect(() => {
@@ -81,6 +82,7 @@ function Dashboard({ startup, goTo }) {
         setPengumuman(list.slice().sort((a, b) => (urut[a.PRIORITAS] ?? 2) - (urut[b.PRIORITAS] ?? 2)).slice(0, 3))
       })
       .catch(() => {})
+      .finally(() => setMemuatInfo((x) => ({ ...x, pengumuman: false })))
 
     api
       .moduleRead('agendaBulan', { tahun: now.getFullYear(), bulan: now.getMonth() + 1 })
@@ -103,6 +105,7 @@ function Dashboard({ startup, goTo }) {
         setAgenda7(next.slice(0, 6))
       })
       .catch(() => {})
+      .finally(() => setMemuatInfo((x) => ({ ...x, agenda: false })))
 
     api
       .moduleRead('trendDashboard')
@@ -188,7 +191,8 @@ function Dashboard({ startup, goTo }) {
       <div className="two-col">
         <div className="card">
           <h3><i className="fas fa-bullhorn"></i> Pengumuman</h3>
-          {!pengumuman.length && <p className="muted">Belum ada pengumuman aktif.</p>}
+          {memuatInfo.pengumuman && !pengumuman.length && <p className="muted">Memuat pengumuman…</p>}
+          {!memuatInfo.pengumuman && !pengumuman.length && <p className="muted">Belum ada pengumuman aktif.</p>}
           {pengumuman.map((p, i) => (
             <div className="activity" key={i}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -201,7 +205,8 @@ function Dashboard({ startup, goTo }) {
         </div>
         <div className="card">
           <h3><i className="fas fa-calendar-days"></i> Agenda 7 Hari ke Depan</h3>
-          {!agenda7.length && <p className="muted">Tidak ada kegiatan dalam 7 hari ke depan.</p>}
+          {memuatInfo.agenda && !agenda7.length && <p className="muted">Memuat agenda…</p>}
+          {!memuatInfo.agenda && !agenda7.length && <p className="muted">Tidak ada kegiatan dalam 7 hari ke depan.</p>}
           {agenda7.map((a, i) => {
             const mulai = String(a.TANGGAL_MULAI || '').slice(0, 10)
             const selesai = String(a.TANGGAL_SELESAI || mulai).slice(0, 10)

@@ -2608,6 +2608,7 @@ export const MODULES = {
       tab('penjemputan', 'Penjemputan', 'fas fa-motorcycle', 'sampahJemput', { filters: [SEARCH], actions: [AKSI_JEMPUT_SAMPAH.proses, AKSI_JEMPUT_SAMPAH.selesai, AKSI_JEMPUT_SAMPAH.edit, AKSI_JEMPUT_SAMPAH.hapus], create: AKSI_JEMPUT_SAMPAH.tambah }),
       tab('stok', 'Stok Sampah', 'fas fa-cubes', 'stokSampah', { kind: 'stats' }),
       tab('jenis', 'Jenis Sampah', 'fas fa-tags', 'sampahJenis', { filters: [SEARCH], actions: [AKSI_JENIS_SAMPAH.edit, AKSI_JENIS_SAMPAH.hapus], create: AKSI_JENIS_SAMPAH.tambah }),
+      tab('laporan', 'Laporan Bulanan', 'fas fa-file-alt', 'sampahLaporan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
     ],
   },
 

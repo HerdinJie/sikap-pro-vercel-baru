@@ -142,6 +142,37 @@ export default function AnggotaKK({ row, onClose }) {
     }
   }
 
+  async function sinkronKeWarga() {
+    if (!scan) return
+    const peta = { nama: 'nama', jenis_kelamin: 'jenis_kelamin', tanggal_lahir: 'tanggal_lahir', agama: 'agama', pendidikan: 'pendidikan', pekerjaan: 'pekerjaan', status_perkawinan: 'status_perkawinan' }
+    const per = {}
+    ;(scan.anggota || []).forEach((a) => {
+      const nik = String(a.nik || a.NIK || '').replace(/\D/g, '')
+      if (nik.length !== 16) return
+      per[nik] = per[nik] || { nik }
+      Object.entries(peta).forEach(([src, target]) => {
+        const v = a[src]
+        if (v !== undefined && v !== null && String(v).trim() !== '') per[nik][target] = String(v).trim()
+      })
+    })
+    const updates = Object.values(per).filter((x) => Object.keys(x).length > 1)
+    if (!updates.length) { toastError('Tidak ada data anggota yang bisa disinkronkan.'); return }
+    if (!(await confirmDialog({ title: 'Sinkronkan ke Data Warga', message: `Perbarui data ${updates.length} warga dari hasil scan KK?`, detail: 'Field dari KK akan menimpa MASTER_DATA. Periksa hasil scan terlebih dahulu.', type: 'warning', confirmText: 'Ya, Sinkronkan' }))) return
+    setScanBusy('sinkron')
+    setError('')
+    try {
+      const res = await api.moduleWrite('sinkronKK', { updates })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'Gagal menyinkronkan')
+      toastSuccess(r.message || 'Data warga disinkronkan.')
+      await muat()
+    } catch (e) {
+      setError(e.message || String(e))
+    } finally {
+      setScanBusy('')
+    }
+  }
+
   async function terapkanScan() {
     if (!scan) return
     if (!(await confirmDialog({ title: 'Terapkan Hasil Scan KK', message: 'Simpan data KK hasil scan ke sistem?', detail: 'Data KK dan data ekstensi anggota (orang tua, golongan darah, dll.) akan ditimpa bila sudah ada. Data warga tidak dihapus.', type: 'warning', confirmText: 'Ya, Terapkan' }))) return
@@ -226,6 +257,9 @@ export default function AnggotaKK({ row, onClose }) {
                       </button>
                       <button className="btn btn-ghost" type="button" onClick={terapkanScan} disabled={!!scanBusy}>
                         <i className="fas fa-wand-magic-sparkles"></i> Terapkan Data Scan
+                      </button>
+                      <button className="btn btn-ghost" type="button" onClick={sinkronKeWarga} disabled={!!scanBusy}>
+                        <i className="fas fa-arrows-rotate"></i> Sinkronkan ke Data Warga
                       </button>
                     </div>
                   </div>

@@ -2691,6 +2691,7 @@ export const MODULES = {
       { id: 'integrasi', label: 'Uji Integrasi', icon: 'fas fa-satellite-dish', kind: 'integrasi-panel' },
       { id: 'status-sistem', label: 'Status Sistem', icon: 'fas fa-heart-pulse', kind: 'status-sistem' },
       { id: 'pemeliharaan', label: 'Pemeliharaan & File', icon: 'fas fa-broom', kind: 'pemeliharaan-panel' },
+      { id: 'laporan-otomatis', label: 'Laporan Otomatis', icon: 'fas fa-file-pdf', kind: 'laporan-otomatis-panel' },
     ],
   },
 

@@ -2653,6 +2653,16 @@ export const MODULES = {
   indeksdesa: {
     tabs: [
       tab('snapshot', 'Snapshot Indeks', 'fas fa-chart-line', 'indeksDesaSnapshot', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }] }),
+      { id: 'detail', label: 'Detail Dimensi', icon: 'fas fa-sitemap', kind: 'table', read: { module: 'indeksReferensi' } },
+      {
+        id: 'referensi', label: 'Referensi & Tautan', icon: 'fas fa-book', kind: 'static',
+        content: [
+          ['Regulasi', 'Permendesa PDTT No. 9 Tahun 2024 tentang Indeks Desa. Hasil pengukuran menentukan status: Sangat Tertinggal, Tertinggal, Berkembang, Maju, atau Mandiri.'],
+          ['Portal Rujukan', 'id.kemendesa.go.id (Indeks Desa), JDIH Kemendesa, dan Satu Data Kabupaten Berau. Buka tautannya dari portal resmi masing-masing.'],
+          ['Bobot 6 Dimensi', 'Layanan Dasar 26,77 · Sosial 13,39 · Ekonomi 25,20 · Lingkungan 14,17 · Aksesibilitas 7,87 · Tata Kelola 12,60 (total 100).'],
+          ['Ambang Klasifikasi', 'Sangat Tertinggal ≤ 49,48 · Tertinggal ≤ 57,38 · Berkembang ≤ 69,34 · Maju ≤ 79,62 · Mandiri > 79,62.'],
+        ],
+      },
       tab('ai-advisor', 'AI Policy Advisor', 'fas fa-robot', 'indeksAdvisor', { kind: 'stats' }),
       { id: 'input', label: 'Input Skor', icon: 'fas fa-pen', kind: 'static', create: AKSI_INDEKS_INPUT, content: [['Input Skor Indeks Desa', 'Masukkan 6 skor dimensi (0–100) untuk tahun dan periode tertentu. Nilai berbobot, status klasifikasi, dan snapshot dihitung backend saat disimpan.']] },
     ],
@@ -2812,8 +2822,11 @@ export const TAB_GROUPS = {
     ['Goal 1–17', ['goal1', 'goal2', 'goal3', 'goal4', 'goal5', 'goal6', 'goal7', 'goal8', 'goal9', 'goal10', 'goal11', 'goal12', 'goal13', 'goal14', 'goal15', 'goal16', 'goal17']],
   ],
   indeksdesa: [
-    ['Snapshot', ['snapshot', 'ai-advisor']],
+    ['Ringkasan', ['snapshot']],
+    ['Detail Dimensi', ['detail']],
     ['Input Skor', ['input']],
+    ['Referensi & Tautan', ['referensi']],
+    ['AI Policy Advisor', ['ai-advisor']],
   ],
   user: [
     ['Daftar User', ['daftar']],

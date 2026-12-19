@@ -2122,7 +2122,7 @@ export const MODULES = {
       }),
       tab('ekspedisi', 'Agenda Ekspedisi', 'fas fa-paper-plane', 'ekspedisi', { filters: [SEARCH], actions: [AKSI_EKSPEDISI.edit, AKSI_EKSPEDISI.hapus], create: AKSI_EKSPEDISI.tambah }),
       tab('inventaris', 'Inventaris', 'fas fa-warehouse', 'inventaris', { filters: [SEARCH], actions: [AKSI_INVENTARIS.edit, AKSI_INVENTARIS.hapus], create: AKSI_INVENTARIS.tambah }),
-      tab('hukum', 'Produk Hukum', 'fas fa-gavel', 'produkHukum', { filters: [SEARCH], actions: [{ kind: 'sk-generator', label: 'Generator SK AI', icon: 'fas fa-wand-magic-sparkles' }, AKSI_PRODUK_HUKUM.edit, AKSI_PRODUK_HUKUM.hapus], create: AKSI_PRODUK_HUKUM.tambah }),
+      tab('hukum', 'Produk Hukum', 'fas fa-gavel', 'produkHukum', { filters: [SEARCH], actions: [{ kind: 'scan-hukum', label: 'Scan Dokumen AI', icon: 'fas fa-file-import' }, { kind: 'sk-generator', label: 'Generator SK AI', icon: 'fas fa-wand-magic-sparkles' }, AKSI_PRODUK_HUKUM.edit, AKSI_PRODUK_HUKUM.hapus], create: AKSI_PRODUK_HUKUM.tambah }),
       tab('pemerintahan', 'Pemerintahan', 'fas fa-landmark', 'pemerintahan', { filters: [SEARCH], actions: [AKSI_PEM_PROFIL.edit, AKSI_PEM_PROFIL.hapus], create: AKSI_PEM_PROFIL.tambah }),
       tab('bpd', 'BPD', 'fas fa-users-rectangle', 'pemerintahanBpd', { filters: [SEARCH], actions: [AKSI_BPD.edit, AKSI_BPD.hapus], create: AKSI_BPD.tambah }),
       tab('sejarah', 'Sejarah Kampung', 'fas fa-book-open', 'pemerintahanSejarah', { filters: [SEARCH], actions: [AKSI_SEJARAH.edit, AKSI_SEJARAH.hapus], create: AKSI_SEJARAH.tambah }),

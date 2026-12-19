@@ -378,6 +378,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [anggotaRow, setAnggotaRow] = useState(null)
   const [ktpRow, setKtpRow] = useState(null)
   const [skOpen, setSkOpen] = useState(false)
+  const [scanHukumOpen, setScanHukumOpen] = useState(false)
   const [bersihOpen, setBersihOpen] = useState(false)
   const [ancRow, setAncRow] = useState(null)
   const [sdidtkRow, setSdidtkRow] = useState(null)
@@ -648,6 +649,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'sk-generator') {
       setSkOpen(true)
+      return
+    }
+    if (a.kind === 'scan-hukum') {
+      setScanHukumOpen(true)
       return
     }
     if (a.kind === 'pembersihan-draft') {
@@ -1342,6 +1347,13 @@ export default function ModulePage({ moduleKey, onNavigate }) {
             </div>
           </div>
         </div>
+      )}
+
+      {scanHukumOpen && (
+        <ScanHukum
+          onClose={() => setScanHukumOpen(false)}
+          onIsiForm={(nilai) => openForm(MODULES.administrasi.tabs.find((t) => t.id === 'hukum').create, null, nilai)}
+        />
       )}
 
       {skOpen && (

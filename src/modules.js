@@ -781,14 +781,34 @@ const AKSI_PEMINJAMAN_ASET = {
   tambah: { kind: 'form', label: 'Pinjamkan', icon: 'fas fa-hand-holding', title: 'Peminjaman Aset', module: 'tambahPeminjamanAset', fields: PEMINJAMAN_ASET_FIELDS, payload: (v, row) => ({ data: { aset_id: row.ID, ...v } }), submitLabel: 'Simpan' },
 }
 
+const PROGRAM_FIELDS = [
+  { key: 'nama_program', label: 'Nama Program', required: true, full: true },
+  { key: 'mitra', label: 'Mitra' },
+  { key: 'sumber_dana', label: 'Sumber Dana' },
+  { key: 'anggaran', label: 'Anggaran (Rp)', type: 'number' },
+  { key: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date' },
+  { key: 'tanggal_selesai', label: 'Tanggal Selesai', type: 'date' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Selesai', 'Ditunda', 'Dibatalkan'] },
+  { key: 'penanggung_jawab', label: 'Penanggung Jawab' },
+  { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true },
+]
 const AKSI_PROGRAM = {
+  tambah: { kind: 'form', label: 'Tambah Program', title: 'Tambah Program', module: 'tambahProgramN', fields: PROGRAM_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan Program' },
   detail: { kind: 'program', label: 'Detail', icon: 'fas fa-eye' },
 }
 
 // ---------------- Administrasi: Pengumuman & Produk Hukum ----------------
 const PENGUMUMAN_FIELDS = [
   { key: 'judul', label: 'Judul', required: true, full: true },
-  { key: 'isi', label: 'Isi Pengumuman', type: 'textarea', required: true, full: true, rows: 5 },
+  {
+    key: 'isi', label: 'Isi Pengumuman', type: 'textarea', required: true, full: true, rows: 5,
+    aiTool: {
+      label: 'Buat dengan AI', module: 'aiPengumuman', inputKey: 'isi',
+      params: (v) => ({ teksKasar: v.isi || '' }),
+      apply: (r) => ({ judul: r.judul || '', isi: r.isi || '' }),
+      summary: (r) => String(r.judul || 'Pengumuman dibuat').slice(0, 120),
+    },
+  },
   { key: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date' },
   { key: 'tanggal_selesai', label: 'Tanggal Selesai', type: 'date' },
   { key: 'prioritas', label: 'Prioritas', type: 'select', options: ['Biasa', 'Penting', 'Mendesak'] },
@@ -2559,7 +2579,7 @@ export const MODULES = {
   program: {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'programDash', { kind: 'stats' }),
-      tab('program', 'Daftar Program', 'fas fa-list', 'programList', { filters: [SEARCH], actions: [AKSI_PROGRAM.detail] }),
+      tab('program', 'Daftar Program', 'fas fa-list', 'programList', { filters: [SEARCH], actions: [AKSI_PROGRAM.detail], create: AKSI_PROGRAM.tambah }),
       tab('konvergensi', 'Konvergensi', 'fas fa-project-diagram', 'konvergensiData', { kind: 'stats' }),
       tab('kapasitas', 'Kapasitas Lembaga', 'fas fa-clipboard-check', 'kapasitasList', { kind: 'stats' }),
       { id: 'penilaian-kapasitas', label: 'Penilaian Kapasitas', icon: 'fas fa-file-circle-check', kind: 'kapasitas-form' },

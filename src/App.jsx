@@ -1098,7 +1098,7 @@ export default function App() {
               <i className="fas fa-sync-alt"></i>
             </button>
 
-            <button type="button" className="topbar-icon-btn" id="syncBtn" onClick={() => toastInfo('Data dimuat ulang dari server.', 'Sinkronisasi')} title="Sinkronkan data">
+            <button type="button" className="topbar-icon-btn" id="syncBtn" onClick={async () => { try { const r = await api.moduleWrite('sinkronData', {}); toastSuccess(r?.result?.message || 'Data disinkronkan dari spreadsheet.') } catch (e) { toastError(e.message || String(e)) } }} title="Sinkronkan data">
               <i className="fas fa-cloud-download-alt"></i>
             </button>
 

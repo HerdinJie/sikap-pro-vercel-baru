@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
-import { MODULES, MENU_CONFIG, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN } from './modules.js'
+import { MODULES, MENU_CONFIG, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN, AKSI_UNDANGAN_MASSAL } from './modules.js'
 import { muatXLSX } from './xlsx.js'
 import AiQuery from './AiQuery.jsx'
 import { confirmDialog } from './ui.jsx'
@@ -45,12 +45,16 @@ const AgendaDokumentasi = lazy(() => import('./AgendaExtras.jsx').then((m) => ({
 function defaultFilter(t) {
   const now = new Date()
   const punya = (k) => !!(t?.filters || []).some((f) => f.key === k)
-  return {
+  const out = {
     page: 1,
     limit: 25,
     ...(punya('tahun') ? { tahun: now.getFullYear() } : {}),
     ...(punya('bulan') ? { bulan: now.getMonth() + 1 } : {}),
   }
+  ;(t?.filters || []).forEach((f) => {
+    if (f.default !== undefined && out[f.key] === undefined) out[f.key] = f.default
+  })
+  return out
 }
 
 // Normalisasi bentuk respons backend (array / {data} / {table})
@@ -374,6 +378,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [anggotaRow, setAnggotaRow] = useState(null)
   const [ktpRow, setKtpRow] = useState(null)
   const [skOpen, setSkOpen] = useState(false)
+  const [bersihOpen, setBersihOpen] = useState(false)
   const [ancRow, setAncRow] = useState(null)
   const [sdidtkRow, setSdidtkRow] = useState(null)
   const [kartuRow, setKartuRow] = useState(null)
@@ -643,6 +648,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'sk-generator') {
       setSkOpen(true)
+      return
+    }
+    if (a.kind === 'pembersihan-draft') {
+      setBersihOpen(true)
       return
     }
     if (a.kind === 'anc') {
@@ -967,7 +976,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         <GisMap read={currentTab.read} simple={!!currentTab.simple} pdf={!!currentTab.pdf} />
       )}
 
-      {currentTab?.kind === 'surat-builder' && <SuratBuilder onPindahTab={(id) => { setActiveTab(id); setData(null); setError('') }} onKeArsip={() => { setActiveTab('arsip-surat'); setData(null); setError('') }} />}
+      {currentTab?.kind === 'surat-builder' && <SuratBuilder onUndangan={() => openForm(AKSI_UNDANGAN_MASSAL, null)} onKeArsip={() => { setActiveTab('arsip-surat'); setData(null); setError('') }} />}
 
       {currentTab?.kind === 'rak-editor' && <RakEditor />}
 
@@ -1306,6 +1315,20 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {sdidtkRow && <SdidtkModal row={sdidtkRow} onClose={() => setSdidtkRow(null)} />}
 
       {kartuRow && <KartuNasabah row={kartuRow} onClose={() => setKartuRow(null)} />}
+
+      {bersihOpen && (
+        <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setBersihOpen(false)}>
+          <div className="modal-dialog" style={{ maxWidth: 700 }}>
+            <div className="modal-header">
+              <h3>Pembersihan Draft Otomatis</h3>
+              <button type="button" className="modal-close" onClick={() => setBersihOpen(false)}>&times;</button>
+            </div>
+            <div className="modal-body">
+              <PembersihanDraft />
+            </div>
+          </div>
+        </div>
+      )}
 
       {skOpen && (
         <SKGenerator

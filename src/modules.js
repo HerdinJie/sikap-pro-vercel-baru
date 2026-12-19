@@ -847,7 +847,7 @@ export const AKSI_LINK_LAPORAN = {
 }
 
 // ---------------- Layanan Surat: undangan massal ----------------
-const AKSI_UNDANGAN_MASSAL = {
+export const AKSI_UNDANGAN_MASSAL = {
   kind: 'form',
   label: 'Buat Undangan Massal',
   title: 'Cetak Undangan Banyak',
@@ -2056,14 +2056,18 @@ export const MODULES = {
       { id: 'buat-surat', label: 'Buat Surat Baru', icon: 'fas fa-file-pen', kind: 'surat-builder' },
       tab('arsip-surat', 'Arsip Surat', 'fas fa-folder-open', 'surat', { selectable: true, columns: COLS.surat, actions: [{ kind: 'open', label: 'Buka PDF', icon: 'fas fa-file-pdf', url: (r) => r.LINK_FILE_PDF, show: (r) => !!r.LINK_FILE_PDF }], filters: [SEARCH, { key: 'status_mode', label: 'Status', type: 'select', options: ['', 'DRAFT', 'REVISI', 'MENUNGGU_SEKDES', 'MENUNGGU_KADES', 'SELESAI'] }] }),
       tab('draft-surat', 'Draft & Menunggu', 'fas fa-hourglass-half', 'surat', { columns: COLS.surat, fixedFilter: { status_mode: 'DRAFT' }, actions: [{ kind: 'open', label: 'Buka PDF Draft', icon: 'fas fa-file-pdf', url: (r) => r.LINK_FILE_PDF_DRAFT, show: (r) => !!r.LINK_FILE_PDF_DRAFT }, AKSI_SURAT.editDraft, AKSI_SURAT.kirim] }),
+      { id: 'pembersihan-draft', label: 'Pembersihan Draft', icon: 'fas fa-broom', kind: 'pembersihan-draft' },
       tab('antri-warga', 'Antri Surat Warga', 'fas fa-calendar-check', 'antriWarga', {
-        filters: [{ key: 'status', label: 'Status', type: 'select', options: ['', 'Menunggu', 'Selesai', 'Batal'] }],
+        stats: { module: 'antriWarga' },
+        filters: [
+          { key: 'tanggal', label: 'Tanggal', type: 'select', options: ['today', 'upcoming', 'all'], default: 'today' },
+          { key: 'status', label: 'Status', type: 'select', options: ['', 'Menunggu', 'Selesai', 'Batal'] },
+        ],
         actions: [
           { kind: 'module', label: 'Tandai Selesai', icon: 'fas fa-check', module: 'setStatusAntri', confirm: 'Tandai antrian ini selesai?', payload: (r) => ({ id: r.ID, status: 'Selesai' }), show: (r) => String(r.STATUS || '') === 'Menunggu' },
           { kind: 'module', label: 'Batalkan', icon: 'fas fa-times', module: 'setStatusAntri', confirm: 'Batalkan antrian ini?', payload: (r) => ({ id: r.ID, status: 'Batal' }), show: (r) => String(r.STATUS || '') === 'Menunggu' },
         ],
       }),
-      { id: 'undangan-massal', label: 'Undangan Massal', icon: 'fas fa-envelopes-bulk', kind: 'static', create: AKSI_UNDANGAN_MASSAL, content: [['Cetak Undangan Banyak', 'Isi data acara sekali, tambahkan daftar penerima, sistem membuat PDF undangan untuk semua penerima dengan nomor surat yang sama. Hasil tersimpan di Arsip Surat.']] },
       tab('counter-surat', 'Counter Surat', 'fas fa-list-ol', 'suratCounter', { create: AKSI_COUNTER_SURAT.tambah }),
       tab('approval', 'Approval', 'fas fa-clipboard-check', 'surat', {
         columns: COLS.surat,
@@ -2657,10 +2661,10 @@ export const MODULES = {
 // ============================================================
 export const TAB_GROUPS = {
   surat: [
-    ['Buat Surat', ['buat-surat', 'undangan-massal']],
+    ['Buat Surat', ['buat-surat']],
     ['Pengaturan Surat', ['counter-surat']],
     ['Arsip Surat', ['arsip-surat']],
-    ['Draft & Menunggu', ['draft-surat']],
+    ['Draft & Menunggu', ['draft-surat', 'pembersihan-draft']],
     ['Approval', ['approval']],
     ['Antri Warga', ['antri-warga']],
   ],

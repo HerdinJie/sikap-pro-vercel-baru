@@ -40,7 +40,7 @@ function Stepper({ step }) {
   )
 }
 
-export default function SuratBuilder({ editRow, onDone, onPindahTab, onKeArsip }) {
+export default function SuratBuilder({ editRow, onDone, onUndangan, onKeArsip }) {
   const [step, setStep] = useState(1)
   const [kategori, setKategori] = useState('')
   const [templates, setTemplates] = useState([])
@@ -327,7 +327,7 @@ export default function SuratBuilder({ editRow, onDone, onPindahTab, onKeArsip }
                   Isi data acara sekali, tambah daftar penerima, PDF dibuat untuk semua penerima dengan nomor surat yang sama.
                 </div>
               </div>
-              <button className="btn btn-primary" type="button" onClick={() => onPindahTab && onPindahTab('undangan-massal')}>
+              <button className="btn btn-primary" type="button" onClick={() => onUndangan && onUndangan()}>
                 <i className="fas fa-plus"></i> Buat Undangan Massal
               </button>
             </div>

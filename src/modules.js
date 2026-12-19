@@ -1638,6 +1638,49 @@ const AKSI_PINJAM_ASET = {
   tambah: { kind: 'form', label: 'Tambah Peminjaman', title: 'Peminjaman / Sewa Aset Warga', module: 'tambahPinjamAsetWarga', fields: PINJAM_ASET_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
 }
 
+// ---------------- Katalog produk: edit + foto ----------------
+const parseFotoKatalog = (v) => {
+  if (Array.isArray(v)) return v
+  try {
+    const a = JSON.parse(v || '[]')
+    if (Array.isArray(a)) return a
+  } catch (_e) { /* bukan JSON */ }
+  return String(v || '').split(',').map((x) => x.trim()).filter(Boolean)
+}
+const KATALOG_EDIT_FIELDS = [
+  { key: 'nama_produk', label: 'Nama Produk', required: true },
+  { key: 'kategori', label: 'Kategori' },
+  { key: 'harga', label: 'Harga Jual (Rp)', type: 'number' },
+  { key: 'harga_modal', label: 'Harga Modal (Rp)', type: 'number' },
+  { key: 'stok', label: 'Stok', type: 'number' },
+  { key: 'stok_minimum', label: 'Stok Minimum', type: 'number' },
+  { key: 'satuan', label: 'Satuan' },
+  { key: 'nama_pemilik', label: 'Nama Pemilik' },
+  { key: 'kontak_wa', label: 'Kontak WA' },
+  { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif', 'Habis'] },
+  { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true },
+  { key: 'foto_upload', label: 'Tambah Foto Produk', type: 'upload', uploadModule: 'uploadFotoKatalog', accept: 'image/*', full: true },
+]
+const AKSI_KATALOG_EDIT = {
+  edit: {
+    kind: 'form', label: 'Edit Produk', icon: 'fas fa-edit', title: 'Edit Produk Katalog',
+    module: 'editKatalog', fields: KATALOG_EDIT_FIELDS, submitLabel: 'Update Produk',
+    fromRow: (row, f) => row[f.key.toUpperCase()] ?? row[f.key] ?? '',
+    payload: (v, row) => {
+      const fotoLama = parseFotoKatalog(row.FOTO_URL_ARRAY)
+      return {
+        id: row.ID,
+        data: {
+          nama_produk: v.nama_produk, kategori: v.kategori, harga: v.harga, harga_modal: v.harga_modal,
+          stok: v.stok, stok_minimum: v.stok_minimum, satuan: v.satuan, nama_pemilik: v.nama_pemilik,
+          kontak_wa: v.kontak_wa, deskripsi: v.deskripsi, status: v.status,
+          foto_url_array: v.foto_upload ? [v.foto_upload, ...fotoLama] : fotoLama,
+        },
+      }
+    },
+  },
+}
+
 // ---------------- Bank Sampah: kas, penjualan, penjemputan ----------------
 const KAS_SAMPAH_FIELDS = [
   { key: 'tanggal', label: 'Tanggal', type: 'date', required: true },
@@ -2322,6 +2365,7 @@ export const MODULES = {
       tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalog', {
         filters: [SEARCH],
         actions: [
+          AKSI_KATALOG_EDIT.edit,
           { kind: 'detail', label: 'Saran Harga AI', icon: 'fas fa-tags', title: 'Saran Harga AI', reads: [{ module: 'saranHargaProduk', label: 'Saran Harga', mode: 'kv', filter: (row) => ({ id: row.ID }) }] },
           { kind: 'module', label: 'Tampil/Sembunyikan', icon: 'fas fa-eye', module: 'toggleKatalog', confirm: 'Ubah status tampil produk ini?', payload: (r) => ({ id: r.ID }), show: (r) => String(r.STATUS || '') !== 'Dihapus' },
           { kind: 'module', label: 'Hapus Produk', icon: 'fas fa-trash', module: 'hapusKatalog', confirm: 'Pindahkan produk ini ke sampah?', payload: (r) => ({ id: r.ID }), show: (r) => String(r.STATUS || '') !== 'Dihapus' },

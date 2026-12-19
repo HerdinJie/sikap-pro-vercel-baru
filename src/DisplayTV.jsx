@@ -49,15 +49,8 @@ export default function DisplayTV() {
     if (sig === lastSig.current) return
     lastSig.current = sig
     if (mute) return
-    try {
-      const teks = `Nomor antrian ${teksNomor(current.NOMOR || current.nomor)}, silakan menuju loket ${current.LOKET || current.loket || ''}`
-      const u = new SpeechSynthesisUtterance(teks)
-      u.lang = 'id-ID'
-      window.speechSynthesis.cancel()
-      window.speechSynthesis.speak(u)
-    } catch (_e) {
-      /* TTS opsional */
-    }
+    const teks = `Nomor antrian ${teksNomor(current.NOMOR || current.nomor)}, silakan menuju loket ${current.LOKET || current.loket || ''}`
+    suarakan(teks)
   }, [current, mute])
 
   function toggleMute() {
@@ -66,6 +59,31 @@ export default function DisplayTV() {
       localStorage.setItem('sikap_display_muted', n ? '1' : '0')
       return n
     })
+  }
+
+  async function suarakan(teks) {
+    // Utamakan TTS server (VoiceRSS) agar suara seragam; fallback ke suara browser.
+    try {
+      const res = await api.publicRead('ttsAudio', { teks })
+      const r = res.result || {}
+      const b64 = r.base64 || r.data
+      const mime = r.mimeType || r.mime || 'audio/mpeg'
+      if (b64) {
+        const audio = new Audio(`data:${mime};base64,${b64}`)
+        await audio.play()
+        return
+      }
+    } catch (_e) {
+      /* lanjut ke fallback */
+    }
+    try {
+      const u = new SpeechSynthesisUtterance(teks)
+      u.lang = 'id-ID'
+      window.speechSynthesis.cancel()
+      window.speechSynthesis.speak(u)
+    } catch (_e2) {
+      /* TTS opsional */
+    }
   }
 
   const event = d?.event || {}

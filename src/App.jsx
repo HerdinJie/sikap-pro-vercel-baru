@@ -137,7 +137,7 @@ function Dashboard({ startup, goTo }) {
   const sapaan = jamAngka >= 5 && jamAngka < 11 ? 'Selamat pagi' : jamAngka >= 11 && jamAngka < 15 ? 'Selamat siang' : jamAngka >= 15 && jamAngka < 18 ? 'Selamat sore' : 'Selamat malam'
   const subSapaan = jamAngka >= 5 && jamAngka < 15 ? 'Semoga hari ini produktif dan menyenangkan' : jamAngka >= 15 && jamAngka < 18 ? 'Terima kasih atas kerja keras hari ini' : 'Selamat beristirahat, besok pasti lebih baik'
 
-  const trenData = tren || startup?.dashboard?.trend || null
+  const trenData = (tren && (tren.data || tren)) || startup?.dashboard?.trend || null
 
   const cards = [
     ['Total Penduduk', stats.totalPenduduk, 'penduduk'],

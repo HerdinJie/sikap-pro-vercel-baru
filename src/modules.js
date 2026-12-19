@@ -2122,8 +2122,29 @@ export const MODULES = {
     tabs: [
       tab('daftar', 'Semua Pengaduan', 'fas fa-comment-dots', 'pengaduan', {
         columns: COLS.pengaduan,
-        filters: [SEARCH, { key: 'status', label: 'Status', type: 'select', options: ['', 'Baru', 'Diproses', 'Selesai'] }],
-        actions: [buatAksiDetail('pengaduanById', 'Pengaduan'), AKSI_PENGADUAN.edit, AKSI_PENGADUAN.hapus],
+        filters: [
+          SEARCH,
+          { key: 'status', label: 'Status', type: 'select', options: ['', 'Baru', 'Diproses', 'Selesai', 'Ditolak'] },
+          { key: 'jenis', label: 'Jenis', type: 'select', options: ['', 'Infrastruktur', 'Kependudukan', 'Sosial', 'Ekonomi', 'Lingkungan', 'Lainnya'] },
+        ],
+        actions: [
+          buatAksiDetail('pengaduanById', 'Pengaduan'),
+          {
+            kind: 'form', label: 'Tandai Selesai', icon: 'fas fa-check-circle', title: 'Tandai Pengaduan Selesai',
+            module: 'editPengaduan', submitLabel: 'Simpan & Selesai',
+            fields: [{ key: 'respon_admin', label: 'Respon / Catatan Penyelesaian', type: 'textarea', full: true, required: true }],
+            payload: (v, row) => ({ id: row.ID, data: { status: 'Selesai', respon_admin: v.respon_admin } }),
+            show: (r) => !['Selesai', 'Ditolak'].includes(String(r.STATUS || '')),
+          },
+          {
+            kind: 'form', label: 'Tolak', icon: 'fas fa-times-circle', title: 'Tolak Pengaduan',
+            module: 'editPengaduan', submitLabel: 'Tolak Pengaduan',
+            fields: [{ key: 'respon_admin', label: 'Alasan Penolakan', type: 'textarea', full: true, required: true }],
+            payload: (v, row) => ({ id: row.ID, data: { status: 'Ditolak', respon_admin: v.respon_admin } }),
+            show: (r) => !['Selesai', 'Ditolak'].includes(String(r.STATUS || '')),
+          },
+          AKSI_PENGADUAN.edit, AKSI_PENGADUAN.hapus,
+        ],
         create: AKSI_PENGADUAN.tambah,
       }),
     ],

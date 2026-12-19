@@ -2498,7 +2498,14 @@ export const MODULES = {
   // ---------------- Aset Desa ----------------
   aset_desa: {
     tabs: [
-      tab('data', 'Data Aset', 'fas fa-building', 'aset', { filters: [SEARCH], actions: [AKSI_ASET_DESA.detail, AKSI_ASET_DESA.edit, { kind: 'qr', label: 'QR Verifikasi', icon: 'fas fa-qrcode', title: 'QR Aset Desa', url: (row) => `${window.location.origin}${window.location.pathname}#/verify-aset-desa?id=${encodeURIComponent(row.ID)}` }, AKSI_MAINTENANCE_ASET.tambah, AKSI_PEMINJAMAN_ASET.tambah, AKSI_ASET_DESA.hapus], create: AKSI_ASET_DESA.tambah }),
+      tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'asetDesaStats', { kind: 'stats' }),
+      tab('data', 'Data Aset', 'fas fa-building', 'aset', {
+        filters: [
+          SEARCH,
+          { key: 'kategori', label: 'Kategori', type: 'select', options: ['', 'Tanah', 'Bangunan', 'Kendaraan', 'Peralatan', 'Lainnya'] },
+          { key: 'kondisi', label: 'Kondisi', type: 'select', options: ['', 'Baik', 'Rusak Ringan', 'Rusak Berat'] },
+          { key: 'status_aset', label: 'Status', type: 'select', options: ['', 'Aktif', 'Dipinjam', 'Rusak', 'Dihapuskan'] },
+        ], actions: [AKSI_ASET_DESA.detail, AKSI_ASET_DESA.edit, { kind: 'qr', label: 'QR Verifikasi', icon: 'fas fa-qrcode', title: 'QR Aset Desa', url: (row) => `${window.location.origin}${window.location.pathname}#/verify-aset-desa?id=${encodeURIComponent(row.ID)}` }, AKSI_MAINTENANCE_ASET.tambah, AKSI_PEMINJAMAN_ASET.tambah, AKSI_ASET_DESA.hapus], create: AKSI_ASET_DESA.tambah }),
       { id: 'batas-wilayah', label: 'Batas Wilayah', icon: 'fas fa-draw-polygon', kind: 'peta-batas' },
       tab('mutasi', 'Log Mutasi', 'fas fa-exchange-alt', 'asetMutasi', { filters: [SEARCH], actions: [AKSI_MUTASI_ASET.hapus], create: AKSI_MUTASI_ASET.tambah }),
       tab('disposal', 'Penghapusan', 'fas fa-trash-alt', 'asetDisposal', { filters: [SEARCH], actions: [AKSI_DISPOSAL_ASET.hapus], create: AKSI_DISPOSAL_ASET.tambah }),
@@ -2777,6 +2784,7 @@ export const TAB_GROUPS = {
     ['Peminjaman', ['peminjaman']],
   ],
   aset_desa: [
+    ['Ringkasan', ['ringkasan']],
     ['Data Aset', ['data']],
     ['Peta Aset', ['peta', 'batas-wilayah']],
     ['Log Mutasi', ['mutasi']],

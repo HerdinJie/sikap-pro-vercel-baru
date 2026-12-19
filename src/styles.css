@@ -1873,3 +1873,52 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 
 .card { padding: 14px; }
 h3 { font-size: 1rem; margin-bottom: 8px; }
+
+/* ---- Dashboard hero & judul seksi ---- */
+.dash-hero {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 20px 22px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, var(--bg-sidebar), var(--bg-sidebar-hover));
+  color: #fff;
+  margin-bottom: var(--s-md);
+  box-shadow: var(--sh-md);
+  position: relative;
+  overflow: hidden;
+}
+.dash-hero::after {
+  content: '';
+  position: absolute; right: -40px; top: -40px;
+  width: 190px; height: 190px; border-radius: 50%;
+  background: rgba(201, 162, 39, 0.16);
+}
+.dash-hero-sapaan { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; }
+.dash-hero-sub { color: rgba(255,255,255,0.72); font-size: 0.82rem; margin-top: 2px; }
+.dash-hero-clock {
+  background: rgba(201, 162, 39, 0.14);
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  color: #E8C547;
+  padding: 8px 14px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  z-index: 1;
+  white-space: nowrap;
+}
+.dash-hero-badge { display: flex; gap: 8px; z-index: 1; }
+.dash-hero .badge { background: rgba(255,255,255,0.14); color: #fff; }
+.section-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.95rem; font-weight: 800;
+  color: var(--text-primary);
+  margin: 18px 0 10px;
+}
+.section-title i { color: var(--accent); }
+.meta-tren {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.68rem; font-weight: 700;
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+.meta-tren.naik { color: var(--success); }
+.meta-tren.turun { color: var(--danger); }

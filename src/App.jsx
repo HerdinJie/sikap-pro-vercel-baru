@@ -123,25 +123,39 @@ function Dashboard({ startup, goTo }) {
     }
   }, [])
 
+  const [jam, setJam] = useState(() => new Date())
+  useEffect(() => {
+    const t = setInterval(() => setJam(new Date()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  const tglWita = jam.toLocaleDateString('id-ID', { timeZone: 'Asia/Makassar', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const jamWita = jam.toLocaleTimeString('id-ID', { timeZone: 'Asia/Makassar', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  const jamAngka = Number(jam.toLocaleString('en-GB', { timeZone: 'Asia/Makassar', hour: '2-digit', hour12: false }))
+  const sapaan = jamAngka >= 5 && jamAngka < 11 ? 'Selamat pagi' : jamAngka >= 11 && jamAngka < 15 ? 'Selamat siang' : jamAngka >= 15 && jamAngka < 18 ? 'Selamat sore' : 'Selamat malam'
+  const subSapaan = jamAngka >= 5 && jamAngka < 15 ? 'Semoga hari ini produktif dan menyenangkan' : jamAngka >= 15 && jamAngka < 18 ? 'Terima kasih atas kerja keras hari ini' : 'Selamat beristirahat, besok pasti lebih baik'
+
   const cards = [
-    ['Total Penduduk', stats.totalPenduduk],
-    ['Total KK', stats.totalKK],
+    ['Total Penduduk', stats.totalPenduduk, 'penduduk'],
+    ['Total KK', stats.totalKK, 'kk'],
     ['Laki-laki', stats.laki],
     ['Perempuan', stats.perempuan],
-    ['Surat Bulan Ini', dashboard?.surat_bulan_ini],
+    ['Surat Bulan Ini', dashboard?.surat_bulan_ini, 'surat'],
     ['Pengaduan', badges.pengaduan],
   ]
 
   return (
     <div className="dashboard animate-fade">
-      <div className="page-head">
-        <div>
-          <h2>Selamat datang, {user.nama || user.username}</h2>
-          <p className="muted">Ringkasan eksekutif data kampung · {startup?.settings?.NAMA_DESA || 'Pegat Batumbuk'}</p>
+      <div className="dash-hero">
+        <div className="dash-hero-left">
+          <div className="dash-hero-sapaan">{sapaan}, {user.nama || user.username}</div>
+          <div className="dash-hero-sub">{subSapaan}</div>
         </div>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span className="badge">Role: {user.role_label || user.role}</span>
-          <span className="badge topbadge">v{startup?.version || startup?.settings?.VERSI_APLIKASI || '3.35.0'}</span>
+        <div className="dash-hero-clock">
+          <i className="fas fa-clock"></i> {tglWita} · {jamWita} WITA
+        </div>
+        <div className="dash-hero-badge">
+          <span className="badge">{user.role_label || user.role}</span>
+          <span className="badge">v{startup?.version || startup?.settings?.VERSI_APLIKASI || '3.35.0'}</span>
         </div>
       </div>
 
@@ -169,13 +183,23 @@ function Dashboard({ startup, goTo }) {
       </div>
       )}
 
+      <div className="section-title"><i className="fas fa-chart-simple"></i> Ringkasan Data</div>
       <div className="stat-grid">
-        {cards.map(([label, value]) => (
-          <div className="card stat-card" key={label}>
-            <span className="muted">{label}</span>
-            <strong>{value == null ? '—' : Number(value).toLocaleString('id-ID')}</strong>
-          </div>
-        ))}
+        {cards.map(([label, value, trKey]) => {
+          const t = trKey && tren ? tren[trKey] : null
+          return (
+            <div className="card stat-card" key={label}>
+              <span className="muted">{label}</span>
+              <strong>{value == null ? '—' : Number(value).toLocaleString('id-ID')}</strong>
+              {t && (
+                <span className={`meta-tren ${t.arah || 'baru'}`}>
+                  <i className={`fas ${t.arah === 'naik' ? 'fa-arrow-up' : t.arah === 'turun' ? 'fa-arrow-down' : 'fa-minus'}`}></i>
+                  {t.arah === 'baru' ? 'baru' : `${Number(t.delta) > 0 ? '+' : ''}${Number(t.delta) || 0}${t.persen ? ` (${t.persen}%)` : ''} vs bulan lalu`}
+                </span>
+              )}
+            </div>
+          )
+        })}
       </div>
 
       <div className="two-col">
@@ -227,6 +251,7 @@ function Dashboard({ startup, goTo }) {
         </div>
       )}
 
+      <div className="section-title"><i className="fas fa-th-large"></i> Sektor Kampung</div>
       {sektor && (
         <div className="stat-grid" style={{ marginTop: 'var(--s-md)' }}>
           {[
@@ -261,6 +286,7 @@ function Dashboard({ startup, goTo }) {
         </div>
       )}
 
+      <div className="section-title"><i className="fas fa-chart-pie"></i> Visualisasi Data</div>
       <div className="chart-grid">
         <BarCard data={stats.umur} title="Distribusi Penduduk Berdasarkan Umur" />
         <BarCard data={stats.rt} title="Distribusi Penduduk Berdasarkan RT" />
@@ -268,6 +294,7 @@ function Dashboard({ startup, goTo }) {
         <BarCard data={stats.pekerjaan} title="Pekerjaan Teratas" limit={6} horizontal />
       </div>
 
+      <div className="section-title"><i className="fas fa-bolt"></i> Aksi Cepat</div>
       <div className="two-col">
         <div className="card">
           <h3><i className="fas fa-bolt"></i> Akses Cepat Modul Utama</h3>
@@ -590,7 +617,11 @@ export default function App() {
   const [active, setActive] = useState('dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarMini, setSidebarMini] = useState(() => localStorage.getItem('sidak-sidebar') === 'mini')
-  const [themeDark, setThemeDark] = useState(() => localStorage.getItem('sidak-theme') === 'dark')
+  const [themeDark, setThemeDark] = useState(() => {
+    const saved = localStorage.getItem('sidak-theme')
+    if (saved) return saved === 'dark'
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  })
   const [fontSize, setFontSize] = useState(() => localStorage.getItem('sidak-fontsize') || 'normal')
   const [contrastHigh, setContrastHigh] = useState(() => localStorage.getItem('sidak-contrast') === 'high')
   const [displayPanelOpen, setDisplayPanelOpen] = useState(false)
@@ -640,6 +671,13 @@ export default function App() {
       localStorage.setItem('sidak-contrast', 'normal')
     }
   }, [contrastHigh])
+
+  // Ikuti tema warna yang disimpan server, kecuali pengguna sudah memilih manual.
+  useEffect(() => {
+    if (localStorage.getItem('sidak-app-color-pick')) return
+    const warna = String(startup?.settings?.APP_THEME_COLOR || '').toLowerCase()
+    if (['blue', 'green', 'red', 'purple'].includes(warna)) setAppColor(warna)
+  }, [startup])
 
   useEffect(() => {
     if (sidebarMini) localStorage.setItem('sidak-sidebar', 'mini')
@@ -907,7 +945,7 @@ export default function App() {
                   className={`theme-swatch ${c} ${appColor === c ? 'active' : ''}`}
                   title={label}
                   aria-label={label}
-                  onClick={() => setAppColor(c)}
+                  onClick={() => { localStorage.setItem('sidak-app-color-pick', c); setAppColor(c) }}
                 />
               ))}
             </div>

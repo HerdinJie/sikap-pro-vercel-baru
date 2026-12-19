@@ -158,10 +158,6 @@ function Dashboard({ startup, goTo }) {
         <div className="dash-hero-clock">
           <i className="fas fa-clock"></i> {tglWita} · {jamWita} WITA
         </div>
-        <div className="dash-hero-badge">
-          <span className="badge">{user.role_label || user.role}</span>
-          <span className="badge">v{startup?.version || startup?.settings?.VERSI_APLIKASI || '3.35.0'}</span>
-        </div>
       </div>
 
       {!ringkasanUnavailable && (
@@ -254,7 +250,7 @@ function Dashboard({ startup, goTo }) {
       </div>
 
       {trenData && (
-        <div className="card" style={{ marginBottom: 'var(--s-md)' }}>
+        <div className="card" style={{ margin: 'var(--s-md) 0' }}>
           <h3 style={{ fontSize: '0.9rem' }}><i className="fas fa-arrow-trend-up"></i> Tren Bulan Ini</h3>
           <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: '0.84rem' }}>
             {[['Penduduk', 'penduduk'], ['Kartu Keluarga', 'kk'], ['Surat', 'surat']].map(([label, key]) => {

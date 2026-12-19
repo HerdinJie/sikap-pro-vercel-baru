@@ -2540,6 +2540,7 @@ export const MODULES = {
   pembangunan: {
     tabs: [
       tab('data', 'Data Pembangunan', 'fas fa-hard-hat', 'pembangunan', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_PEMBANGUNAN.edit, AKSI_PEMBANGUNAN.hapus], create: AKSI_PEMBANGUNAN.tambah, aiPanels: [{ module: 'pembangunanAI', label: 'AI Insight Proyek' }] }),
+      { id: 'laporan', label: 'Laporan', icon: 'fas fa-chart-pie', kind: 'pembangunan-laporan' },
     ],
   },
 

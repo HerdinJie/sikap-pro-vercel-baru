@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from './api.js'
-import { toastError, toastSuccess } from './ui.jsx'
+import {toastError, toastSuccess, useModalEsc } from './ui.jsx'
 
 const HEADER_MAP = {
   nama: 'Nama Lengkap/Panggilan',
@@ -21,6 +21,7 @@ const normJK = (v) => {
 }
 
 export default function ScanKtp({ row, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [berkas, setBerkas] = useState(null) // { base64, mime, name, dataUrl }
   const [ocr, setOcr] = useState(null)
   const [busy, setBusy] = useState('')

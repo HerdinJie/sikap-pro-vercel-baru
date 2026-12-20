@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from './api.js'
-import { toastError, toastSuccess, confirmDialog } from './ui.jsx'
+import {toastError, toastSuccess, confirmDialog, useModalEsc } from './ui.jsx'
 
 const fotoUrl = (id, w) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w || 400}`
 const daftarFoto = (v) =>
@@ -10,6 +10,7 @@ const daftarFoto = (v) =>
     .filter((x) => /^[A-Za-z0-9_-]{10,}$/.test(x))
 
 export default function FotoAgenda({ row, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [fotos, setFotos] = useState(() => daftarFoto(row.FOTO_DOKUMENTASI))
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')

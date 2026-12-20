@@ -1,4 +1,6 @@
+import { useModalEsc } from './ui.jsx'
 export default function PreviewHtml({ judul, html, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   return (
     <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal-dialog" style={{ maxWidth: 1000, height: '92vh' }}>

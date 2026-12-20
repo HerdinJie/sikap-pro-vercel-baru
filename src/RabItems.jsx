@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import FormModal from './FormModal.jsx'
-import { confirmDialog, toastError, toastSuccess } from './ui.jsx'
+import {confirmDialog, toastError, toastSuccess, useModalEsc } from './ui.jsx'
 
 const ITEM_FIELDS = [
   { key: 'kode_rekening', label: 'Kode Rekening' },
@@ -17,6 +17,7 @@ const ITEM_FIELDS = [
 const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID')
 
 export default function RabItems({ row, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [items, setItems] = useState([])
   const [realisasi, setRealisasi] = useState(null)
   const [loading, setLoading] = useState(true)

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 const toastSubs = new Set()
 const confirmSubs = new Set()
 const promptSubs = new Set()
+const escStack = []
 
 export function toast(message, type = 'info', title = '') {
   const item = { id: Math.random().toString(36).slice(2), message, type, title }
@@ -37,6 +38,19 @@ export function confirmDialog(opts = {}) {
     }
     confirmSubs.forEach((fn) => fn(payload))
   })
+}
+
+// Daftarkan modal ke tumpukan Esc: modal teratas yang ditutup lebih dulu.
+export function useModalEsc(onClose) {
+  useEffect(() => {
+    if (typeof onClose !== 'function') return undefined
+    const item = { onClose }
+    escStack.push(item)
+    return () => {
+      const i = escStack.indexOf(item)
+      if (i !== -1) escStack.splice(i, 1)
+    }
+  }, [onClose])
 }
 
 export function promptDialog(opts = {}) {
@@ -77,6 +91,19 @@ export function UiHost() {
   const [confirm, setConfirm] = useState(null)
   const [prompt, setPrompt] = useState(null)
   const [promptVal, setPromptVal] = useState('')
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      const top = escStack[escStack.length - 1]
+      if (top) {
+        e.preventDefault()
+        top.onClose()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     const onToast = (t) => {

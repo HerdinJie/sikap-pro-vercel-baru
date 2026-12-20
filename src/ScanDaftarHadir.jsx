@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { api } from './api.js'
+import { useModalEsc } from './ui.jsx'
 
 const norm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim()
 
 export default function ScanDaftarHadir({ programId, onClose, onDone }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [nama, setNama] = useState('')
   const [baris, setBaris] = useState([])
   const [pilih, setPilih] = useState({})

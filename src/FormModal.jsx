@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from './api.js'
+import { useModalEsc } from './ui.jsx'
 
 
 function bacaFileDataUrl(file) {
@@ -21,6 +22,7 @@ export default function FormModal({
   onSubmit,
   onClose,
 }) {
+  useModalEsc(onClose)
   const [values, setValues] = useState(() => {
     const v = {}
     fields.forEach((f) => {

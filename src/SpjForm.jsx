@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import { useModalEsc } from './ui.jsx'
 
 const JENIS_DOK = [
   'SPTB (Surat Pernyataan Tanggung Jawab Belanja)',
@@ -21,6 +22,7 @@ let rowSeq = 0
 const barisBaru = (init = {}) => ({ key: ++rowSeq, jenis: init.jenis || JENIS_DOK[0], url: init.url || '', ket: init.ket || '', status: init.url ? 'ok' : '' })
 
 export default function SpjForm({ row, onClose, onSaved }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [tanggal, setTanggal] = useState(new Date().toISOString().slice(0, 10))
   const [nominal, setNominal] = useState(String(row?.NILAI_BAYAR || row?.NOMINAL || ''))
   const [rows, setRows] = useState([barisBaru()])

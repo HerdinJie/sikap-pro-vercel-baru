@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { muatQRCode } from './qr.js'
+import { useModalEsc } from './ui.jsx'
 
 const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID')
 const maskNik = (v) => {
@@ -8,6 +9,7 @@ const maskNik = (v) => {
 }
 
 export default function KartuNasabah({ row, kampung, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const qrRef = useRef(null)
 
   useEffect(() => {

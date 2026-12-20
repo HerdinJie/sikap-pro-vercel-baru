@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import FormModal from './FormModal.jsx'
 import ScanDaftarHadir from './ScanDaftarHadir.jsx'
-import { confirmDialog } from './ui.jsx'
+import {confirmDialog, useModalEsc } from './ui.jsx'
 
 const asArray = (r) => (Array.isArray(r) ? r : Array.isArray(r?.data) ? r.data : [])
 const fmt = (v) => (v === null || v === undefined || v === '' ? '—' : String(v))
@@ -165,6 +165,7 @@ const HAPUS = {
 }
 
 export default function ProgramDetail({ program, onClose, onChanged }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const id = program?.ID || program?.id || ''
   const [detail, setDetail] = useState(null)
   const [lists, setLists] = useState({ indikator: [], kegiatan: [], penerima: [] })

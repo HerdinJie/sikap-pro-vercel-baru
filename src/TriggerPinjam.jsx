@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import { useModalEsc } from './ui.jsx'
 
 export default function TriggerPinjam({ onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [status, setStatus] = useState(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)

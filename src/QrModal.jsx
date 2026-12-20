@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { muatQRCode } from './qr.js'
+import { useModalEsc } from './ui.jsx'
 
 export default function QrModal({ title, url, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const ref = useRef(null)
 
   useEffect(() => {

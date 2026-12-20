@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from './api.js'
+import { useModalEsc } from './ui.jsx'
 
 const BAGIAN = [
   ['hasil', 'Hasil Kegiatan'],
@@ -9,6 +10,7 @@ const BAGIAN = [
 ]
 
 export default function DrafLaporanAI({ row, onIsiForm, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [catatan, setCatatan] = useState('')
   const [hasil, setHasil] = useState(null)
   const [busy, setBusy] = useState(false)

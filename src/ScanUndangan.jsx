@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from './api.js'
+import { useModalEsc } from './ui.jsx'
 
 const TAMPIL = [
   ['no_surat', 'Nomor Surat'],
@@ -14,6 +15,7 @@ const TAMPIL = [
 ]
 
 export default function ScanUndangan({ onIsiForm, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [nama, setNama] = useState('')
   const [hasil, setHasil] = useState(null)
   const [busy, setBusy] = useState(false)

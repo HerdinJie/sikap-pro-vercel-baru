@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import { useModalEsc } from './ui.jsx'
 
 export default function OtpAction({ title, aksi, contextId, onVerified, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [otpId, setOtpId] = useState('')
   const [kode, setKode] = useState('')
   const [fallback, setFallback] = useState('')

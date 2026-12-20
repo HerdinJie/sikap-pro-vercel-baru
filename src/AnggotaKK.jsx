@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
-import { confirmDialog, toastError, toastSuccess } from './ui.jsx'
+import {confirmDialog, toastError, toastSuccess, useModalEsc } from './ui.jsx'
 
 const KEDUDUKAN = ['Kepala Keluarga', 'Istri', 'Anak', 'Menantu', 'Cucu', 'Orang Tua', 'Famili Lain', 'Lainnya']
 
 export default function AnggotaKK({ row, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const nomorKK = row.NOMOR_KK || row.nomor_kk || ''
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from './api.js'
+import { useModalEsc } from './ui.jsx'
 
 const FIELD = [
   ['no_surat', 'Nomor Surat'],
@@ -11,6 +12,7 @@ const FIELD = [
 ]
 
 export default function ScanSurat({ onIsiForm, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [data, setData] = useState(null)
   const [nama, setNama] = useState('')
   const [busy, setBusy] = useState(false)

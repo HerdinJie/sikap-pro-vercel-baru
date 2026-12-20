@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import FormModal from './FormModal.jsx'
-import { confirmDialog, toastError, toastSuccess } from './ui.jsx'
+import {confirmDialog, toastError, toastSuccess, useModalEsc } from './ui.jsx'
 
 const FIELDS = [
   { key: 'tanggal', label: 'Tanggal Skrining', type: 'date', required: true },
@@ -18,6 +18,7 @@ const FIELDS = [
 const tgl = (s) => String(s || '').replace('T', ' ').slice(0, 16)
 
 export default function SdidtkModal({ row, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [list, setList] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')

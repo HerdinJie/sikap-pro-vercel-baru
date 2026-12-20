@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Chart as ChartJS, LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Legend } from 'chart.js'
 import { Line } from 'react-chartjs-2'
 import { api } from './api.js'
+import { useModalEsc } from './ui.jsx'
 
 ChartJS.register(LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Legend)
 
@@ -16,6 +17,7 @@ const opsi = (label) => ({
 })
 
 export default function GrafikTumbuh({ row, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')

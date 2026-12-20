@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from './api.js'
+import { useModalEsc } from './ui.jsx'
 
 const LABEL = {
   nama_kelompok: 'Nama Kelompok', ketua: 'Ketua', nama_ketua: 'Nama Ketua', nik_ketua: 'NIK Ketua',
@@ -8,6 +9,7 @@ const LABEL = {
 }
 
 export default function ScanSK({ judul, modul, create, peta, onIsiForm, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [nama, setNama] = useState('')
   const [hasil, setHasil] = useState(null)
   const [busy, setBusy] = useState(false)

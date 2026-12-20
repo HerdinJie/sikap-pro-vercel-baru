@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import { useModalEsc } from './ui.jsx'
 
 const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID')
 
 export default function BukuTabungan({ row, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [mulai, setMulai] = useState('')
   const [akhir, setAkhir] = useState('')
   const [data, setData] = useState(null)

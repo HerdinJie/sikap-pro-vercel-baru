@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from './api.js'
-import { toastError, toastSuccess } from './ui.jsx'
+import {toastError, toastSuccess, useModalEsc } from './ui.jsx'
 
 const JENIS = ['SK Kepala Kampung', 'Perkam', 'Perkakam', 'SK Pengangkatan', 'SK Penetapan', 'SK Lainnya']
 
@@ -29,6 +29,7 @@ function parseSK(teks) {
 }
 
 export default function SKGenerator({ onIsiForm, onClose }) {
+  useModalEsc(typeof onClose === 'function' ? onClose : undefined)
   const [jenis, setJenis] = useState(JENIS[0])
   const [detail, setDetail] = useState('')
   const [busy, setBusy] = useState(false)

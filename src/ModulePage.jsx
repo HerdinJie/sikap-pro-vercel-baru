@@ -1187,7 +1187,15 @@ export default function ModulePage({ moduleKey, onNavigate }) {
             </div>
           )}
 
-          {error && <div className="alert-box err"><i className="fas fa-triangle-exclamation"></i> {error}</div>}
+          {error && (
+            <div className="alert-box err" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <i className="fas fa-triangle-exclamation"></i>
+              <span style={{ flex: 1 }}>{error}</span>
+              <button className="btn btn-ghost" type="button" style={{ padding: '2px 10px', minHeight: 28, fontSize: '0.75rem' }} onClick={() => setReloadKey((k) => k + 1)}>
+                <i className="fas fa-sync-alt"></i> Coba lagi
+              </button>
+            </div>
+          )}
           {notice && (
             <div className={`alert-box ${notice.type === 'ok' ? 'info' : 'err'}`}>
               <i className={`fas ${notice.type === 'ok' ? 'fa-circle-check' : 'fa-triangle-exclamation'}`}></i> {notice.text}
@@ -1278,6 +1286,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                                               className="btn btn-ghost btn-icon-only"
                                               type="button"
                                               title={a.label}
+                                              aria-label={a.label}
                                               disabled={busy}
                                               onClick={() => runAction(a, row)}
                                             >

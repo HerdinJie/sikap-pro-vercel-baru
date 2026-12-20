@@ -2392,6 +2392,19 @@ export const MODULES = {
       tab('korelasi', 'Korelasi Modul', 'fas fa-diagram-project', 'lapKorelasi', { kind: 'stats' }),
       tab('prediktif', 'Alert Prediktif', 'fas fa-triangle-exclamation', 'lapPrediktif', { kind: 'stats' }),
       tab('benchmark', 'Benchmark Kecamatan', 'fas fa-scale-balanced', 'lapBenchmark', { kind: 'stats' }),
+      {
+        id: 'benchmark-input', label: 'Input Benchmark', icon: 'fas fa-pen', kind: 'static',
+        create: {
+          kind: 'form', label: 'Input Data Kecamatan', title: 'Input Rata-rata Kecamatan', module: 'simpanBenchmark', submitLabel: 'Simpan',
+          fields: [
+            { key: 'stunting', label: 'Prevalensi Stunting (%)', type: 'number' },
+            { key: 'kecepatan_surat', label: 'Rata-rata Penyelesaian Surat (hari)', type: 'number' },
+            { key: 'realisasi', label: 'Realisasi Belanja APBKam (%)', type: 'number' },
+            { key: 'rasio_umkm', label: 'Rasio UMKM per 100 Warga', type: 'number' },
+          ],
+        },
+        content: [['Benchmark Kecamatan', 'Masukkan angka rata-rata kecamatan dari data resmi agar panel Benchmark bisa membandingkan posisi kampung.']],
+      },
       tab('anomali', 'Anomali Data', 'fas fa-bug', 'lapAnomali', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
       tab('indeks', 'Indeks Kesejahteraan', 'fas fa-chart-line', 'lapIndeks', { kind: 'stats', filters: [{ key: 'rt', label: 'RT', type: 'text' }] }),
       tab('insight', 'Insight', 'fas fa-lightbulb', 'lapInsight', { kind: 'stats' }),

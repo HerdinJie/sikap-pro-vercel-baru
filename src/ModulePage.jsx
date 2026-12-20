@@ -3,7 +3,7 @@ import { api } from './api.js'
 import { MODULES, MENU_CONFIG, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN, AKSI_UNDANGAN_MASSAL, AKSI_LAPORAN_PERJADIN } from './modules.js'
 import { muatXLSX } from './xlsx.js'
 import AiQuery from './AiQuery.jsx'
-import { confirmDialog } from './ui.jsx'
+import { confirmDialog, promptDialog } from './ui.jsx'
 import BansosLaporan from './BansosLaporan.jsx'
 import BumdesLaporan from './BumdesLaporan.jsx'
 import DeteksiHama from './DeteksiHama.jsx'
@@ -814,7 +814,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     if (confirmMsg && !(await confirmDialog({ title: a.label, message: confirmMsg, type: a.kind === 'delete' ? 'danger' : 'warning', confirmText: a.kind === 'delete' ? 'Ya, Hapus' : 'Ya, Lanjutkan' }))) return
     let payload = a.payload ? a.payload(row) : {}
     if (a.ask) {
-      const v = window.prompt(a.ask)
+      const v = await promptDialog({ title: a.label, message: a.ask, multiline: true })
       if (v == null || !v.trim()) return
       payload = { ...payload, catatan: v.trim() }
     }

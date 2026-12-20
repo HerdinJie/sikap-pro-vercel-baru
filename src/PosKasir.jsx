@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
 import { cetakStruk } from './struk.js'
+import { promptDialog } from './ui.jsx'
 
 const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID')
 
@@ -278,7 +279,7 @@ export default function PosKasir() {
   async function kirimStrukWA() {
     const trxId = hasil?.trxId || hasil?.ID
     if (!trxId) return
-    const nomor = window.prompt('Nomor WhatsApp tujuan (contoh 08xxxxxxxxxx):')
+    const nomor = await promptDialog({ title: 'Kirim Struk WhatsApp', label: 'Nomor WhatsApp tujuan', placeholder: '08xxxxxxxxxx' })
     if (!nomor || !nomor.trim()) return
     setWaBusy(true)
     setError('')

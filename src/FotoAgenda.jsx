@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from './api.js'
-import { toastError, toastSuccess } from './ui.jsx'
+import { toastError, toastSuccess, confirmDialog } from './ui.jsx'
 
 const fotoUrl = (id, w) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w || 400}`
 const daftarFoto = (v) =>
@@ -51,7 +51,7 @@ export default function FotoAgenda({ row, onClose }) {
   }
 
   async function hapus(fileId) {
-    if (!window.confirm('Hapus foto ini?')) return
+    if (!(await confirmDialog({ title: 'Hapus Foto', message: 'Hapus foto ini?', type: 'danger', confirmText: 'Ya, Hapus' }))) return
     setBusy(fileId)
     setError('')
     try {

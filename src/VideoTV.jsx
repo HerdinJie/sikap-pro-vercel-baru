@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import { confirmDialog } from './ui.jsx'
 
 const fmtSize = (n) => {
   const x = Number(n) || 0
@@ -93,7 +94,7 @@ export default function VideoTV() {
   }
 
   async function hapus(row) {
-    if (!window.confirm(`Hapus video "${row.JUDUL || row.ID}"?`)) return
+    if (!(await confirmDialog({ title: 'Hapus Video', message: `Hapus video "${row.JUDUL || row.ID}"?`, type: 'danger', confirmText: 'Ya, Hapus' }))) return
     setBusy('h' + row.ID)
     setError('')
     try {

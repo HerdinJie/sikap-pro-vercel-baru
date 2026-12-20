@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 // tanpa perlu Context atau prop drilling.
 const toastSubs = new Set()
 const confirmSubs = new Set()
+const promptSubs = new Set()
 
 export function toast(message, type = 'info', title = '') {
   const item = { id: Math.random().toString(36).slice(2), message, type, title }
@@ -38,6 +39,32 @@ export function confirmDialog(opts = {}) {
   })
 }
 
+export function promptDialog(opts = {}) {
+  return new Promise((resolve) => {
+    let handled = false
+    const payload = {
+      title: opts.title || 'Input',
+      message: opts.message || '',
+      label: opts.label || '',
+      placeholder: opts.placeholder || '',
+      defaultValue: opts.defaultValue || '',
+      confirmText: opts.confirmText || 'Simpan',
+      cancelText: opts.cancelText || 'Batal',
+      multiline: !!opts.multiline,
+      resolve: (v) => {
+        if (handled) return
+        handled = true
+        resolve(v)
+      },
+    }
+    if (!promptSubs.size) {
+      resolve(window.prompt(payload.message || payload.label || ''))
+      return
+    }
+    promptSubs.forEach((fn) => fn(payload))
+  })
+}
+
 const IKON = {
   success: 'fa-circle-check',
   error: 'fa-circle-xmark',
@@ -48,6 +75,8 @@ const IKON = {
 export function UiHost() {
   const [toasts, setToasts] = useState([])
   const [confirm, setConfirm] = useState(null)
+  const [prompt, setPrompt] = useState(null)
+  const [promptVal, setPromptVal] = useState('')
 
   useEffect(() => {
     const onToast = (t) => {
@@ -55,17 +84,26 @@ export function UiHost() {
       setTimeout(() => setToasts((x) => x.filter((y) => y.id !== t.id)), t.type === 'error' ? 7000 : 4000)
     }
     const onConfirm = (c) => setConfirm(c)
+    const onPrompt = (c) => { setPrompt(c); setPromptVal(c.defaultValue || '') }
     toastSubs.add(onToast)
     confirmSubs.add(onConfirm)
+    promptSubs.add(onPrompt)
     return () => {
       toastSubs.delete(onToast)
       confirmSubs.delete(onConfirm)
+      promptSubs.delete(onPrompt)
     }
   }, [])
 
   function jawab(v) {
     if (confirm) confirm.resolve(v)
     setConfirm(null)
+  }
+
+  function jawabPrompt(simpan) {
+    if (prompt) prompt.resolve(simpan ? promptVal : null)
+    setPrompt(null)
+    setPromptVal('')
   }
 
   return (
@@ -101,6 +139,32 @@ export function UiHost() {
               <button className={`btn ${confirm.type === 'danger' ? 'btn-danger' : 'btn-primary'}`} type="button" onClick={() => jawab(true)}>
                 {confirm.confirmText}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {prompt && (
+        <div className="modal-overlay" style={{ zIndex: 3000 }} onMouseDown={(e) => e.target === e.currentTarget && jawabPrompt(false)}>
+          <div className="modal-dialog" style={{ maxWidth: 480 }}>
+            <div className="modal-header">
+              <h3>{prompt.title}</h3>
+              <button type="button" className="modal-close" onClick={() => jawabPrompt(false)}>&times;</button>
+            </div>
+            <div className="modal-body">
+              {prompt.message && <p className="muted" style={{ marginTop: 0, fontSize: '0.9rem' }}>{prompt.message}</p>}
+              <div className="form-field">
+                {prompt.label && <label>{prompt.label}</label>}
+                {prompt.multiline ? (
+                  <textarea rows={3} value={promptVal} placeholder={prompt.placeholder} onChange={(e) => setPromptVal(e.target.value)} autoFocus />
+                ) : (
+                  <input value={promptVal} placeholder={prompt.placeholder} onChange={(e) => setPromptVal(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && jawabPrompt(true)} autoFocus />
+                )}
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button className="btn btn-ghost" type="button" onClick={() => jawabPrompt(false)}>{prompt.cancelText}</button>
+              <button className="btn btn-primary" type="button" onClick={() => jawabPrompt(true)}>{prompt.confirmText}</button>
             </div>
           </div>
         </div>

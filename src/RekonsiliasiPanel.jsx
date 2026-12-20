@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import { promptDialog } from './ui.jsx'
 
 const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID')
 
@@ -81,7 +82,7 @@ export default function RekonsiliasiPanel() {
   }
 
   async function manualMatch(row) {
-    const bkuId = window.prompt('Masukkan ID BKU yang ingin dicocokkan (lihat di tab Buku Kas Umum):')
+    const bkuId = await promptDialog({ title: 'Cocokkan ke BKU', label: 'ID BKU', message: 'Masukkan ID BKU yang ingin dicocokkan (lihat di tab Buku Kas Umum).' })
     if (!bkuId || !bkuId.trim()) return
     setBusy(true)
     setError('')

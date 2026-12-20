@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from './api.js'
 import { cetakStruk } from './struk.js'
-import { confirmDialog } from './ui.jsx'
+import { confirmDialog, promptDialog } from './ui.jsx'
 
 const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID')
 const hariIni = () => new Date().toISOString().slice(0, 10)
@@ -62,7 +62,7 @@ export default function RiwayatKasir() {
   }
 
   async function voidTrx(trxId) {
-    const alasan = window.prompt('Alasan void transaksi ini (stok akan dikembalikan):')
+    const alasan = await promptDialog({ title: 'Void Transaksi', label: 'Alasan void (stok dikembalikan)', multiline: true })
     if (!alasan || !alasan.trim()) return
     if (!(await confirmDialog({ title: 'Void Transaksi', message: `Void transaksi ${trxId}?`, detail: 'Stok akan dikembalikan dan transaksi ditandai batal.', type: 'danger', confirmText: 'Ya, Void' }))) return
     setError('')

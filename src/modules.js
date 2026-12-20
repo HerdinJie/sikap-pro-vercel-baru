@@ -2657,7 +2657,7 @@ export const MODULES = {
   lumbung: {
     tabs: [
       tab('ringkasan', 'Ringkasan', 'fas fa-chart-pie', 'lumbungDash', { kind: 'stats' }),
-      tab('komoditas', 'Komoditas', 'fas fa-wheat-awn', 'lumbungKomoditas', { filters: [SEARCH], actions: [AKSI_KOMODITAS_LUMBUNG.edit, AKSI_KOMODITAS_LUMBUNG.hapus], create: AKSI_KOMODITAS_LUMBUNG.tambah }),
+      tab('komoditas', 'Komoditas', 'fas fa-wheat-awn', 'lumbungKomoditas', { filters: [SEARCH], actions: [AKSI_KOMODITAS_LUMBUNG.edit, { kind: 'module', label: 'Nonaktifkan', icon: 'fas fa-ban', module: 'editKomoditasLumbung', confirm: (row) => 'Nonaktifkan komoditas ' + (row.NAMA || '') + '? Riwayat transaksi tetap aman.', payload: (row) => ({ id: row.ID, data: { status: 'Nonaktif' } }), show: (row) => String(row.STATUS || '').toLowerCase() !== 'nonaktif' }, AKSI_KOMODITAS_LUMBUNG.hapus], create: AKSI_KOMODITAS_LUMBUNG.tambah }),
       tab('laporan', 'Laporan Bulanan', 'fas fa-file-alt', 'lumbungLaporan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('transaksi', 'Transaksi', 'fas fa-exchange-alt', 'lumbungTransaksi', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_TRANSAKSI_LUMBUNG.edit, AKSI_TRANSAKSI_LUMBUNG.hapus], create: AKSI_TRANSAKSI_LUMBUNG.tambah }),
     ],

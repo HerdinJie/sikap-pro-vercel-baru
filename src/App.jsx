@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 import { toastError, toastInfo, toastSuccess } from './ui.jsx'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
@@ -698,6 +698,7 @@ export default function App() {
   const [searchQ, setSearchQ] = useState('')
   const [searchRes, setSearchRes] = useState(null)
   const [searchOpen, setSearchOpen] = useState(false)
+  const searchRef = useRef(null)
 
   const user = startup?.user || startup?.dashboard?.user || null
   const role = user?.role || 'WARGA'
@@ -755,6 +756,22 @@ export default function App() {
     else html.removeAttribute('data-app-color')
     localStorage.setItem('sidak-app-color', appColor)
   }, [appColor])
+
+  useEffect(() => {
+    function onKey(e) {
+      const mod = e.metaKey || e.ctrlKey
+      if (mod && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'k') {
+        e.preventDefault()
+        if (searchRef.current) {
+          searchRef.current.focus()
+          setSearchOpen(true)
+        }
+      }
+      if (e.key === 'Escape') setSearchOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     const onHash = () => setHash(window.location.hash)
@@ -1033,10 +1050,11 @@ export default function App() {
           <div className="search-container">
             <i className="fas fa-search search-icon"></i>
             <input
+              ref={searchRef}
               type="text"
               id="globalSearch"
               className="search-input"
-              placeholder="Cari nama atau NIK di seluruh kampung..."
+              placeholder="Cari nama atau NIK di seluruh kampung… (⌘/Ctrl+K)"
               autoComplete="off"
               value={searchQ}
               onChange={(e) => { setSearchQ(e.target.value); setSearchOpen(true) }}

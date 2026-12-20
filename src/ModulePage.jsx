@@ -371,6 +371,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [rabRow, setRabRow] = useState(null)
   const [suratEditRow, setSuratEditRow] = useState(null)
   const [qrState, setQrState] = useState(null)
+  const [pratinjau, setPratinjau] = useState(null)
   const [scanSuratOpen, setScanSuratOpen] = useState(false)
   const [chartRow, setChartRow] = useState(null)
   const [bukuRow, setBukuRow] = useState(null)
@@ -548,6 +549,18 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     if (!formState) return
     const { action, row } = formState
     setFormState((f) => ({ ...f, busy: true, error: '' }))
+    if (action.kind === 'preview-html') {
+      try {
+        const res = await api.moduleRead(action.module, action.filter ? action.filter(values, row) : values)
+        const r = res.result || {}
+        const html = typeof r === 'string' ? r : r.html || r.data || ''
+        setPratinjau({ judul: action.judul || action.label, html })
+        setFormState(null)
+      } catch (e) {
+        setFormState((f) => ({ ...f, busy: false, error: e.message || String(e) }))
+      }
+      return
+    }
     try {
       const payload = action.payload ? action.payload(values, row) : values
       const res = await api.moduleWrite(action.module, payload)
@@ -593,6 +606,21 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'surat-edit') {
       setSuratEditRow(row)
+      return
+    }
+    if (a.kind === 'preview-html') {
+      setBusyId(id)
+      setNotice(null)
+      try {
+        const res = await api.moduleRead(a.module, a.filter ? a.filter(row) : {})
+        const r = res.result || {}
+        const html = typeof r === 'string' ? r : r.html || r.data || ''
+        setPratinjau({ judul: a.judul || a.label, html })
+      } catch (e) {
+        setNotice({ type: 'err', text: 'Pratinjau gagal: ' + (e.message || e) })
+      } finally {
+        setBusyId('')
+      }
       return
     }
     if (a.kind === 'qr') {
@@ -1321,6 +1349,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {rabRow && <RabItems row={rabRow} onClose={() => setRabRow(null)} />}
 
       {qrState && <QrModal title={qrState.title} url={qrState.url} onClose={() => setQrState(null)} />}
+
+      {pratinjau && <PreviewHtml judul={pratinjau.judul} html={pratinjau.html} onClose={() => setPratinjau(null)} />}
 
       {scanSuratOpen && currentTab?.create && (
         <ScanSurat

@@ -152,6 +152,24 @@ export default function PublikPage({ onMasuk }) {
       .finally(() => setLoading(false))
   }
 
+  const [narasi, setNarasi] = useState({})
+  useEffect(() => {
+    if (tab !== 'apbkam') return
+    const key = 'apbkam|' + tahun
+    const data = cache[key]
+    if (!data || narasi[key]) return
+    let cancelled = false
+    api.publicRead('villageNarrative', { dataApbkam: data })
+      .then((r) => {
+        if (cancelled) return
+        const v = r.result
+        const teks = typeof v === 'string' ? v : v?.narasi || v?.data || ''
+        if (teks) setNarasi((n) => ({ ...n, [key]: teks }))
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [tab, tahun, cache, narasi])
+
   const aktif = TABS.find((t) => t.id === tab)
   const dataAktif = aktif ? cache[aktif.id + '|' + (aktif.id === 'apbkam' ? tahun : '')] : null
 
@@ -228,6 +246,12 @@ export default function PublikPage({ onMasuk }) {
             </div>
 
             {error && <div className="alert-box err"><i className="fas fa-triangle-exclamation"></i> {error}</div>}
+            {aktif.id === 'apbkam' && narasi['apbkam|' + tahun] && (
+              <div className="card" style={{ marginBottom: 'var(--s-md)', borderLeft: '4px solid var(--accent)' }}>
+                <h3><i className="fas fa-robot"></i> Ringkasan AI</h3>
+                <p style={{ whiteSpace: 'pre-wrap', margin: 0, lineHeight: 1.7 }}>{narasi['apbkam|' + tahun]}</p>
+              </div>
+            )}
             {loading ? <div className="skeleton skeleton-card"></div> : <Hasil result={dataAktif} />}
           </>
         )}

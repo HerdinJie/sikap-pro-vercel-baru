@@ -225,6 +225,44 @@ export default function PosKasir() {
     }
   }
 
+  async function perintahSuara() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SR) {
+      setError('Browser ini tidak mendukung pengenalan suara.')
+      return
+    }
+    const rec = new SR()
+    rec.lang = 'id-ID'
+    rec.interimResults = false
+    rec.maxAlternatives = 1
+    setScanBusy(true)
+    setError('')
+    setNotice('')
+    rec.onresult = async (ev) => {
+      const teks = String(ev.results?.[0]?.[0]?.transcript || '').trim()
+      try {
+        const res = await api.moduleWrite('perintahSuara', { teks })
+        const r = res.result || {}
+        if (r.success === false) throw new Error(r.message || 'Perintah tidak dikenali')
+        const prod = r.produk || {}
+        const cocok =
+          katalog.find((x) => String(x.ID) === String(prod.id || prod.ID)) ||
+          katalog.find((x) => String(x.NAMA_PRODUK).toLowerCase() === String(prod.nama || '').toLowerCase())
+        if (!cocok) throw new Error(`Produk "${prod.nama || '-'}" tidak ditemukan di katalog halaman ini.`)
+        const qty = Math.max(1, Number(r.qty) || 1)
+        for (let i = 0; i < qty; i++) tambah(cocok)
+        setNotice(`"${teks}" → ${qty}× ${cocok.NAMA_PRODUK}`)
+      } catch (e) {
+        setError(e.message || String(e))
+      } finally {
+        setScanBusy(false)
+      }
+    }
+    rec.onerror = () => { setScanBusy(false); setError('Gagal mendengar suara. Coba lagi.') }
+    rec.onend = () => setScanBusy(false)
+    rec.start()
+  }
+
   async function cetakHasil() {
     const trxId = hasil?.trxId || hasil?.ID
     if (!trxId) return
@@ -329,6 +367,9 @@ export default function PosKasir() {
                 <div className="filter-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button className="btn btn-ghost" type="button" disabled={scanBusy} onClick={() => fileProdukRef.current && fileProdukRef.current.click()}>
                     <i className={`fas ${scanBusy ? 'fa-spinner fa-spin' : 'fa-camera'} `}></i> Scan Produk
+                  </button>
+                  <button className="btn btn-ghost" type="button" disabled={scanBusy} onClick={perintahSuara}>
+                    <i className={`fas ${scanBusy ? 'fa-spinner fa-spin' : 'fa-microphone'}`}></i> Perintah Suara
                   </button>
                   <button className="btn btn-ghost" type="button" disabled={scanBusy} onClick={() => fileStrukRef.current && fileStrukRef.current.click()}>
                     <i className={`fas ${scanBusy ? 'fa-spinner fa-spin' : 'fa-receipt'} `}></i> Scan Struk

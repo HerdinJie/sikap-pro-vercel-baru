@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import FormModal from './FormModal.jsx'
+import ScanDaftarHadir from './ScanDaftarHadir.jsx'
 import { confirmDialog } from './ui.jsx'
 
 const asArray = (r) => (Array.isArray(r) ? r : Array.isArray(r?.data) ? r.data : [])
@@ -113,6 +114,7 @@ FORM.programEdit = {
 
 // Aksi tambahan per baris tabel (selain Hapus).
 const EKSTRA = {
+  penerima: [{ label: 'Impor Daftar Hadir AI', icon: 'fas fa-file-image', buka: null }],
   indikator: [
     { label: 'Edit Indikator', icon: 'fas fa-edit', buka: (row) => bukaForm('indikatorEdit', row, { payload: (v, r) => ({ id: r.ID, data: v }) }) },
     { label: 'Catat Capaian', icon: 'fas fa-plus-circle', buka: (row) => bukaForm('capaian', row, { payload: (v, r) => ({ data: { ...v, indikator_id: r.ID } }) }) },
@@ -172,6 +174,7 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
   const [notice, setNotice] = useState('')
   const [form, setForm] = useState(null)
   const [busyId, setBusyId] = useState('')
+  const [imporAI, setImporAI] = useState(false)
 
   async function muat() {
     if (!id) return
@@ -327,7 +330,7 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
                       {kols.map(([k]) => <td key={k}>{fmt(r[k])}</td>)}
                       <td className="row-actions">
                         {(EKSTRA[tab] || []).map((x) => (
-                          <button key={x.label} className="btn btn-ghost btn-icon-only" type="button" title={x.label} disabled={busyId === r.ID} onClick={() => x.buka(r)}>
+                          <button key={x.label} className="btn btn-ghost btn-icon-only" type="button" title={x.label} disabled={busyId === r.ID} onClick={() => (x.buka ? x.buka(r) : setImporAI(true))}>
                             <i className={x.icon}></i>
                           </button>
                         ))}
@@ -347,6 +350,14 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
           <button className="btn btn-ghost" type="button" onClick={onClose}>Tutup</button>
         </div>
       </div>
+
+      {imporAI && (
+        <ScanDaftarHadir
+          programId={id}
+          onClose={() => setImporAI(false)}
+          onDone={() => { setImporAI(false); muat(); if (onChanged) onChanged() }}
+        />
+      )}
 
       {form && (
         <FormModal

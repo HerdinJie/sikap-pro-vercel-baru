@@ -898,11 +898,6 @@ export default function App() {
     document.title = `${currentLabel} · SIKAP-PRO`
   }, [currentLabel])
 
-  if (booting) {
-    return <div className="login-page"><div className="session-spinner"></div></div>
-  }
-
-  if (!user) {
     const ke = (path) => hash.indexOf(path) === 0
     const balik = () => { window.location.hash = '' }
     if (ke('#/report')) return <ReportPublikPage onMasuk={balik} />
@@ -925,6 +920,12 @@ export default function App() {
     if (hash.indexOf('#/publik') === 0) {
       return <PublikPage onMasuk={() => { window.location.hash = '' }} />
     }
+
+  if (booting) {
+    return <div className="login-page"><div className="session-spinner"></div></div>
+  }
+
+  if (!user) {
     return (
       <LoginScreen
         appInfo={appInfo}

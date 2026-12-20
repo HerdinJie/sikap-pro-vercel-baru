@@ -2168,6 +2168,7 @@ export const MODULES = {
       { id: 'absensi-harian', label: 'Input Absensi Harian', icon: 'fas fa-calendar-check', kind: 'absensi-harian' },
       tab('absensi-laporan', 'Laporan Kinerja', 'fas fa-chart-bar', 'absensiLaporan', { kind: 'stats', filters: [{ key: 'tahun', label: 'Tahun', type: 'number' }, { key: 'bulan', label: 'Bulan', type: 'number' }] }),
       tab('ppid', 'PPID Desa', 'fas fa-info-circle', 'ppidList', { fixedFilter: { kategori: 'all' }, actions: [AKSI_PPID.edit, AKSI_PPID.hapus], create: AKSI_PPID.tambah }),
+      { id: 'video-tv', label: 'Video TV', icon: 'fas fa-video', kind: 'video-tv' },
       tab('pengumuman', 'Pengumuman', 'fas fa-bullhorn', 'pengumuman', { filters: [SEARCH], actions: [AKSI_PENGUMUMAN.edit, AKSI_PENGUMUMAN.hapus], create: AKSI_PENGUMUMAN.tambah }),
     ],
   },
@@ -2742,6 +2743,12 @@ export const MODULES = {
         actions: [
           AKSI_USER.edit,
           {
+            kind: 'form', label: 'Ubah Username', icon: 'fas fa-at', title: 'Ubah Username',
+            module: 'ubahUsernameUser', submitLabel: 'Simpan Username',
+            fields: [{ key: 'usernameBaru', label: 'Username Baru (huruf kecil/angka/garis bawah)', required: true }],
+            payload: (v, row) => ({ id: row.ID, usernameBaru: String(v.usernameBaru || '').toLowerCase().trim() }),
+          },
+          {
             kind: 'form', label: 'Test OTP', icon: 'fas fa-paper-plane', title: 'Test Kirim OTP Telegram',
             module: 'tesOtpUser', submitLabel: 'Kirim OTP',
             fields: [{ key: 'chatId', label: 'Chat ID Telegram', required: true }],
@@ -2834,6 +2841,7 @@ export const TAB_GROUPS = {
     ['Absensi', ['absensi', 'absensi-harian', 'absensi-laporan']],
     ['Antrian', ['antrian-digital']],
   ['PPID Desa', ['ppid']],
+  ['Media & TV', ['video-tv']],
     ['Pengumuman', ['pengumuman']],
   ],
   keuangan: [

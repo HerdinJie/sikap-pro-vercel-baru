@@ -426,6 +426,11 @@ export default function ModulePage({ moduleKey, onNavigate }) {
 
   useEffect(() => {
     if (!currentTab) return
+    if (!currentTab.read || !currentTab.read.module) {
+      setData(null)
+      setError('')
+      return
+    }
     if (['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif', 'bansos-laporan', 'pembangunan-laporan', 'kapasitas-form', 'bumdes-laporan', 'pemeliharaan-panel', 'laporan-otomatis-panel', 'deteksi-hama'].includes(currentTab.kind)) {
       setData(null)
       setError('')

@@ -4,6 +4,7 @@ import { toastError, toastInfo, toastSuccess } from './ui.jsx'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
 import { BarCard, DoughnutCard, PiramidaChart, TrenChart, TopList } from './Charts.jsx'
 import ModulePage from './ModulePage.jsx'
+import ErrorBoundary from './ErrorBoundary.jsx'
 import PublikPage from './PublikPage.jsx'
 import WargaPage from './WargaPage.jsx'
 import DisplayTV from './DisplayTV.jsx'
@@ -1160,13 +1161,13 @@ export default function App() {
           />
         )}
 
-        <main id="contentArea" className="content-area">
+        <main id="contentArea" className="content-area"><ErrorBoundary key={active}>
           {active === 'dashboard' ? (
             <Dashboard startup={startup} goTo={setActive} />
           ) : (
             <ModulePage key={active} moduleKey={active} onNavigate={setActive} />
           )}
-        </main>
+        </ErrorBoundary></main>
       </div>
       <InstallBanner />
     </div>

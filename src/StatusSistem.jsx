@@ -33,6 +33,7 @@ export default function StatusSistem() {
   const [error, setError] = useState('')
   const [aksiBusy, setAksiBusy] = useState('')
   const [benchmark, setBenchmark] = useState(null)
+  const [aksiPesan, setAksiPesan] = useState('')
 
   async function muat() {
     setLoading(true)
@@ -59,12 +60,11 @@ export default function StatusSistem() {
   async function jalankanAksi(fn, label) {
     setAksiBusy(label)
     try {
-      const res = await api.moduleWrite(fn, {})
+      const res = await api.moduleWrite(fn, fn === 'tesLaporanPagi' ? { isTest: true } : {})
       const r = res.result || {}
       if (r.success === false) throw new Error(r.message || 'Gagal')
       if (fn === 'benchmarkSistem') setBenchmark(r)
-      else setError('')
-      if (fn === 'bersihkanCache') setError('')
+      else setAksiPesan(r.message || 'Aksi selesai.')
     } catch (e) {
       setError(e.message || String(e))
     } finally {
@@ -83,12 +83,16 @@ export default function StatusSistem() {
           <button className="btn btn-ghost" type="button" onClick={() => jalankanAksi('benchmarkSistem', 'benchmark')} disabled={!!aksiBusy}>
             {aksiBusy === 'benchmark' ? <><i className="fas fa-spinner fa-spin"></i> Mengukur…</> : <><i className="fas fa-stopwatch"></i> Benchmark</>}
           </button>
+          <button className="btn btn-ghost" type="button" onClick={() => jalankanAksi('tesLaporanPagi', 'pagi')} disabled={!!aksiBusy}>
+            {aksiBusy === 'pagi' ? <><i className="fas fa-spinner fa-spin"></i> Mengirim…</> : <><i className="fas fa-paper-plane"></i> Kirim Laporan Pagi (Tes)</>}
+          </button>
           <button className="btn btn-ghost" type="button" onClick={() => jalankanAksi('bersihkanCache', 'cache')} disabled={!!aksiBusy}>
             {aksiBusy === 'cache' ? <><i className="fas fa-spinner fa-spin"></i> Membersihkan…</> : <><i className="fas fa-broom"></i> Bersihkan Cache</>}
           </button>
         </div>
       </div>
       {error && <div className="alert-box err">{error}</div>}
+      {aksiPesan && <div className="alert-box info">{aksiPesan}</div>}
       {benchmark && Array.isArray(benchmark.results) && (
         <div className="card" style={{ marginBottom: 'var(--s-md)' }}>
           <h3><i className="fas fa-stopwatch"></i> Hasil Benchmark · total {Number(benchmark.total_ms || 0).toLocaleString('id-ID')} ms</h3>

@@ -1945,3 +1945,36 @@ h3 { font-size: 1rem; margin-bottom: 8px; }
   font-size: 0.72rem;
 }
 .tpl-card .kategori-info:hover { background: var(--primary); color: #fff; }
+
+/* Dashboard TV: layar fokus antrian */
+.cmd-fokus {
+  position: fixed;
+  inset: 70px 0 46px 0;
+  z-index: 5;
+  background: radial-gradient(circle at 50% 30%, #12233d 0%, #060B14 70%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  animation: cmdFokusIn 400ms ease;
+}
+@keyframes cmdFokusIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+.cmd-fokus-label { letter-spacing: 0.24em; font-size: 0.85rem; font-weight: 800; color: #94A3B8; }
+.cmd-fokus-nomor {
+  font-size: clamp(140px, 20vw, 300px);
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 50px rgba(201, 162, 39, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+.cmd-fokus-nama { font-size: clamp(22px, 3vw, 40px); font-weight: 800; color: #E2E8F0; }
+.cmd-fokus-loket {
+  margin-top: 6px;
+  background: #C9A227; color: #1A1F2E;
+  padding: 8px 26px; border-radius: 99px;
+  font-weight: 900; font-size: clamp(16px, 2vw, 26px);
+}
+.cmd-fokus-next { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin-top: 18px; color: #94A3B8; font-size: clamp(14px, 1.6vw, 22px); }
+.cmd-fokus-next span { padding: 6px 14px; border: 1px solid #22304A; border-radius: 10px; background: #0F172A; }

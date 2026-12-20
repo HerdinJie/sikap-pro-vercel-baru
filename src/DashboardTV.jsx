@@ -7,12 +7,23 @@ export default function DashboardTV() {
   const [d, setD] = useState(null)
   const [err, setErr] = useState('')
   const [jam, setJam] = useState(() => new Date())
+  const [mode, setMode] = useState(0)
 
   useEffect(() => {
     let cancelled = false
     async function muat() {
       try {
-        const res = await api.publicRead('tvDashboard')
+        let hasil = null
+        try {
+          const v2 = await api.publicRead('tvDashboardV2')
+          const d2 = v2 && v2.result
+          if (d2 && (d2.antrian || d2.stats || d2.profil)) hasil = d2
+        } catch (_e2) { /* V2 belum tersedia */ }
+        if (!hasil) {
+          const v1 = await api.publicRead('tvDashboard')
+          hasil = (v1 && v1.result) || {}
+        }
+        const res = { result: hasil }
         if (!cancelled) {
           setD(res.result || {})
           setErr('')
@@ -31,6 +42,12 @@ export default function DashboardTV() {
 
   useEffect(() => {
     const t = setInterval(() => setJam(new Date()), 1000)
+    return () => clearInterval(t)
+  }, [])
+
+  // Bergantian tiap 15 detik: ringkasan penuh <-> fokus nomor antrian.
+  useEffect(() => {
+    const t = setInterval(() => setMode((m) => (m + 1) % 2), 15000)
     return () => clearInterval(t)
   }, [])
 
@@ -115,6 +132,20 @@ export default function DashboardTV() {
           </div>
         </section>
       </main>
+
+      {mode === 1 && (
+        <div className="cmd-fokus">
+          <div className="cmd-fokus-label"><i className="fas fa-ticket"></i> NOMOR DIPANGGIL</div>
+          <div className="cmd-fokus-nomor">{current ? current.nomor || current.NOMOR : '—'}</div>
+          <div className="cmd-fokus-nama">{current ? current.nama || current.NAMA || '' : 'Menunggu antrian'}</div>
+          {current && <div className="cmd-fokus-loket">LOKET {current.loket || current.LOKET || '-'}</div>}
+          <div className="cmd-fokus-next">
+            {next.slice(0, 4).map((x, i) => (
+              <span key={i}>{x.nomor || x.NOMOR} · {x.nama || x.NAMA || ''}</span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <footer className="cmd-marquee">
         <div className="cmd-marquee-track">

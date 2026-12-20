@@ -45,6 +45,12 @@ export default function DashboardTV() {
     return () => clearInterval(t)
   }, [])
 
+  useEffect(() => {
+    const lama = document.title
+    document.title = 'Dashboard TV · SIKAP-PRO'
+    return () => { document.title = lama }
+  }, [])
+
   // Bergantian tiap 15 detik: ringkasan penuh <-> fokus nomor antrian.
   useEffect(() => {
     const t = setInterval(() => setMode((m) => (m + 1) % 2), 15000)

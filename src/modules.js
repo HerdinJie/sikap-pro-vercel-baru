@@ -2011,7 +2011,7 @@ const LAPORAN_PERJADIN_FIELDS = [
   { key: 'solusi', label: 'Solusi', type: 'textarea', full: true, rows: 3 },
   { key: 'saran', label: 'Saran', type: 'textarea', full: true, rows: 3 },
 ]
-const AKSI_LAPORAN_PERJADIN = {
+export const AKSI_LAPORAN_PERJADIN = {
   isi: {
     kind: 'form', label: 'Isi Laporan', icon: 'fas fa-file-signature', title: 'Laporan Perjalanan Dinas',
     module: 'simpanLaporanPerjadin',
@@ -2207,7 +2207,7 @@ export const MODULES = {
           { kind: 'delete', label: 'Hapus SPT', icon: 'fas fa-trash', module: 'hapusSptPerjadin', confirm: (row) => `Hapus SPT ${row.NO_SURAT || row.ID || ''}? File PDF terkait juga dihapus.`, payload: (row) => ({ id: row.ID }) },
         ],
       }),
-      tab('laporan', 'Laporan Perjalanan', 'fas fa-book-open', 'perjadinSpt', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [AKSI_LAPORAN_PERJADIN.isi] }),
+      tab('laporan', 'Laporan Perjalanan', 'fas fa-book-open', 'perjadinSpt', { filters: [SEARCH, { key: 'tahun', label: 'Tahun', type: 'number' }], actions: [{ kind: 'draf-laporan-ai', label: 'Draf AI', icon: 'fas fa-robot' }, AKSI_LAPORAN_PERJADIN.isi] }),
       tab('pegawai', 'Data Pegawai', 'fas fa-users', 'masterPegawai', { filters: [SEARCH], actions: [AKSI_PEGAWAI.edit, AKSI_PEGAWAI.hapus], create: AKSI_PEGAWAI.tambah }),
     ],
   },

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
-import { MODULES, MENU_CONFIG, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN, AKSI_UNDANGAN_MASSAL } from './modules.js'
+import { MODULES, MENU_CONFIG, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN, AKSI_UNDANGAN_MASSAL, AKSI_LAPORAN_PERJADIN } from './modules.js'
 import { muatXLSX } from './xlsx.js'
 import AiQuery from './AiQuery.jsx'
 import { confirmDialog } from './ui.jsx'
@@ -373,6 +373,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [qrState, setQrState] = useState(null)
   const [pratinjau, setPratinjau] = useState(null)
   const [scanSk, setScanSk] = useState(null)
+  const [drafLaporanRow, setDrafLaporanRow] = useState(null)
   const [scanSuratOpen, setScanSuratOpen] = useState(false)
   const [chartRow, setChartRow] = useState(null)
   const [bukuRow, setBukuRow] = useState(null)
@@ -607,6 +608,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'surat-edit') {
       setSuratEditRow(row)
+      return
+    }
+    if (a.kind === 'draf-laporan-ai') {
+      setDrafLaporanRow(row)
       return
     }
     if (a.kind === 'scan-sk') {
@@ -1356,6 +1361,14 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {qrState && <QrModal title={qrState.title} url={qrState.url} onClose={() => setQrState(null)} />}
 
       {pratinjau && <PreviewHtml judul={pratinjau.judul} html={pratinjau.html} onClose={() => setPratinjau(null)} />}
+
+      {drafLaporanRow && (
+        <DrafLaporanAI
+          row={drafLaporanRow}
+          onClose={() => setDrafLaporanRow(null)}
+          onIsiForm={(nilai) => openForm(AKSI_LAPORAN_PERJADIN.isi, drafLaporanRow, nilai)}
+        />
+      )}
 
       {scanSk && scanSk.create && (
         <ScanSK

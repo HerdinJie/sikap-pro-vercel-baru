@@ -2037,7 +2037,7 @@ const UNIT_BUMDES_FIELDS = [
   { key: 'nama_unit', label: 'Nama Unit', required: true },
   { key: 'kategori_usaha', label: 'Kategori Usaha' },
   { key: 'jenis_usaha', label: 'Jenis Usaha' },
-  { key: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date' },
+  { key: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date', required: true },
   { key: 'modal_awal', label: 'Modal Awal (Rp)', type: 'number' },
   { key: 'pengelola', label: 'Pengelola' },
   { key: 'kontak_pengelola', label: 'Kontak Pengelola' },

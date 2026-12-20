@@ -372,6 +372,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [suratEditRow, setSuratEditRow] = useState(null)
   const [qrState, setQrState] = useState(null)
   const [pratinjau, setPratinjau] = useState(null)
+  const [scanSk, setScanSk] = useState(null)
   const [scanSuratOpen, setScanSuratOpen] = useState(false)
   const [chartRow, setChartRow] = useState(null)
   const [bukuRow, setBukuRow] = useState(null)
@@ -606,6 +607,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     }
     if (a.kind === 'surat-edit') {
       setSuratEditRow(row)
+      return
+    }
+    if (a.kind === 'scan-sk') {
+      setScanSk({ judul: a.label, modul: a.module, peta: a.peta, create: currentTab?.create })
       return
     }
     if (a.kind === 'preview-html') {
@@ -1351,6 +1356,17 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       {qrState && <QrModal title={qrState.title} url={qrState.url} onClose={() => setQrState(null)} />}
 
       {pratinjau && <PreviewHtml judul={pratinjau.judul} html={pratinjau.html} onClose={() => setPratinjau(null)} />}
+
+      {scanSk && scanSk.create && (
+        <ScanSK
+          judul={scanSk.judul}
+          modul={scanSk.modul}
+          peta={scanSk.peta}
+          create={scanSk.create}
+          onClose={() => setScanSk(null)}
+          onIsiForm={(nilai) => openForm(scanSk.create, null, nilai)}
+        />
+      )}
 
       {scanSuratOpen && currentTab?.create && (
         <ScanSurat

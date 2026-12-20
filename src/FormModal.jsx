@@ -101,6 +101,7 @@ export default function FormModal({
         const next = { ...v, [f.key]: base64 }
         if (f.targets?.name) next[f.targets.name] = file.name
         if (f.targets?.mime) next[f.targets.mime] = file.type || 'application/octet-stream'
+        if (f.targets?.base64) next[f.targets.base64] = base64
         return next
       })
       setFileNote((x) => ({ ...x, [f.key]: file.name }))

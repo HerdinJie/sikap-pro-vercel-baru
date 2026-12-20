@@ -566,7 +566,15 @@ const KEJADIAN_FIELDS = [
   { key: 'kerugian', label: 'Kerugian (Rp)', type: 'number' },
   { key: 'pelapor', label: 'Pelapor' },
   { key: 'status', label: 'Status', type: 'select', options: ['Dalam Proses', 'Selesai', 'Dibatalkan'] },
-  { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true },
+  {
+    key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true,
+    aiTool: {
+      label: 'AI dari Foto', module: 'aiDeskripsiProduk', inputKey: 'foto_base64',
+      params: (v) => ({ base64Image: v.foto_base64 || '', mimeType: 'image/jpeg' }),
+      apply: (r) => ({ deskripsi: r.deskripsi || r.hasil || r.teks || '' }),
+      summary: (r) => String(r.deskripsi || r.hasil || '').slice(0, 120),
+    },
+  },
   { key: 'tindakan', label: 'Tindakan', type: 'textarea', full: true },
   { key: 'keterangan', label: 'Keterangan', full: true },
   { key: 'koordinat_gps', label: 'Koordinat GPS (lat,lng)', full: true },
@@ -1693,7 +1701,7 @@ const KATALOG_EDIT_FIELDS = [
   { key: 'kontak_wa', label: 'Kontak WA' },
   { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif', 'Habis'] },
   { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true },
-  { key: 'foto_upload', label: 'Tambah Foto Produk', type: 'upload', uploadModule: 'uploadFotoKatalog', accept: 'image/*', full: true },
+  { key: 'foto_upload', label: 'Tambah Foto Produk', type: 'upload', uploadModule: 'uploadFotoKatalog', accept: 'image/*', targets: { base64: 'foto_base64' }, full: true },
 ]
 const AKSI_KATALOG_EDIT = {
   edit: {

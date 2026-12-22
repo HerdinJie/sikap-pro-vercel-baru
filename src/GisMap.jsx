@@ -411,7 +411,7 @@ export default function GisMap({ read, simple = false, pdf = false }) {
           <>
             <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
               <label style={{ margin: 0 }}>Pewarnaan Peta (Choropleth)</label>
-              <select value={choro} onChange={(e) => setChoro(e.target.value)} style={{ marginTop: 6 }}>
+              <select value={choro} aria-label="Pewarnaan Peta (Choropleth)" onChange={(e) => setChoro(e.target.value)} style={{ marginTop: 6 }}>
                 <option value="none">Warna Default</option>
                 <option value="penduduk">Jumlah Penduduk</option>
                 <option value="umkm">Jumlah UMKM</option>

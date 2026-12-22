@@ -30,8 +30,12 @@ const _cacheInFlight_ = new Map()
 function _cacheKey_(module, filter) {
   return module + '|' + JSON.stringify(filter || {})
 }
+const _STARTUP_KEY_ = 'sikap_startup_cache'
+const _STARTUP_TTL_ = 3 * 60 * 1000
+
 function _cacheBersih_() {
   _cacheBaca_.clear()
+  try { sessionStorage.removeItem(_STARTUP_KEY_) } catch (e) {}
 }
 function _cacheAmbil_(key) {
   const hit = _cacheBaca_.get(key)
@@ -177,7 +181,19 @@ export const api = {
     return apiPost('auth.me', {}, { requireAuth: true })
   },
   startup() {
-    return apiPost('app.startup', {}, { requireAuth: true })
+    // Payload startup berat (~5-8 dtk di GAS). Cache singkat di sessionStorage
+    // agar buka-ulang aplikasi di tab yang sama langsung tampil.
+    try {
+      const raw = sessionStorage.getItem(_STARTUP_KEY_)
+      if (raw) {
+        const c = JSON.parse(raw)
+        if (c && c.waktu && Date.now() - c.waktu < _STARTUP_TTL_) return Promise.resolve(c.data)
+      }
+    } catch (e) {}
+    return apiPost('app.startup', {}, { requireAuth: true }).then((data) => {
+      try { sessionStorage.setItem(_STARTUP_KEY_, JSON.stringify({ waktu: Date.now(), data: data })) } catch (e) {}
+      return data
+    })
   },
   moduleRead(module, filter = {}, opsi = {}) {
     const key = _cacheKey_(module, filter)

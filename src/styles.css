@@ -436,7 +436,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   .sidebar.mini .menu-item span,
   .sidebar.mini .theme-btn span,
   .sidebar.mini .display-panel-dot { display: none; }
-  .sidebar.mini .menu-item { justify-content: center; padding: 12px 0; }
+  .sidebar.mini .menu-item > .menu-link { justify-content: center; padding: 12px 0; }
   .sidebar.mini .sidebar-brand { flex-direction: column; justify-content: center; gap: 8px; padding: 14px 8px; }
   .sidebar.mini .sidebar-toggle { margin-left: 0; }
 }
@@ -476,8 +476,8 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   list-style: none;
 }
 .menu-item {
-  display: flex; align-items: center; gap: 10px;
-  padding: 9px 11px;
+  display: flex; align-items: center;
+  padding: 0;
   margin: 1px 0;
   border-radius: var(--r-sm);
   color: var(--text-sidebar);
@@ -488,6 +488,13 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   list-style: none;
   user-select: none;
 }
+.menu-item > .menu-link {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 9px 11px;
+  background: none; border: 0; border-radius: inherit;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.menu-item > .menu-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .menu-item i { width: 18px; text-align: center; font-size: 0.9rem; }
 .menu-item:hover { background: var(--bg-sidebar-hover); color: #fff; }
 .menu-item.active {

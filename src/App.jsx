@@ -992,20 +992,22 @@ export default function App() {
                   className={`menu-item ${active === m.key ? 'active' : ''}`}
                   key={m.key}
                   data-page={m.key}
-                  role="button"
-                  tabIndex={0}
-                  onMouseEnter={() => prefetchMenu(m.key)}
-                  onFocus={() => prefetchMenu(m.key)}
-                  aria-current={active === m.key ? 'page' : undefined}
-                  onClick={() => { setActive(m.key); setSidebarOpen(false) }}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActive(m.key); setSidebarOpen(false) } }}
                   title={m.label}
                 >
-                  <i className={m.icon}></i>
-                  <span>{m.label}</span>
-                  {Number((liveBadges || startupBadges)[m.key]) > 0 && (
-                    <span className="menu-badge">{Number((liveBadges || startupBadges)[m.key]) > 99 ? '99+' : (liveBadges || startupBadges)[m.key]}</span>
-                  )}
+                  <button
+                    type="button"
+                    className="menu-link"
+                    aria-current={active === m.key ? 'page' : undefined}
+                    onMouseEnter={() => prefetchMenu(m.key)}
+                    onFocus={() => prefetchMenu(m.key)}
+                    onClick={() => { setActive(m.key); setSidebarOpen(false) }}
+                  >
+                    <i className={m.icon} aria-hidden="true"></i>
+                    <span>{m.label}</span>
+                    {Number((liveBadges || startupBadges)[m.key]) > 0 && (
+                      <span className="menu-badge">{Number((liveBadges || startupBadges)[m.key]) > 99 ? '99+' : (liveBadges || startupBadges)[m.key]}</span>
+                    )}
+                  </button>
                 </li>
               )),
             ]

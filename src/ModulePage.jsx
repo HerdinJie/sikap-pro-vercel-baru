@@ -25,6 +25,54 @@ import ScanUndangan from './ScanUndangan.jsx'
 import StatusSistem from './StatusSistem.jsx'
 import TriggerPinjam from './TriggerPinjam.jsx'
 
+// Jenis tab yang tidak memakai module.read (komponennya mengurus data sendiri).
+const KIND_TANPA_READ = ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif', 'bansos-laporan', 'pembangunan-laporan', 'kapasitas-form', 'bumdes-laporan', 'pemeliharaan-panel', 'laporan-otomatis-panel', 'deteksi-hama', 'video-tv']
+
+// Prefetch saat hover/fokus menu: muat chunk komponen + data tab pertama lebih awal.
+const PRELOAD_KIND = {
+  'surat-builder': () => import('./SuratBuilder.jsx'),
+  'rak-editor': () => import('./RakEditor.jsx'),
+  'pos': () => import('./PosKasir.jsx'),
+  'pos-riwayat': () => import('./RiwayatKasir.jsx'),
+  'ekspor-data': () => import('./EksporData.jsx'),
+  'ekspor-splp': () => import('./EksporData.jsx'),
+  'report-builder': () => import('./ReportBuilder.jsx'),
+  'harga-input': () => import('./HargaInput.jsx'),
+  'antrian-petugas': () => import('./AntrianPetugas.jsx'),
+  'backup-panel': () => import('./BackupPanel.jsx'),
+  'peta-batas': () => import('./PetaBatas.jsx'),
+  'agenda-kalender': () => import('./AgendaExtras.jsx'),
+  'map': () => import('./GisMap.jsx'),
+}
+var _prefetchTimer = null
+var _prefetchTerakhir = {}
+function _prefetchSekarang_(menuKey) {
+  try {
+    if (!api.getToken()) return
+    const def = MODULES[menuKey]
+    const tab = def && def.tabs && def.tabs[0]
+    if (!tab) return
+    const t = Date.now()
+    if (_prefetchTerakhir[menuKey] && t - _prefetchTerakhir[menuKey] < 120000) return
+    _prefetchTerakhir[menuKey] = t
+    const muat = PRELOAD_KIND[tab.kind]
+    if (muat) muat().catch(() => {})
+    if (!tab.read || !tab.read.module || KIND_TANPA_READ.includes(tab.kind)) return
+    const df = defaultFilter(tab)
+    const payload = { ...(tab.fixedFilter || {}), ...df }
+    if (!tab.filters) delete payload.search
+    delete payload.tahun
+    delete payload.bulan
+    if (tab.filters && tab.filters.some((f) => f.key === 'tahun') && df.tahun) payload.tahun = df.tahun
+    if (tab.filters && tab.filters.some((f) => f.key === 'bulan') && df.bulan) payload.bulan = df.bulan
+    api.moduleRead(tab.read.module, payload).catch(() => {})
+  } catch (e) {}
+}
+export function prefetchMenu(menuKey) {
+  if (_prefetchTimer) clearTimeout(_prefetchTimer)
+  _prefetchTimer = setTimeout(() => _prefetchSekarang_(menuKey), 350)
+}
+
 // Komponen berat dimuat sesuai kebutuhan agar halaman awal ringan.
 const GisMap = lazy(() => import('./GisMap.jsx'))
 const SuratBuilder = lazy(() => import('./SuratBuilder.jsx'))
@@ -457,7 +505,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       setError('')
       return
     }
-    if (['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif', 'bansos-laporan', 'pembangunan-laporan', 'kapasitas-form', 'bumdes-laporan', 'pemeliharaan-panel', 'laporan-otomatis-panel', 'deteksi-hama', 'video-tv'].includes(currentTab.kind)) {
+    if (KIND_TANPA_READ.includes(currentTab.kind)) {
       setData(null)
       setError('')
       return
@@ -984,7 +1032,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
               <i className={`fas ${exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'}`}></i> Excel
             </button>
           )}
-          <button className="btn btn-ghost" type="button" onClick={() => muatUlang()} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif', 'bansos-laporan', 'pembangunan-laporan', 'kapasitas-form', 'bumdes-laporan', 'pemeliharaan-panel', 'laporan-otomatis-panel', 'deteksi-hama', 'video-tv'].includes(currentTab?.kind)}>
+          <button className="btn btn-ghost" type="button" onClick={() => muatUlang()} disabled={loading || KIND_TANPA_READ.includes(currentTab?.kind)}>
             <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'}`}></i> Muat ulang
           </button>
         </div>

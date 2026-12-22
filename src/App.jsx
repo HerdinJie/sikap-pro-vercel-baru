@@ -3,7 +3,7 @@ import { api } from './api.js'
 import { toastError, toastInfo, toastSuccess } from './ui.jsx'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
 import { BarCard, DoughnutCard, PiramidaChart, TrenChart, TopList } from './Charts.jsx'
-import ModulePage from './ModulePage.jsx'
+import ModulePage, { prefetchMenu } from './ModulePage.jsx'
 import ErrorBoundary from './ErrorBoundary.jsx'
 import PublikPage from './PublikPage.jsx'
 import WargaPage from './WargaPage.jsx'
@@ -994,6 +994,8 @@ export default function App() {
                   data-page={m.key}
                   role="button"
                   tabIndex={0}
+                  onMouseEnter={() => prefetchMenu(m.key)}
+                  onFocus={() => prefetchMenu(m.key)}
                   aria-current={active === m.key ? 'page' : undefined}
                   onClick={() => { setActive(m.key); setSidebarOpen(false) }}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActive(m.key); setSidebarOpen(false) } }}

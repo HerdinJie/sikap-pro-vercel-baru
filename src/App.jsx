@@ -992,7 +992,11 @@ export default function App() {
                   className={`menu-item ${active === m.key ? 'active' : ''}`}
                   key={m.key}
                   data-page={m.key}
+                  role="button"
+                  tabIndex={0}
+                  aria-current={active === m.key ? 'page' : undefined}
                   onClick={() => { setActive(m.key); setSidebarOpen(false) }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActive(m.key); setSidebarOpen(false) } }}
                   title={m.label}
                 >
                   <i className={m.icon}></i>

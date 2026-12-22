@@ -107,17 +107,21 @@ function fmt(key, value) {
   if (/TANGGAL|WAKTU|TGL|DATE/i.test(k) && typeof value === 'string') {
     return value.replace('T', ' ').slice(0, 19)
   }
-  if (/JUMLAH|NOMINAL|SALDO|HARGA|PAGU|NILAI|BIAYA|ANGGARAN|PENDAPATAN|BELANJA/i.test(k) && value !== '' && !isNaN(Number(value))) {
+  if (/JUMLAH|NOMINAL|SALDO|HARGA|PAGU|NILAI|BIAYA|ANGGARAN|PENDAPATAN|BELANJA|OMZET|\bKAS\b/i.test(k) && value !== '' && !isNaN(Number(value))) {
     return 'Rp ' + Number(value).toLocaleString('id-ID')
   }
   return String(value)
 }
 
+const AKRONIM = { kpi: 'KPI', rt: 'RT', rw: 'RW', nik: 'NIK', kk: 'KK', spm: 'SPM', umkm: 'UMKM', pos: 'POS', ai: 'AI', id: 'ID', bku: 'BKU', rab: 'RAB', spp: 'SPP', spj: 'SPJ', gps: 'GPS', pdf: 'PDF', url: 'URL', hp: 'HP', wa: 'WA', tv: 'TV', sdgs: 'SDGs', apbkam: 'APBKam', bumdes: 'BUMDes' }
+
 const prettify = (key) =>
   String(key || '')
     .replace(/_/g, ' ')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .split(' ')
+    .map((w) => AKRONIM[w.toLowerCase()] || (w ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join(' ')
 
 // Bangun satu seksi modal detail dari hasil module.read.
 function buildDetailSection(label, result, mode) {

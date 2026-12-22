@@ -976,6 +976,8 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
     background: rgba(15, 23, 42, 0.55);
     z-index: 900;
   }
+  .row-actions { white-space: normal; max-width: 88px; }
+  .row-actions .btn-icon-only { margin: 2px; }
   .hamburger-btn { display: inline-block; }
   .topbar { padding: 0 var(--s-md); }
   .user-info { display: none; }
@@ -1853,7 +1855,8 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 
 .meta-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  /* auto-fit: track kosong dilipat, jadi satu teks panjang memakai lebar penuh */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px;
   margin-bottom: var(--s-md);
 }

@@ -787,7 +787,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   white-space: nowrap;
 }
 .sub-tab:hover { background: var(--bg-hover); color: var(--text-primary); }
-.sub-tab.active { background: var(--primary); color: #fff; }
+.sub-tab.active { background: var(--primary); color: var(--on-primary, #fff); }
 .sub-tab.active i { color: var(--accent); }
 
 /* ============================================================
@@ -825,7 +825,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 }
 .data-table th {
   background: var(--bg-hover);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-weight: 700;
   font-size: 0.72rem;
   text-transform: uppercase;
@@ -1021,7 +1021,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   font-size: 0.82rem;
   font-weight: 600;
 }
-.step.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.step.active { background: var(--primary); border-color: var(--primary); color: var(--on-primary, #fff); }
 .step.active .step-num { color: var(--accent); }
 .step.done { background: var(--success-bg); border-color: var(--success); color: var(--success); }
 .step-num { display: inline-flex; font-size: 0.75rem; }
@@ -1532,7 +1532,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   line-height: 1.5;
   white-space: pre-wrap;
 }
-.chat-bubble.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+.chat-bubble.user { align-self: flex-end; background: var(--primary); color: var(--on-primary, #fff); border-bottom-right-radius: 4px; }
 .chat-bubble.ai { align-self: flex-start; background: var(--bg-hover); color: var(--text-primary); border-bottom-left-radius: 4px; }
 
 /* Halaman verifikasi QR publik */
@@ -1618,7 +1618,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   color: var(--text-primary);
 }
 .modul-chip input { width: 15px; height: 15px; margin: 0; padding: 0; }
-.modul-chip.aktif { background: var(--primary); border-color: var(--primary); color: #fff; }
+.modul-chip.aktif { background: var(--primary); border-color: var(--primary); color: var(--on-primary, #fff); }
 .modul-chip.aktif i { color: var(--accent); }
 
 /* Kalender Agenda */
@@ -1669,7 +1669,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 }
 .antrian-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--sh); }
 .antrian-btn i { font-size: 1.15rem; color: var(--primary); }
-.antrian-btn.panggil { background: var(--primary); border-color: var(--primary); color: #fff; }
+.antrian-btn.panggil { background: var(--primary); border-color: var(--primary); color: var(--on-primary, #fff); }
 .antrian-btn.panggil i { color: var(--accent); }
 .antrian-btn.sukses { background: var(--success-bg); border-color: var(--success); color: var(--success); }
 .antrian-btn.sukses i { color: var(--success); }
@@ -1950,7 +1950,7 @@ h3 { font-size: 1rem; margin-bottom: 8px; }
   color: var(--primary);
   font-size: 0.72rem;
 }
-.tpl-card .kategori-info:hover { background: var(--primary); color: #fff; }
+.tpl-card .kategori-info:hover { background: var(--primary); color: var(--on-primary, #fff); }
 
 /* Info kategori surat */
 .tpl-card { position: relative; }
@@ -1962,7 +1962,7 @@ h3 { font-size: 1rem; margin-bottom: 8px; }
   color: var(--primary);
   font-size: 0.72rem;
 }
-.tpl-card .kategori-info:hover { background: var(--primary); color: #fff; }
+.tpl-card .kategori-info:hover { background: var(--primary); color: var(--on-primary, #fff); }
 
 /* Dashboard TV: layar fokus antrian */
 .cmd-fokus {

@@ -1053,6 +1053,7 @@ export default function App() {
               ref={searchRef}
               type="text"
               id="globalSearch"
+              aria-label="Cari nama atau NIK di seluruh kampung"
               className="search-input"
               placeholder="Cari nama atau NIK di seluruh kampung… (⌘/Ctrl+K)"
               autoComplete="off"

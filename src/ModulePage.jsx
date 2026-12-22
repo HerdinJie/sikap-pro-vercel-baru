@@ -1162,9 +1162,10 @@ export default function ModulePage({ moduleKey, onNavigate }) {
             <div className="filter-bar">
               {currentTab.filters.map((f) => (
                 <div className={`filter-group ${f.type === 'text' && f.key === 'search' ? 'grow' : ''}`} key={f.key}>
-                  <label className="filter-label">{f.label}</label>
+                  <label className="filter-label" htmlFor={`filter-${f.key}`}>{f.label}</label>
                   {f.type === 'select' ? (
                     <select
+                      id={`filter-${f.key}`}
                       className="filter-select"
                       value={filter[f.key] ?? ''}
                       onChange={(e) => setFilter((prev) => ({ ...prev, [f.key]: e.target.value, page: 1 }))}
@@ -1175,6 +1176,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                     </select>
                   ) : (
                     <input
+                      id={`filter-${f.key}`}
                       className="filter-input"
                       type={f.type === 'number' ? 'number' : 'text'}
                       placeholder={f.placeholder || ''}

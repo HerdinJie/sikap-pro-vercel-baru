@@ -793,7 +793,7 @@ export default function App() {
         /* diamkan; badge lama tetap tampil */
       }
     }
-    muat()
+    // Badge awal sudah tersedia dari startup; cukup perbarui berkala.
     const t = setInterval(muat, 60000)
     return () => {
       cancelled = true

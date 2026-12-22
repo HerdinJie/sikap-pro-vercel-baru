@@ -163,7 +163,19 @@ export const api = {
   },
   endpoint: API_ENDPOINT,
   publicAppInfo() {
-    return apiPost('public.appInfo', {}, { requireAuth: false })
+    // Info publik jarang berubah: cache 30 menit agar tidak menahan boot.
+    const KEY = 'sikap_appinfo_cache'
+    try {
+      const raw = sessionStorage.getItem(KEY)
+      if (raw) {
+        const c = JSON.parse(raw)
+        if (c && c.waktu && Date.now() - c.waktu < 30 * 60 * 1000) return Promise.resolve(c.data)
+      }
+    } catch (e) {}
+    return apiPost('public.appInfo', {}, { requireAuth: false }).then((data) => {
+      try { sessionStorage.setItem(KEY, JSON.stringify({ waktu: Date.now(), data: data })) } catch (e) {}
+      return data
+    })
   },
   publicRead(module, filter = {}) {
     return apiPost('public.read', { module, filter }, { requireAuth: false })

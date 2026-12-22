@@ -22,6 +22,7 @@ function setToken(token) {
 // Menu yang dibuka ulang memakai hasil ini; setiap aksi tulis mengosongkannya
 // supaya data tidak basi setelah ada perubahan.
 const _CACHE_TTL_ = 5 * 60 * 1000
+const _CACHE_FRESH_ = 60 * 1000 // di atas ini: tampilkan cache, lalu segarkan diam-diam
 const _CACHE_MAX_ = 25
 const _cacheBaca_ = new Map()
 const _cacheInFlight_ = new Map()
@@ -39,7 +40,20 @@ function _cacheAmbil_(key) {
   // sentuh ulang supaya menjadi yang terakhir dibuang (LRU sederhana)
   _cacheBaca_.delete(key)
   _cacheBaca_.set(key, hit)
-  return hit.data
+  return hit
+}
+// Ambil versi terbaru di latar belakang tanpa menahan tampilan.
+function _cacheSegarkan_(key, module, filter, onRefresh) {
+  if (_cacheInFlight_.has(key)) return
+  const p = apiPost('module.read', { module, filter }, { requireAuth: true })
+    .then((data) => {
+      _cacheSimpan_(key, data)
+      if (typeof onRefresh === 'function') { try { onRefresh(data) } catch (e) {} }
+      return data
+    })
+    .catch(() => {})
+    .finally(() => _cacheInFlight_.delete(key))
+  _cacheInFlight_.set(key, p)
 }
 function _cacheSimpan_(key, data) {
   if (_cacheBaca_.size >= _CACHE_MAX_) {
@@ -130,7 +144,11 @@ export const api = {
     const key = _cacheKey_(module, filter)
     if (!opsi.force) {
       const hit = _cacheAmbil_(key)
-      if (hit !== null) return Promise.resolve(hit)
+      if (hit) {
+        // Stale-while-revalidate: cache tampil dulu, versi terbaru menyusul.
+        if (Date.now() - hit.waktu > _CACHE_FRESH_) _cacheSegarkan_(key, module, filter, opsi.onRefresh)
+        return Promise.resolve(hit.data)
+      }
       // Request yang sama sedang berjalan (mis. StrictMode memanggil effect 2x) → ikut yang itu.
       if (_cacheInFlight_.has(key)) return _cacheInFlight_.get(key)
     }

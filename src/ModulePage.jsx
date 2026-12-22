@@ -475,7 +475,13 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     if (currentTab.filters?.some((f) => f.key === 'bulan') && filter.bulan) payload.bulan = filter.bulan
 
     api
-      .moduleRead(currentTab.read.module, payload)
+      .moduleRead(currentTab.read.module, payload, {
+        // SWR: data cache tampil dulu; kalau sudah agak lama, tabel diperbarui diam-diam.
+        onRefresh: (fresh) => {
+          if (id !== reqId.current) return
+          setData(fresh?.result ?? null)
+        },
+      })
       .then((res) => {
         if (id !== reqId.current) return
         setData(res?.result ?? null)

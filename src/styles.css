@@ -978,6 +978,8 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   }
   .row-actions { white-space: normal; max-width: 88px; }
   .row-actions .btn-icon-only { margin: 2px; }
+  .page-header { flex-wrap: wrap; }
+  .pagination-controls { flex-wrap: wrap; }
   .hamburger-btn { display: inline-block; }
   .topbar { padding: 0 var(--s-md); }
   .user-info { display: none; }
@@ -1753,6 +1755,10 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 }
 .data-table th.aksi-sticky { background: var(--bg-hover); z-index: 3; }
 .data-table tbody tr:hover td.aksi-sticky { background: var(--bg-hover); }
+@media (max-width: 900px) {
+  /* Di layar sempit kolom aksi jangan sticky: ia menutupi kolom lain */
+  .data-table th.aksi-sticky, .data-table td.aksi-sticky { position: static; box-shadow: none; }
+}
 
 /* Nilai statistik panjang tidak meluber dari kartu */
 .stat-card strong, .stat-value { overflow-wrap: anywhere; word-break: break-word; }

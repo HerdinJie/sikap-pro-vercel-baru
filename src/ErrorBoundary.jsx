@@ -16,16 +16,23 @@ export default class ErrorBoundary extends Component {
 
   render() {
     if (this.state.error) {
+      const pesan = String((this.state.error && this.state.error.message) || this.state.error)
+      // Chunk basi setelah deploy baru: coba lagi tidak akan berhasil, harus muat ulang.
+      const chunkBasi = /Failed to fetch dynamically imported module|Importing a module script failed/i.test(pesan)
       return (
         <div className="card">
           <div className="empty-state">
             <i className="fas fa-triangle-exclamation" style={{ color: 'var(--danger)' }}></i>
-            <span className="state-title">Halaman ini gagal dimuat.</span>
+            <span className="state-title">{chunkBasi ? 'Versi aplikasi sudah diperbarui.' : 'Halaman ini gagal dimuat.'}</span>
             <p className="muted" style={{ fontSize: '0.8rem', maxWidth: 520 }}>
-              {String((this.state.error && this.state.error.message) || this.state.error)}
+              {chunkBasi ? 'Muat ulang halaman untuk memakai versi terbaru.' : pesan}
             </p>
-            <button className="btn btn-primary" type="button" onClick={() => this.setState({ error: null })}>
-              <i className="fas fa-sync-alt"></i> Coba lagi
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={() => { if (chunkBasi) window.location.reload(); else this.setState({ error: null }) }}
+            >
+              <i className="fas fa-sync-alt"></i> {chunkBasi ? 'Muat ulang' : 'Coba lagi'}
             </button>
           </div>
         </div>

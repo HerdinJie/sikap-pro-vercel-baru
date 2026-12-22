@@ -378,7 +378,7 @@ export default function GisMap({ read, simple = false, pdf = false }) {
         )}
         <div className="map-panel-title">
           <span><i className="fas fa-map"></i> Kontrol Peta</span>
-          <button className="btn btn-ghost" style={{ padding: '2px 8px', minHeight: 26 }} type="button" onClick={() => setPanelOpen(false)}>
+          <button className="btn btn-ghost" style={{ padding: '2px 8px', minHeight: 26 }} type="button" aria-label="Tutup panel peta" title="Tutup panel peta" onClick={() => setPanelOpen(false)}>
             <i className="fas fa-chevron-left"></i>
           </button>
         </div>

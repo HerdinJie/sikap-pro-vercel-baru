@@ -12,6 +12,16 @@ const WARNA_KAT = {
   'Perjalanan Dinas': '#8b5cf6',
 }
 const warnaKat = (k) => WARNA_KAT[k] || '#64748b'
+const _lumTeks = (hex) => {
+  const c = String(hex).replace('#', '')
+  const v = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)))
+  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+}
+// Pilih teks putih atau gelap sesuai kontras terbaik di atas warna kategori.
+const teksDiAtas = (hex) => {
+  const L = _lumTeks(hex)
+  return (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? '#0b1220' : '#ffffff'
+}
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const tglPendek = (v) => {
   const s = String(v || '').slice(0, 10)
@@ -88,9 +98,9 @@ export function AgendaKalender({ onTambah, onEdit, onPengumuman }) {
     <div>
       <div className="filter-bar">
         <div className="filter-actions" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <button className="btn btn-ghost" type="button" onClick={() => geser(-1)}><i className="fas fa-chevron-left"></i></button>
+          <button className="btn btn-ghost" type="button" aria-label="Bulan sebelumnya" title="Bulan sebelumnya" onClick={() => geser(-1)}><i className="fas fa-chevron-left"></i></button>
           <strong style={{ minWidth: 150, textAlign: 'center' }}>{BULAN[bln - 1]} {thn}</strong>
-          <button className="btn btn-ghost" type="button" onClick={() => geser(1)}><i className="fas fa-chevron-right"></i></button>
+          <button className="btn btn-ghost" type="button" aria-label="Bulan berikutnya" title="Bulan berikutnya" onClick={() => geser(1)}><i className="fas fa-chevron-right"></i></button>
           <button className="btn btn-ghost" type="button" onClick={() => { const n = new Date(); setThn(n.getFullYear()); setBln(n.getMonth() + 1) }}>Hari Ini</button>
         </div>
         <button className="btn btn-primary" type="button" onClick={() => onTambah && onTambah()}>
@@ -120,7 +130,7 @@ export function AgendaKalender({ onTambah, onEdit, onPengumuman }) {
                     <div
                       className="kal-chip"
                       key={j}
-                      style={{ background: warnaKat(x.KATEGORI) }}
+                      style={{ background: warnaKat(x.KATEGORI), color: teksDiAtas(warnaKat(x.KATEGORI)) }}
                       title={x.JUDUL_KEGIATAN}
                       onClick={(e) => { e.stopPropagation(); setDetail(x) }}
                     >
@@ -205,7 +215,7 @@ export function AgendaKalender({ onTambah, onEdit, onPengumuman }) {
               <button type="button" className="modal-close" onClick={() => setDetail(null)}>&times;</button>
             </div>
             <div className="modal-body">
-              <div className="kv"><span>Kategori</span><strong><span className="badge-soft" style={{ background: warnaKat(detail.KATEGORI), color: '#fff' }}>{detail.KATEGORI || 'Lainnya'}</span></strong></div>
+              <div className="kv"><span>Kategori</span><strong><span className="badge-soft" style={{ background: warnaKat(detail.KATEGORI), color: teksDiAtas(warnaKat(detail.KATEGORI)) }}>{detail.KATEGORI || 'Lainnya'}</span></strong></div>
               <div className="kv"><span>Tanggal</span><strong>{tglPendek(detail.TANGGAL_MULAI)}{detail.TANGGAL_SELESAI && detail.TANGGAL_SELESAI !== detail.TANGGAL_MULAI ? ` s.d. ${tglPendek(detail.TANGGAL_SELESAI)}` : ''}</strong></div>
               <div className="kv"><span>Tempat</span><strong>{detail.TEMPAT || '-'}</strong></div>
               <div className="kv"><span>Penanggung Jawab</span><strong>{detail.PENANGGUNG_JAWAB || '-'}</strong></div>

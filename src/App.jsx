@@ -1016,15 +1016,15 @@ export default function App() {
 
         <div className="sidebar-footer">
           <div id="displayPanelCollapse" className={`display-panel-collapse ${displayPanelOpen ? 'expanded' : ''}`}>
-            <button className="theme-btn" onClick={() => setThemeDark(!themeDark)} id="themeBtn">
+            <button type="button" className="theme-btn" onClick={() => setThemeDark(!themeDark)} id="themeBtn">
               <i className={`fas ${themeDark ? 'fa-sun' : 'fa-moon'}`} id="themeIcon"></i>
               <span id="themeLabel">{themeDark ? 'Mode Terang' : 'Mode Gelap'}</span>
             </button>
-            <button className="theme-btn" onClick={() => setFontSize(fontSize === 'normal' ? 'large' : fontSize === 'large' ? 'xlarge' : 'normal')} id="fontSizeBtn">
+            <button type="button" className="theme-btn" onClick={() => setFontSize(fontSize === 'normal' ? 'large' : fontSize === 'large' ? 'xlarge' : 'normal')} id="fontSizeBtn">
               <i className="fas fa-font" id="fontSizeIcon"></i>
               <span id="fontSizeLabel">Font: {fontSize}</span>
             </button>
-            <button className="theme-btn" onClick={() => setContrastHigh(!contrastHigh)} id="contrastBtn">
+            <button type="button" className="theme-btn" onClick={() => setContrastHigh(!contrastHigh)} id="contrastBtn">
               <i className="fas fa-circle-half-stroke" id="contrastIcon"></i>
               <span id="contrastLabel">Kontras: {contrastHigh ? 'Tinggi' : 'Normal'}</span>
             </button>
@@ -1041,7 +1041,7 @@ export default function App() {
               ))}
             </div>
           </div>
-          <button className="theme-btn display-panel-toggle" onClick={() => setDisplayPanelOpen(!displayPanelOpen)} id="displayPanelBtn">
+          <button type="button" className="theme-btn display-panel-toggle" onClick={() => setDisplayPanelOpen(!displayPanelOpen)} id="displayPanelBtn">
             <i className="fas fa-palette" id="displayPanelIcon"></i>
             <span id="displayPanelLabel">Tampilan</span>
             <span className="display-panel-dot" id="displayPanelDot" style={{ display: (themeDark || fontSize !== 'normal' || contrastHigh) ? 'inline-block' : 'none' }}></span>

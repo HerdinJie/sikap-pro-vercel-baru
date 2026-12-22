@@ -426,15 +426,18 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   transition: width var(--t), flex-basis var(--t), transform var(--t);
   border-right: 1px solid rgba(0,0,0,0.15);
 }
-.sidebar.mini { width: 72px; flex-basis: 72px; }
-.sidebar.mini .sidebar-brand-text,
-.sidebar.mini .sidebar-section-label,
-.sidebar.mini .menu-item span,
-.sidebar.mini .theme-btn span,
-.sidebar.mini .display-panel-dot { display: none; }
-.sidebar.mini .menu-item { justify-content: center; padding: 12px 0; }
-.sidebar.mini .sidebar-brand { justify-content: center; }
-.sidebar.mini .sidebar-toggle { display: none; }
+/* Mini hanya berlaku di desktop; di mobile sidebar selalu tampil penuh. */
+@media (min-width: 901px) {
+  .sidebar.mini { width: 72px; flex-basis: 72px; }
+  .sidebar.mini .sidebar-brand-text,
+  .sidebar.mini .sidebar-section-label,
+  .sidebar.mini .menu-item span,
+  .sidebar.mini .theme-btn span,
+  .sidebar.mini .display-panel-dot { display: none; }
+  .sidebar.mini .menu-item { justify-content: center; padding: 12px 0; }
+  .sidebar.mini .sidebar-brand { flex-direction: column; justify-content: center; gap: 8px; padding: 14px 8px; }
+  .sidebar.mini .sidebar-toggle { margin-left: 0; }
+}
 
 .sidebar-brand {
   display: flex; align-items: center; gap: 10px;
@@ -965,6 +968,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
     transform: translateX(-100%);
   }
   .sidebar.open { transform: translateX(0); }
+  .sidebar-toggle { display: none !important; }
   .sidebar.mini { width: var(--sidebar-w); flex-basis: var(--sidebar-w); }
   .sidebar-overlay {
     display: block;
@@ -1503,7 +1507,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 .theme-swatch.red { background: #7F1D1D; }
 .theme-swatch.purple { background: #4C1D95; }
 .theme-swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--bg-card); }
-.sidebar.mini .theme-swatches { display: none; }
+@media (min-width: 901px) { .sidebar.mini .theme-swatches { display: none; } }
 
 /* Chat Asisten Data (Portal Warga) */
 .warga-chat { margin-top: var(--s-md); }

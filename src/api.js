@@ -13,8 +13,39 @@ function getToken() {
 }
 
 function setToken(token) {
+  _cacheBersih_() // jangan pernah membawa data user lama ke sesi berikutnya
   if (token) localStorage.setItem('sikap_token', token)
   else localStorage.removeItem('sikap_token')
+}
+
+// ---- Cache baca modul (5 menit) ----
+// Menu yang dibuka ulang memakai hasil ini; setiap aksi tulis mengosongkannya
+// supaya data tidak basi setelah ada perubahan.
+const _CACHE_TTL_ = 5 * 60 * 1000
+const _CACHE_MAX_ = 25
+const _cacheBaca_ = new Map()
+const _cacheInFlight_ = new Map()
+
+function _cacheKey_(module, filter) {
+  return module + '|' + JSON.stringify(filter || {})
+}
+function _cacheBersih_() {
+  _cacheBaca_.clear()
+}
+function _cacheAmbil_(key) {
+  const hit = _cacheBaca_.get(key)
+  if (!hit) return null
+  if (Date.now() - hit.waktu > _CACHE_TTL_) { _cacheBaca_.delete(key); return null }
+  // sentuh ulang supaya menjadi yang terakhir dibuang (LRU sederhana)
+  _cacheBaca_.delete(key)
+  _cacheBaca_.set(key, hit)
+  return hit.data
+}
+function _cacheSimpan_(key, data) {
+  if (_cacheBaca_.size >= _CACHE_MAX_) {
+    _cacheBaca_.delete(_cacheBaca_.keys().next().value)
+  }
+  _cacheBaca_.set(key, { waktu: Date.now(), data })
 }
 
 async function apiPost(action, body = {}, { requireAuth = false, injectToken = true } = {}) {
@@ -95,11 +126,26 @@ export const api = {
   startup() {
     return apiPost('app.startup', {}, { requireAuth: true })
   },
-  moduleRead(module, filter = {}) {
-    return apiPost('module.read', { module, filter }, { requireAuth: true })
+  moduleRead(module, filter = {}, opsi = {}) {
+    const key = _cacheKey_(module, filter)
+    if (!opsi.force) {
+      const hit = _cacheAmbil_(key)
+      if (hit !== null) return Promise.resolve(hit)
+      // Request yang sama sedang berjalan (mis. StrictMode memanggil effect 2x) → ikut yang itu.
+      if (_cacheInFlight_.has(key)) return _cacheInFlight_.get(key)
+    }
+    const p = apiPost('module.read', { module, filter }, { requireAuth: true })
+      .then((data) => { _cacheSimpan_(key, data); return data })
+      .finally(() => _cacheInFlight_.delete(key))
+    _cacheInFlight_.set(key, p)
+    return p
   },
   moduleWrite(module, payload = {}, filter = {}) {
     return apiPost('module.write', { module, payload, filter }, { requireAuth: true })
+      .then((data) => { _cacheBersih_(); return data })
+  },
+  clearReadCache() {
+    _cacheBersih_()
   },
   // Portal Warga: token warga sendiri, jangan pernah menimpa dengan token petugas.
   wargaLogin(payload) {

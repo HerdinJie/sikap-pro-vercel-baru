@@ -380,6 +380,8 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  // Muat ulang = lewati cache (selalu ambil data terbaru dari server).
+  const muatUlang = () => { api.clearReadCache(); setReloadKey((k) => k + 1) }
   const [notice, setNotice] = useState(null)
   const [busyId, setBusyId] = useState('')
   const [formState, setFormState] = useState(null)
@@ -616,7 +618,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         setNotice({ type: 'ok', text: `${action.label || 'Simpan'}: ${r.message || 'berhasil.'}${catatanEkstra}` })
       }
       setFormState(null)
-      setReloadKey((k) => k + 1)
+      muatUlang()
     } catch (e) {
       setFormState((f) => ({ ...f, busy: false, error: e.message || String(e) }))
     }
@@ -831,7 +833,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         setNotice({ type: 'err', text: `${a.label} gagal: ${r.message || 'tidak diketahui'}` })
       } else {
         setNotice({ type: 'ok', text: `${a.label}: ${r.message || 'berhasil.'}` })
-        setReloadKey((k) => k + 1)
+        muatUlang()
       }
     } catch (e) {
       setNotice({ type: 'err', text: `${a.label} gagal: ${e.message || e}` })
@@ -976,7 +978,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
               <i className={`fas ${exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'}`}></i> Excel
             </button>
           )}
-          <button className="btn btn-ghost" type="button" onClick={() => setReloadKey((k) => k + 1)} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif', 'bansos-laporan', 'pembangunan-laporan', 'kapasitas-form', 'bumdes-laporan', 'pemeliharaan-panel', 'laporan-otomatis-panel', 'deteksi-hama', 'video-tv'].includes(currentTab?.kind)}>
+          <button className="btn btn-ghost" type="button" onClick={() => muatUlang()} disabled={loading || ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif', 'bansos-laporan', 'pembangunan-laporan', 'kapasitas-form', 'bumdes-laporan', 'pemeliharaan-panel', 'laporan-otomatis-panel', 'deteksi-hama', 'video-tv'].includes(currentTab?.kind)}>
             <i className={`fas ${loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'}`}></i> Muat ulang
           </button>
         </div>
@@ -1197,7 +1199,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
             <div className="alert-box err" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <i className="fas fa-triangle-exclamation"></i>
               <span style={{ flex: 1 }}>{error}</span>
-              <button className="btn btn-ghost" type="button" style={{ padding: '2px 10px', minHeight: 28, fontSize: '0.75rem' }} onClick={() => setReloadKey((k) => k + 1)}>
+              <button className="btn btn-ghost" type="button" style={{ padding: '2px 10px', minHeight: 28, fontSize: '0.75rem' }} onClick={() => muatUlang()}>
                 <i className="fas fa-sync-alt"></i> Coba lagi
               </button>
             </div>
@@ -1218,7 +1220,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
           {!loading && !error && (
             <>
               {currentTab?.kind === 'settings' ? (
-                <SettingsView result={data} onReload={() => setReloadKey((k) => k + 1)} />
+                <SettingsView result={data} onReload={() => muatUlang()} />
               ) : (
                 <>
                   {normalized.meta && normalized.rows.length === 0 && <MetaStats meta={normalized.meta} />}
@@ -1378,7 +1380,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
             const r = res.result || {}
             if (r.success === false) throw new Error(r.message || 'Aksi gagal')
             setNotice({ type: 'ok', text: r.message || 'Berhasil.' })
-            setReloadKey((k) => k + 1)
+            muatUlang()
           }}
           onClose={() => setOtpState(null)}
         />
@@ -1496,7 +1498,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
                 onDone={(msg) => {
                   setSuratEditRow(null)
                   setNotice({ type: 'ok', text: msg || 'Draft diperbarui.' })
-                  setReloadKey((k) => k + 1)
+                  muatUlang()
                 }}
               />
             </div>
@@ -1532,7 +1534,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         <ProgramDetail
           program={programRow}
           onClose={() => setProgramRow(null)}
-          onChanged={() => setReloadKey((k) => k + 1)}
+          onChanged={() => muatUlang()}
         />
       )}
 
@@ -1543,7 +1545,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
           onSaved={() => {
             setSpjRow(null)
             setNotice({ type: 'ok', text: 'SPJ tersimpan.' })
-            setReloadKey((k) => k + 1)
+            muatUlang()
           }}
         />
       )}

@@ -62,6 +62,45 @@ function _cacheSimpan_(key, data) {
   _cacheBaca_.set(key, { waktu: Date.now(), data })
 }
 
+// ---- Penggabung request ----
+// Semua module.read yang terjadi dalam satu tick dikirim sebagai satu batch.read.
+let _batchAntre_ = []
+let _batchTimer_ = null
+const _BATCH_MAKS_ = 8
+
+function _batchJadwal_() {
+  if (_batchTimer_) return
+  _batchTimer_ = setTimeout(() => {
+    _batchTimer_ = null
+    const antre = _batchAntre_
+    _batchAntre_ = []
+    _kirimBatch_(antre)
+  }, 30)
+}
+
+function _kirimBatch_(antre) {
+  if (!antre.length) return
+  if (antre.length === 1) {
+    const x = antre[0]
+    apiPost('module.read', { module: x.module, filter: x.filter }, { requireAuth: true }).then(x.resolve).catch(x.reject)
+    return
+  }
+  apiPost('batch.read', { items: antre.map((x) => ({ module: x.module, filter: x.filter })) }, { requireAuth: true })
+    .then((res) => {
+      const hasil = (res && res.items) || []
+      antre.forEach((x, k) => {
+        const d = hasil[k]
+        x.resolve(d && d.ok ? { module: x.module, result: d.result } : { module: x.module, result: null })
+      })
+    })
+    .catch(() => {
+      // Deployment lama belum punya batch.read: jatuhkan ke request masing-masing.
+      antre.forEach((x) => {
+        apiPost('module.read', { module: x.module, filter: x.filter }, { requireAuth: true }).then(x.resolve).catch(x.reject)
+      })
+    })
+}
+
 async function apiPost(action, body = {}, { requireAuth = false, injectToken = true } = {}) {
   if (!API_ENDPOINT) {
     throw new Error('Endpoint API belum di-set. Isi VITE_API_ENDPOINT atau VITE_API_BASE_URL di .env')
@@ -152,7 +191,12 @@ export const api = {
       // Request yang sama sedang berjalan (mis. StrictMode memanggil effect 2x) → ikut yang itu.
       if (_cacheInFlight_.has(key)) return _cacheInFlight_.get(key)
     }
-    const p = apiPost('module.read', { module, filter }, { requireAuth: true })
+    const p = (opsi.batch === false
+      ? apiPost('module.read', { module, filter }, { requireAuth: true })
+      : new Promise((resolve, reject) => {
+          _batchAntre_.push({ module: module, filter: filter, resolve: resolve, reject: reject })
+          _batchJadwal_()
+        }))
       .then((data) => { _cacheSimpan_(key, data); return data })
       .finally(() => _cacheInFlight_.delete(key))
     _cacheInFlight_.set(key, p)

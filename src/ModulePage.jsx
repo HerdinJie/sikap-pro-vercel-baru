@@ -550,7 +550,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       return
     }
     let cancelled = false
-    Promise.allSettled(panels.map((p) => api.moduleRead(p.module, p.pakaiFilter ? { ...(p.filter || {}), ...filter } : (p.filter || {})))).then((hasil) => {
+    Promise.allSettled(panels.map((p) => api.moduleRead(p.module, p.pakaiFilter ? { ...(p.filter || {}), ...filter } : (p.filter || {}), { batch: false }))).then((hasil) => {
       if (cancelled) return
       const next = {}
       panels.forEach((pnl, i) => {

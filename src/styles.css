@@ -1899,7 +1899,8 @@ h3 { font-size: 1rem; margin-bottom: 8px; }
   width: 190px; height: 190px; border-radius: 50%;
   background: rgba(201, 162, 39, 0.16);
 }
-.dash-hero-sapaan { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; }
+.dash-hero-left { min-width: 0; flex: 1 1 220px; }
+.dash-hero-sapaan { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .dash-hero-sub { color: rgba(255,255,255,0.72); font-size: 0.82rem; margin-top: 2px; }
 .dash-hero-clock {
   background: rgba(201, 162, 39, 0.14);

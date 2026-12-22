@@ -91,6 +91,7 @@
   --border-strong: #334155;
 
   --primary: #4A8FE7;
+  --on-primary: #0B1220;
   --primary-hover: #6BA5EC;
   --primary-soft: #1E3A5F;
   --accent: #E8C547;
@@ -399,7 +400,7 @@ input:focus, select:focus, textarea:focus {
   transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
   min-height: 38px;
 }
-.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary { background: var(--primary); color: var(--on-primary, #fff); }
 .btn-primary:hover { background: var(--primary-hover); }
 .btn-secondary { background: var(--bg-card); border-color: var(--border-strong); color: var(--text-primary); }
 .btn-accent { background: var(--accent); color: #1A1F2E; }
@@ -468,7 +469,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   font-size: 0.64rem;
   text-transform: uppercase;
   letter-spacing: 0.13em;
-  color: #64748B;
+  color: var(--text-sidebar);
   padding: 14px 10px 6px;
   font-weight: 700;
   list-style: none;
@@ -1467,6 +1468,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 }
 :root[data-app-color="green"][data-theme="dark"] {
   --primary: #10B981; --primary-hover: #34D399; --primary-soft: #14352B;
+  --on-primary: #042F2E;
   --bg-sidebar: #042F2E; --bg-sidebar-hover: #065F46;
   --bg-body: #061A14; --bg-card: #0F2922; --bg-input: #0A1F19; --bg-hover: #1A3C32;
   --border: #225246; --border-strong: #2F6B58;
@@ -1480,6 +1482,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 }
 :root[data-app-color="red"][data-theme="dark"] {
   --primary: #F87171; --primary-hover: #FCA5A5; --primary-soft: #3D1C1C;
+  --on-primary: #450A0A;
   --bg-sidebar: #450A0A; --bg-sidebar-hover: #5C1313;
   --bg-body: #1A0A0A; --bg-card: #2C1515; --bg-input: #220F0F; --bg-hover: #3D1C1C;
   --border: #5A2A2A; --border-strong: #7A3A3A;
@@ -1494,6 +1497,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 }
 :root[data-app-color="purple"][data-theme="dark"] {
   --primary: #A78BFA; --primary-hover: #C4B5FD; --primary-soft: #2D1B4E;
+  --on-primary: #2E1065;
   --bg-sidebar: #2E1065; --bg-sidebar-hover: #3B1A7A;
   --bg-body: #140B2C; --bg-card: #23153C; --bg-input: #1B1030; --bg-hover: #2D1B4E;
   --border: #3D2566; --border-strong: #523A8A;

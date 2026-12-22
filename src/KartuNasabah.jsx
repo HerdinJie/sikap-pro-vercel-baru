@@ -66,7 +66,7 @@ export default function KartuNasabah({ row, kampung, onClose }) {
             <div class="saldo">${fmtRp(row.SALDO)}</div>
           </div>
         </div>
-        <div class="qr">${qr ? `<img src="${qr}" />` : ''}</div>
+        <div class="qr">${qr ? `<img src="${qr}" alt="QR Code kartu nasabah" />` : ''}</div>
         <div class="kaki"><span>${esc(kampung || 'SIKAP-PRO')}</span><span>ID: ${esc(row.ID)}</span></div>
       </div>
       </body></html>`)

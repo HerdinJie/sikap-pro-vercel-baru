@@ -131,7 +131,7 @@ export default function PemeliharaanPanel() {
           <button className="btn btn-ghost" type="button" onClick={arsipToggle} disabled={!!busy}>
             {busy === 'toggle' ? <><i className="fas fa-spinner fa-spin"></i> Memproses…</> : <><i className="fas fa-power-off"></i> {arsip?.auto_aktif ? 'Matikan Trigger' : 'Aktifkan Trigger'}</>}
           </button>
-          <button className="btn btn-ghost" type="button" onClick={muatArsip} disabled={!!busy}><i className="fas fa-sync-alt"></i></button>
+          <button className="btn btn-ghost" type="button" aria-label="Muat ulang arsip" title="Muat ulang arsip" onClick={muatArsip} disabled={!!busy}><i className="fas fa-sync-alt"></i></button>
         </div>
       </div>
 

@@ -145,7 +145,7 @@ export default function VideoTV() {
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
           <h3 style={{ margin: 0 }}><i className="fas fa-list"></i> Daftar Video</h3>
-          <button className="btn btn-ghost" type="button" onClick={muat} disabled={loading}><i className="fas fa-sync-alt"></i></button>
+          <button className="btn btn-ghost" type="button" aria-label="Muat ulang daftar video" title="Muat ulang daftar video" onClick={muat} disabled={loading}><i className="fas fa-sync-alt"></i></button>
         </div>
         {loading ? (
           <div className="skeleton skeleton-card"></div>

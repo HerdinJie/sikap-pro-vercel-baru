@@ -36,7 +36,7 @@ function fotoPopup(url, placeholder) {
   if (!src) {
     return `<div class="popup-img" style="display:flex;align-items:center;justify-content:center;border:1px dashed var(--border);color:var(--text-muted);font-size:12px;"><i class="fas fa-camera" style="margin-right:6px;"></i>${esc(placeholder || 'Tidak ada foto')}</div>`
   }
-  return `<img class="popup-img" src="${esc(src)}" onerror="this.style.display='none'" />`
+  return `<img class="popup-img" alt="" src="${esc(src)}" onerror="this.style.display='none'" />`
 }
 
 function popupHtml(kind, color, title, rows, fotoUrl, fotoPlaceholder) {

@@ -37,7 +37,7 @@ export default function QrModal({ title, url, onClose }) {
     w.document.write(
       `<html><head><title>QR</title></head><body style="margin:0">` +
       `<div style="text-align:center;font-family:sans-serif;padding:24px">` +
-      `<img src="${canvas.toDataURL()}" style="width:260px;height:260px" />` +
+      `<img src="${canvas.toDataURL()}" alt="QR Code" style="width:260px;height:260px" />` +
       `<div style="font-size:11px;word-break:break-all;margin-top:10px">${esc(url)}</div>` +
       `</div></body></html>`,
     )

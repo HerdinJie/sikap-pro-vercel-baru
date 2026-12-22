@@ -396,7 +396,7 @@ export default function WargaPage({ onMasuk }) {
                   onKeyDown={(e) => e.key === 'Enter' && kirimChat()}
                   placeholder="Tulis pertanyaan…"
                 />
-                <button className="btn btn-primary" type="button" onClick={kirimChat} disabled={chatBusy || !chatInput.trim()}>
+                <button className="btn btn-primary" type="button" aria-label="Kirim pesan" title="Kirim pesan" onClick={kirimChat} disabled={chatBusy || !chatInput.trim()}>
                   <i className="fas fa-paper-plane"></i>
                 </button>
               </div>

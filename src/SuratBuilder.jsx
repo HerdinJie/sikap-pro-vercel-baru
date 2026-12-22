@@ -341,7 +341,7 @@ export default function SuratBuilder({ editRow, onDone, onUndangan, onKeArsip })
                 <div
                   className="card tpl-card"
                   key={k.id}
-                  onClick={() => {
+                  role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={() => {
                     setKategori(k.id)
                     setStep(2)
                   }}
@@ -390,7 +390,7 @@ export default function SuratBuilder({ editRow, onDone, onUndangan, onKeArsip })
 
           <div className="tpl-grid">
             {byKategori.map((t) => (
-              <div className="card tpl-card" key={t.kode} onClick={() => pilihTemplate(t)}>
+              <div className="card tpl-card" key={t.kode} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={() => pilihTemplate(t)}>
                 <div className="tpl-card-icon"><i className="fas fa-file-alt"></i></div>
                 <div>
                   <div className="tpl-card-title">{t.nama}</div>
@@ -436,7 +436,7 @@ export default function SuratBuilder({ editRow, onDone, onUndangan, onKeArsip })
                       {wargaOpen === f.key && (wargaResults[f.key] || []).length > 0 && (
                         <div className="ac-list">
                           {(wargaResults[f.key] || []).map((w, i) => (
-                            <div className="ac-item" key={i} onClick={() => pilihWarga(f, w)}>
+                            <div className="ac-item" key={i} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={() => pilihWarga(f, w)}>
                               <div className="ac-name">{w['Nama Lengkap/Panggilan'] || '-'}</div>
                               <div className="ac-detail">NIK: {w.NIK || '-'} · {w['Alamat Lengkap'] || '-'}</div>
                             </div>
@@ -477,7 +477,7 @@ export default function SuratBuilder({ editRow, onDone, onUndangan, onKeArsip })
             </div>
             <div className="modal-body">
               {templates.filter((t) => String(t.kategori || '').toUpperCase() === previewKat.id).map((t) => (
-                <div className="activity" key={t.kode} style={{ cursor: 'pointer' }} onClick={() => { setPreviewKat(null); pilihTemplate(t) }}>
+                <div className="activity" key={t.kode} style={{ cursor: 'pointer' }} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={() => { setPreviewKat(null); pilihTemplate(t) }}>
                   <strong>{t.nama}</strong>
                   <div className="muted" style={{ fontSize: '0.75rem' }}>Kode: {t.kode}</div>
                 </div>

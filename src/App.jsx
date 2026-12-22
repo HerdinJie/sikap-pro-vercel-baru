@@ -1135,7 +1135,7 @@ export default function App() {
               <i className="fas fa-question"></i>
             </button>
 
-            <div className="topbar-user" onClick={() => setUserDropdownOpen(!userDropdownOpen)}>
+            <div className="topbar-user" role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={() => setUserDropdownOpen(!userDropdownOpen)}>
               <div className="user-avatar">{(user.nama || user.username || 'A').slice(0, 1).toUpperCase()}</div>
               <div className="user-info">
                 <div className="user-name">{user.nama || user.username}</div>

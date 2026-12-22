@@ -263,7 +263,7 @@ export default function KiosK({ onMasuk }) {
               {saran.length > 0 && (
                 <div className="ac-list" style={{ position: 'static', marginTop: 6 }}>
                   {saran.map((w, i) => (
-                    <div className="ac-item" key={i} onClick={() => pilihSaran(w)}>
+                    <div className="ac-item" key={i} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={() => pilihSaran(w)}>
                       <div className="ac-name">{w.NAMA || w.nama}</div>
                       <div className="ac-detail">NIK: {w.NIK || w.nik || '-'} · {w.ALAMAT || w.alamat || '-'}</div>
                     </div>

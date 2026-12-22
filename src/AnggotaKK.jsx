@@ -274,7 +274,7 @@ export default function AnggotaKK({ row, onClose }) {
                   {!pilih && hasil.length > 0 && (
                     <div className="ac-list">
                       {hasil.slice(0, 8).map((w, i) => (
-                        <div className="ac-item" key={i} onClick={() => { setPilih(w); setHasil([]) }}>
+                        <div className="ac-item" key={i} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={() => { setPilih(w); setHasil([]) }}>
                           <div className="ac-name">{w['Nama Lengkap/Panggilan']}</div>
                           <div className="ac-detail">NIK: {w.NIK} · KK sekarang: {w['Nomor KK'] || '-'}</div>
                         </div>

@@ -124,7 +124,7 @@ export function AgendaKalender({ onTambah, onEdit, onPengumuman }) {
               const k = `${thn}-${String(bln).padStart(2, '0')}-${String(d).padStart(2, '0')}`
               const list = perHari[k] || []
               return (
-                <div className={`kal-cell ${k === hariIni ? 'hari-ini' : ''}`} key={k} onClick={() => setHari(k)}>
+                <div className={`kal-cell ${k === hariIni ? 'hari-ini' : ''}`} key={k} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={() => setHari(k)}>
                   <div className="kal-num">{d}</div>
                   {list.slice(0, 3).map((x, j) => (
                     <div
@@ -132,7 +132,7 @@ export function AgendaKalender({ onTambah, onEdit, onPengumuman }) {
                       key={j}
                       style={{ background: warnaKat(x.KATEGORI), color: teksDiAtas(warnaKat(x.KATEGORI)) }}
                       title={x.JUDUL_KEGIATAN}
-                      onClick={(e) => { e.stopPropagation(); setDetail(x) }}
+                      role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={(e) => { e.stopPropagation(); setDetail(x) }}
                     >
                       {x.JUDUL_KEGIATAN}
                     </div>
@@ -160,7 +160,7 @@ export function AgendaKalender({ onTambah, onEdit, onPengumuman }) {
               <div style={{ marginTop: 12 }}>
                 <div className="section-title" style={{ margin: '8px 0' }}><i className="fas fa-clock"></i> Agenda 7 Hari ke Depan</div>
                 {depan.map((x, i) => (
-                  <div className="activity" key={i} style={{ cursor: 'pointer', borderLeft: `4px solid ${warnaKat(x.KATEGORI)}`, paddingLeft: 10 }} onClick={() => setDetail(x)}>
+                  <div className="activity" key={i} style={{ cursor: 'pointer', borderLeft: `4px solid ${warnaKat(x.KATEGORI)}`, paddingLeft: 10 }} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={() => setDetail(x)}>
                     <div className="muted" style={{ fontSize: '0.72rem' }}>{tglPendek(x.TANGGAL_MULAI)}</div>
                     <strong>{x.JUDUL_KEGIATAN}</strong>
                     <div className="muted" style={{ fontSize: '0.75rem' }}>{[x.KATEGORI, x.TEMPAT].filter(Boolean).join(' · ') || '-'}</div>
@@ -189,7 +189,7 @@ export function AgendaKalender({ onTambah, onEdit, onPengumuman }) {
             <div className="modal-body">
               {!listHari.length && <p className="muted">Tidak ada kegiatan pada tanggal ini.</p>}
               {listHari.map((x, i) => (
-                <div className="activity" key={i} style={{ cursor: 'pointer' }} onClick={() => setDetail(x)}>
+                <div className="activity" key={i} style={{ cursor: 'pointer' }} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={() => setDetail(x)}>
                   <div style={{ borderLeft: `4px solid ${warnaKat(x.KATEGORI)}`, paddingLeft: 10 }}>
                     <strong>{x.JUDUL_KEGIATAN}</strong>
                     <div className="muted" style={{ fontSize: '0.78rem' }}>{[x.KATEGORI, x.TEMPAT, x.STATUS].filter(Boolean).join(' · ')}</div>

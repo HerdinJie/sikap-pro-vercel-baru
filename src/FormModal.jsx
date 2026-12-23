@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import { useModalEsc } from './ui.jsx'
 
@@ -16,6 +16,7 @@ export default function FormModal({
   title,
   fields = [],
   initial = {},
+  loading = false,
   busy = false,
   error = '',
   submitLabel = 'Simpan',
@@ -23,7 +24,7 @@ export default function FormModal({
   onClose,
 }) {
   useModalEsc(onClose)
-  const [values, setValues] = useState(() => {
+  const susunNilai = () => {
     const v = {}
     fields.forEach((f) => {
       if (f.type === 'rows') {
@@ -42,7 +43,13 @@ export default function FormModal({
       }
     })
     return v
-  })
+  }
+  const [values, setValues] = useState(susunNilai)
+  // Saat prefill selesai (loading false), isi field dengan nilai terbaru.
+  useEffect(() => {
+    if (!loading) setValues(susunNilai())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading])
   const [localErr, setLocalErr] = useState('')
   const [fileNote, setFileNote] = useState({})
   const [aiBusy, setAiBusy] = useState('')
@@ -157,7 +164,15 @@ export default function FormModal({
             &times;
           </button>
         </div>
-        <div className="modal-body">
+        <div className={'modal-body' + (loading ? ' sedang-muat' : '')}>
+          {loading && (
+            <div className="skel-form">
+              <div className="skeleton" style={{ height: 30, width: '35%' }}></div>
+              <div className="skeleton" style={{ height: 38 }}></div>
+              <div className="skeleton" style={{ height: 38 }}></div>
+              <div className="skeleton" style={{ height: 110 }}></div>
+            </div>
+          )}
           {(localErr || error) && (
             <div className="alert-box err">
               <i className="fas fa-triangle-exclamation"></i> {localErr || error}
@@ -293,7 +308,7 @@ export default function FormModal({
           <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
             Batal
           </button>
-          <button type="button" className="btn btn-primary" onClick={submit} disabled={busy}>
+          <button type="button" className="btn btn-primary" onClick={submit} disabled={busy || loading}>
             {busy ? <><i className="fas fa-spinner fa-spin"></i> Menyimpan…</> : <><i className="fas fa-save"></i> {submitLabel}</>}
           </button>
         </div>

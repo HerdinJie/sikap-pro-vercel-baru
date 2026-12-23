@@ -696,7 +696,12 @@ export default function ModulePage({ moduleKey, onNavigate }) {
       if (raw != null) initial[f.key] = f.type === 'rows' && Array.isArray(raw) ? raw : String(raw)
     })
     if (action.prefill) {
-      try { Object.assign(initial, await action.prefill()) } catch (_e) { /* buka dengan isian yang ada */ }
+      const kunci = (row && row.ID) || 'new'
+      setFormState({ action: { ...action, fields }, row, initial: { ...initial }, busy: false, error: '', loading: true })
+      action.prefill()
+        .then((v) => setFormState((f) => (f && f.action.module === action.module && ((f.row && f.row.ID) || 'new') === kunci ? { ...f, initial: { ...f.initial, ...v }, loading: false } : f)))
+        .catch(() => setFormState((f) => (f && f.action.module === action.module ? { ...f, loading: false } : f)))
+      return
     }
     if (extra && typeof extra === 'object') Object.assign(initial, extra)
     setFormState({ action: { ...action, fields }, row, initial, busy: false, error: '' })
@@ -1516,6 +1521,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
           title={formState.action.title || formState.action.label}
           fields={formState.action.fields || []}
           initial={formState.initial}
+          loading={formState.loading}
           busy={formState.busy}
           error={formState.error}
           submitLabel={formState.action.submitLabel || 'Simpan'}

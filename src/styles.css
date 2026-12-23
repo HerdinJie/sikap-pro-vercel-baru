@@ -714,6 +714,10 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 }
 .quick-tile:hover { background: var(--bg-hover); border-color: var(--border-strong); }
 .quick-ico { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; }
+.activity-kompak { padding: 4px 0; }
+.akt-baris { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.akt-waktu { flex: 0 0 auto; font-size: 0.72rem; }
+.akt-isi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quick-link {
   display: flex; align-items: center; gap: 8px;
   padding: 10px 13px;

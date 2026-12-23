@@ -259,10 +259,12 @@ function Dashboard({ startup, goTo }) {
       <div className="card" style={{ marginBottom: 'var(--s-md)' }}>
         <h3><i className="fas fa-history"></i> Aktivitas Terakhir Kampung</h3>
         {(dashboard?.stats?.aktivitas || []).slice(0, 5).map((a, i) => (
-          <div className="activity" key={i}>
-            <span className="muted">{String(a.waktu || '').replace('T', ' ').slice(0, 16)}</span>
-            <div><strong>{a.aksi}</strong> · <span className="muted">{a.modul}</span></div>
-            <div className="muted">{a.keterangan}</div>
+          <div className="activity activity-kompak" key={i}>
+            <div className="akt-baris">
+              <span className="muted akt-waktu">{String(a.waktu || '').replace('T', ' ').slice(0, 16)}</span>
+              <strong>{a.aksi}</strong>
+              <span className="muted akt-isi">{[a.modul, a.keterangan].filter(Boolean).join(' · ')}</span>
+            </div>
           </div>
         ))}
         {!dashboard?.stats?.aktivitas?.length && <p className="muted">Belum ada catatan aktivitas tercatat.</p>}

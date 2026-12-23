@@ -198,7 +198,7 @@ function Dashboard({ startup, goTo }) {
       )}
 
       <div className="two-col">
-        <div className="card">
+        <div className="card" style={{ minHeight: 220 }}>
           <h3><i className="fas fa-bullhorn"></i> Pengumuman</h3>
           {memuatInfo.pengumuman && !pengumuman.length && <p className="muted">Memuat pengumuman…</p>}
           {!memuatInfo.pengumuman && !pengumuman.length && <p className="muted">Belum ada pengumuman aktif.</p>}
@@ -212,7 +212,7 @@ function Dashboard({ startup, goTo }) {
             </div>
           ))}
         </div>
-        <div className="card">
+        <div className="card" style={{ minHeight: 220 }}>
           <h3><i className="fas fa-calendar-days"></i> Agenda 7 Hari ke Depan</h3>
           {memuatInfo.agenda && !agenda7.length && <p className="muted">Memuat agenda…</p>}
           {!memuatInfo.agenda && !agenda7.length && <p className="muted">Tidak ada kegiatan dalam 7 hari ke depan.</p>}

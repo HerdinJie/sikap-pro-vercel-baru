@@ -196,6 +196,9 @@ function normalize(result) {
     if (Array.isArray(result.items)) {
       return { rows: result.items, total: Number(result.total ?? result.items.length), page: Number(result.page ?? 1), totalPages: Number(result.totalPages ?? 1), meta: result }
     }
+    if (Array.isArray(result.list)) {
+      return { rows: result.list, total: result.list.length, page: 1, totalPages: 1, meta: result }
+    }
     return { rows: [], total: 0, page: 1, totalPages: 1, meta: result }
   }
   return { rows: [], total: 0, page: 1, totalPages: 1, meta: null }

@@ -243,6 +243,36 @@ function Dashboard({ startup, goTo }) {
         </div>
       </div>
 
+      <div className="section-title"><i className="fas fa-bolt"></i> Aksi Cepat</div>
+      <div className="two-col">
+        <div className="card">
+          <h3><i className="fas fa-bolt"></i> Akses Cepat Modul Utama</h3>
+          <div className="quick-links">
+            {['penduduk', 'surat', 'keuangan', 'pengaduan', 'bansos', 'gis', 'aset', 'audit'].map((key) => {
+              const m = MENU_CONFIG.find(x => x.key === key)
+              if (!m || !m.roles.includes(role)) return null
+              return (
+                <button className="quick-link" key={key} type="button" onClick={() => goTo(key)}>
+                  <span style={{ color: 'var(--primary)' }}><i className={m.icon}></i></span>
+                  {m.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+        <div className="card">
+          <h3><i className="fas fa-history"></i> Aktivitas Terakhir Kampung</h3>
+          {(dashboard?.stats?.aktivitas || []).slice(0, 5).map((a, i) => (
+            <div className="activity" key={i}>
+              <span className="muted">{String(a.waktu || '').replace('T', ' ').slice(0, 16)}</span>
+              <div><strong>{a.aksi}</strong> · <span className="muted">{a.modul}</span></div>
+              <div className="muted">{a.keterangan}</div>
+            </div>
+          ))}
+          {!dashboard?.stats?.aktivitas?.length && <p className="muted">Belum ada catatan aktivitas tercatat.</p>}
+        </div>
+      </div>
+
       <div className="section-title"><i className="fas fa-chart-simple"></i> Ringkasan Data</div>
       <div className="stat-grid">
         {cards.map(([label, value, trKey]) => {
@@ -358,36 +388,6 @@ function Dashboard({ startup, goTo }) {
           </div>
         </>
       )}
-
-      <div className="section-title"><i className="fas fa-bolt"></i> Aksi Cepat</div>
-      <div className="two-col">
-        <div className="card">
-          <h3><i className="fas fa-bolt"></i> Akses Cepat Modul Utama</h3>
-          <div className="quick-links">
-            {['penduduk', 'surat', 'keuangan', 'pengaduan', 'bansos', 'gis', 'aset', 'audit'].map((key) => {
-              const m = MENU_CONFIG.find(x => x.key === key)
-              if (!m || !m.roles.includes(role)) return null
-              return (
-                <button className="quick-link" key={key} type="button" onClick={() => goTo(key)}>
-                  <span style={{ color: 'var(--primary)' }}><i className={m.icon}></i></span>
-                  {m.label}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-        <div className="card">
-          <h3><i className="fas fa-history"></i> Aktivitas Terakhir Kampung</h3>
-          {(dashboard?.stats?.aktivitas || []).slice(0, 5).map((a, i) => (
-            <div className="activity" key={i}>
-              <span className="muted">{String(a.waktu || '').replace('T', ' ').slice(0, 16)}</span>
-              <div><strong>{a.aksi}</strong> · <span className="muted">{a.modul}</span></div>
-              <div className="muted">{a.keterangan}</div>
-            </div>
-          ))}
-          {!dashboard?.stats?.aktivitas?.length && <p className="muted">Belum ada catatan aktivitas tercatat.</p>}
-        </div>
-      </div>
 
       {dashboard?.keuangan && (
         <p className="muted foot-note">

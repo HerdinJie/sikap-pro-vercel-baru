@@ -2,7 +2,13 @@ import { lazy, Suspense } from 'react'
 
 // Chart.js (181 kB) baru diunduh saat chart pertama benar-benar dirender,
 // bukan saat aplikasi/login dimuat. Dipakai oleh App.jsx (Dashboard).
-const Loading = () => <div className="skeleton skeleton-card" style={{ height: 180, marginBottom: 'var(--s-md)' }} />
+// Tinggi fallback disamakan dengan kartu chart (judul + area 220px) agar tidak
+// ada pergeseran layout saat chunk chart selesai dimuat di jaringan lambat.
+const Loading = () => (
+  <div className="card" style={{ minHeight: 280, marginBottom: 'var(--s-md)' }}>
+    <div className="skeleton" style={{ height: 220, borderRadius: 8 }} />
+  </div>
+)
 
 const buat = (nama) => {
   const C = lazy(() => import('./Charts.jsx').then((m) => ({ default: m[nama] })))

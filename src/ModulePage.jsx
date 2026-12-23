@@ -46,7 +46,12 @@ const PRELOAD_KIND = {
 }
 var _prefetchTimer = null
 var _prefetchTerakhir = {}
-function _prefetchSekarang_(menuKey) {
+function _prefetchKode_(tab) {
+  if (!tab) return
+  const muat = PRELOAD_KIND[tab.kind]
+  if (muat) muat().catch(() => {})
+}
+function _prefetchData_(menuKey) {
   try {
     if (!api.getToken()) return
     const def = MODULES[menuKey]
@@ -55,8 +60,6 @@ function _prefetchSekarang_(menuKey) {
     const t = Date.now()
     if (_prefetchTerakhir[menuKey] && t - _prefetchTerakhir[menuKey] < 120000) return
     _prefetchTerakhir[menuKey] = t
-    const muat = PRELOAD_KIND[tab.kind]
-    if (muat) muat().catch(() => {})
     if (!tab.read || !tab.read.module || KIND_TANPA_READ.includes(tab.kind)) return
     const df = defaultFilter(tab)
     const payload = { ...(tab.fixedFilter || {}), ...df }
@@ -68,9 +71,60 @@ function _prefetchSekarang_(menuKey) {
     api.moduleRead(tab.read.module, payload).catch(() => {})
   } catch (e) {}
 }
+function _prefetchSekarang_(menuKey) {
+  const def = MODULES[menuKey]
+  _prefetchKode_(def && def.tabs && def.tabs[0])
+  _prefetchData_(menuKey)
+}
 export function prefetchMenu(menuKey) {
   if (_prefetchTimer) clearTimeout(_prefetchTimer)
   _prefetchTimer = setTimeout(() => _prefetchSekarang_(menuKey), 350)
+}
+
+// ---- Prefetch diam-diam saat idle ----
+// Kode semua menu dimuat lebih awal (murah, dari CDN). Data hanya untuk menu
+// yang paling sering dipakai user ini, satu per satu, berhenti saat tab tidak aktif.
+var _prefetchAntre = []
+var _prefetchIdleJalan = false
+function _idle_(cb) {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(cb, { timeout: 5000 })
+  else setTimeout(cb, 1500)
+}
+function _prefetchIdleJadwal_() {
+  if (!_prefetchAntre.length || document.hidden) { _prefetchIdleJalan = false; return }
+  _idle_(function () {
+    if (document.hidden) { _prefetchIdleJalan = false; return }
+    const tugas = _prefetchAntre.shift()
+    try { if (tugas) tugas() } catch (e) {}
+    _prefetchIdleJadwal_()
+  })
+}
+function _prefetchIdleTambah_(fn) {
+  _prefetchAntre.push(fn)
+  if (!_prefetchIdleJalan) { _prefetchIdleJalan = true; _prefetchIdleJadwal_() }
+}
+export function batalPrefetchIdle() { _prefetchAntre = [] }
+export function catatMenuDipakai(menuKey) {
+  try {
+    const pakai = JSON.parse(localStorage.getItem('sikap-menu-usage') || '{}') || {}
+    pakai[menuKey] = (pakai[menuKey] || 0) + 1
+    localStorage.setItem('sikap-menu-usage', JSON.stringify(pakai))
+  } catch (e) {}
+}
+export function mulaiPrefetchIdle() {
+  batalPrefetchIdle()
+  // 1) kode semua menu (tab pertama) — murah, dari CDN
+  Object.keys(MODULES).forEach((menuKey) => {
+    const tab = MODULES[menuKey] && MODULES[menuKey].tabs && MODULES[menuKey].tabs[0]
+    if (!tab || !PRELOAD_KIND[tab.kind]) return
+    _prefetchIdleTambah_(() => _prefetchKode_(tab))
+  })
+  // 2) data 5 menu yang paling sering dipakai user ini
+  let pakai = {}
+  try { pakai = JSON.parse(localStorage.getItem('sikap-menu-usage') || '{}') || {} } catch (e) {}
+  Object.keys(pakai).sort((a, b) => (pakai[b] || 0) - (pakai[a] || 0)).slice(0, 5).forEach((menuKey) => {
+    _prefetchIdleTambah_(() => _prefetchData_(menuKey))
+  })
 }
 
 // Komponen berat dimuat sesuai kebutuhan agar halaman awal ringan.

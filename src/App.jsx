@@ -3,7 +3,7 @@ import { api } from './api.js'
 import { toastError, toastInfo, toastSuccess } from './ui.jsx'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
 import { BarCard, DoughnutCard, PiramidaChart, TrenChart, TopList } from './ChartsLazy.jsx'
-import ModulePage, { prefetchMenu } from './ModulePage.jsx'
+import ModulePage, { prefetchMenu, mulaiPrefetchIdle, batalPrefetchIdle, catatMenuDipakai } from './ModulePage.jsx'
 import ErrorBoundary from './ErrorBoundary.jsx'
 import PublikPage from './PublikPage.jsx'
 import WargaPage from './WargaPage.jsx'
@@ -801,6 +801,12 @@ export default function App() {
     }
   }, [user])
 
+  // Setelah aplikasi siap, muat diam-diam kode menu & data menu yang sering dipakai.
+  useEffect(() => {
+    if (user) mulaiPrefetchIdle()
+    else batalPrefetchIdle()
+  }, [user])
+
   // Auto-logout idle 15 menit (menyamakan perilaku GAS).
   useEffect(() => {
     if (!user) return
@@ -1000,7 +1006,7 @@ export default function App() {
                     aria-current={active === m.key ? 'page' : undefined}
                     onMouseEnter={() => prefetchMenu(m.key)}
                     onFocus={() => prefetchMenu(m.key)}
-                    onClick={() => { setActive(m.key); setSidebarOpen(false) }}
+                    onClick={() => { catatMenuDipakai(m.key); batalPrefetchIdle(); setActive(m.key); setSidebarOpen(false) }}
                   >
                     <i className={m.icon} aria-hidden="true"></i>
                     <span>{m.label}</span>

@@ -2,10 +2,11 @@ import { lazy, Suspense } from 'react'
 
 // Chart.js (181 kB) baru diunduh saat chart pertama benar-benar dirender,
 // bukan saat aplikasi/login dimuat. Dipakai oleh App.jsx (Dashboard).
-// Tinggi fallback disamakan dengan kartu chart (judul + area 220px) agar tidak
-// ada pergeseran layout saat chunk chart selesai dimuat di jaringan lambat.
+// Struktur fallback dibuat sama dengan kartu chart asli (.chart-card punya
+// min-height tetap) agar tidak ada pergeseran layout saat chunk selesai dimuat.
 const Loading = () => (
-  <div className="card" style={{ minHeight: 280, marginBottom: 'var(--s-md)' }}>
+  <div className="card chart-card">
+    <div className="skeleton" style={{ height: 18, width: 160, marginBottom: 12 }} />
     <div className="skeleton" style={{ height: 220, borderRadius: 8 }} />
   </div>
 )

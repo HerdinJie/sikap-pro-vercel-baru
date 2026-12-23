@@ -120,14 +120,24 @@ export function PiramidaChart({ piramida }) {
 const WARNA_TREN = { LAHIR: '#059669', MATI: '#DC2626', PINDAH_DATANG: '#0284C7', PINDAH_PERG1: '#C9A227', NIKAH: '#7C3AED', CERAI: '#D97706' }
 const LABEL_TREN = { LAHIR: 'Kelahiran', MATI: 'Kematian', PINDAH_DATANG: 'Pindah Datang', PINDAH_PERG1: 'Pindah Pergi', NIKAH: 'Nikah', CERAI: 'Cerai' }
 
-export function TrenChart({ tren }) {
+export function TrenChart({ tren, tahun }) {
   const t = tren || {}
   const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']
   const keys = Object.keys(WARNA_TREN).filter((k) => Array.isArray(t[k]) && t[k].some((v) => Number(v) > 0))
-  if (!keys.length) return null
+  const judul = 'Tren Peristiwa 12 Bulan' + (tahun ? ' (' + tahun + ')' : '')
+  if (!keys.length) {
+    return (
+      <div className="card chart-card">
+        <h3>{judul}</h3>
+        <p className="muted" style={{ margin: 0 }}>
+          Belum ada peristiwa kependudukan (lahir, mati, pindah, nikah, cerai) yang tercatat tahun ini.
+        </p>
+      </div>
+    )
+  }
   return (
     <div className="card chart-card">
-      <h3>Tren Peristiwa 12 Bulan</h3>
+      <h3>{judul}</h3>
       <div style={{ height: 260 }}>
         <Line
           data={{

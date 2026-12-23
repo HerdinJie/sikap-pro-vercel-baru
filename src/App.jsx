@@ -355,7 +355,7 @@ function Dashboard({ startup, goTo }) {
           </div>
           <div className="chart-grid">
             <PiramidaChart piramida={analitik.piramida} />
-            <TrenChart tren={analitik.tren_bulanan} />
+            <TrenChart tren={analitik.tren_bulanan} tahun={analitik.tahun} />
           </div>
           <div className="two-col">
             <TopList title="5 RT Terbanyak" data={analitik.top?.rt} />

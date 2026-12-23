@@ -118,8 +118,14 @@ export default function GisMap({ read, simple = false, pdf = false }) {
     L.control.layers({ 'Satelit + Label': hybrid, 'Peta Jalan': jalan }, null, { position: 'topright', collapsed: true }).addTo(map)
     L.control.scale({ imperial: false, position: 'bottomright' }).addTo(map)
     mapRef.current = map
-    setTimeout(() => map.invalidateSize(), 250)
+    const tInvalidate = setTimeout(() => {
+      if (mapRef.current === map) map.invalidateSize()
+    }, 250)
     return () => {
+      clearTimeout(tInvalidate)
+      // Hentikan animasi pan/zoom sebelum remove(); jika tidak, Leaflet masih
+      // mengakses _leaflet_pos pada _mapPane yang sudah dihapus dari DOM.
+      try { map.stop() } catch (_e) {}
       map.remove()
       mapRef.current = null
     }

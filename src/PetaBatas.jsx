@@ -72,8 +72,12 @@ export default function PetaBatas() {
     })
 
     mapRef.current = map
-    setTimeout(() => map.invalidateSize(), 250)
+    const tInvalidate = setTimeout(() => {
+      if (mapRef.current === map) map.invalidateSize()
+    }, 250)
     return () => {
+      clearTimeout(tInvalidate)
+      try { map.stop() } catch (_e) {}
       map.remove()
       mapRef.current = null
     }

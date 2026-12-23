@@ -14,6 +14,7 @@ export default function VideoTV() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [aksesDitolak, setAksesDitolak] = useState(false)
   const [notice, setNotice] = useState('')
   const [link, setLink] = useState('')
   const [info, setInfo] = useState(null)
@@ -24,6 +25,14 @@ export default function VideoTV() {
     try {
       const res = await api.moduleRead('tvVideoList')
       const r = res.result || {}
+      if (r.success === false && /tidak punya akses/i.test(String(r.message || ''))) {
+        setAksesDitolak(true)
+        setError('')
+        setList([])
+        setLoading(false)
+        return
+      }
+      setAksesDitolak(false)
       if (r.success === false) throw new Error(r.message || 'Gagal memuat daftar video')
       setList(Array.isArray(r) ? r : r.data || [])
     } catch (e) {
@@ -116,6 +125,13 @@ export default function VideoTV() {
       {error && <div className="alert-box err">{error}</div>}
       {notice && <div className="alert-box info">{notice}</div>}
 
+      {aksesDitolak ? (
+        <div className="card empty-state">
+          <i className="fas fa-lock" style={{ fontSize: '1.6rem', marginBottom: 8 }}></i>
+          <div>Pengelolaan Video TV hanya dapat diakses oleh Sekdes atau Admin.</div>
+        </div>
+      ) : (
+      <>
       <div className="card" style={{ marginBottom: 'var(--s-md)' }}>
         <h3><i className="fas fa-video"></i> Tambah Video TV</h3>
         <p className="muted" style={{ fontSize: '0.83rem' }}>Tempel link video (Google Drive/YouTube yang sudah publik/diizinkan). Sistem memeriksa link sebelum menyimpan.</p>
@@ -179,6 +195,8 @@ export default function VideoTV() {
           </div>
         )}
       </div>
+      </>
+      )}
     </div>
   )
 }

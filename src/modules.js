@@ -2799,7 +2799,7 @@ export const MODULES = {
   // ---------------- Kelola User ----------------
   user: {
     tabs: [
-      tab('daftar', 'Daftar User', 'fas fa-user-cog', {
+      tab('daftar', 'Daftar User', 'fas fa-user-cog', 'users', {
         columns: [['USERNAME', 'Username'], ['NAMA_LENGKAP', 'Nama'], ['ROLE', 'Role'], ['STATUS', 'Status'], ['LAST_LOGIN', 'Terakhir Login']],
         actions: [
           AKSI_USER.edit,

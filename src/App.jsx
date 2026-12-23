@@ -72,7 +72,6 @@ function Dashboard({ startup, goTo }) {
   const [pengumuman, setPengumuman] = useState([])
   const [agenda7, setAgenda7] = useState([])
   const [sektor, setSektor] = useState(null)
-  const [memuatInfo, setMemuatInfo] = useState({ pengumuman: true, agenda: true })
   const [tren, setTren] = useState(null)
   const [analitik, setAnalitik] = useState(null)
 
@@ -90,7 +89,6 @@ function Dashboard({ startup, goTo }) {
         setPengumuman(list.slice().sort((a, b) => (urut[a.PRIORITAS] ?? 2) - (urut[b.PRIORITAS] ?? 2)).slice(0, 3))
       })
       .catch(() => {})
-      .finally(() => setMemuatInfo((x) => ({ ...x, pengumuman: false })))
 
     api
       .moduleRead('agendaBulan', { tahun: now.getFullYear(), bulan: now.getMonth() + 1 })
@@ -113,7 +111,6 @@ function Dashboard({ startup, goTo }) {
         setAgenda7(next.slice(0, 6))
       })
       .catch(() => {})
-      .finally(() => setMemuatInfo((x) => ({ ...x, agenda: false })))
 
     api
       .moduleRead('dashboardAnalytics', { tahun: new Date().getFullYear(), rt: 'all' })
@@ -197,80 +194,78 @@ function Dashboard({ startup, goTo }) {
       </div>
       )}
 
-      <div className="two-col">
-        <div className="card" style={{ minHeight: 220 }}>
-          <h3><i className="fas fa-bullhorn"></i> Pengumuman</h3>
-          {memuatInfo.pengumuman && !pengumuman.length && <p className="muted">Memuat pengumuman…</p>}
-          {!memuatInfo.pengumuman && !pengumuman.length && <p className="muted">Belum ada pengumuman aktif.</p>}
-          {pengumuman.map((p, i) => (
-            <div className="activity" key={i}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                <strong>{p.JUDUL}</strong>
-                <span className="badge-soft">{p.PRIORITAS || 'Biasa'}</span>
-              </div>
-              <div className="muted" style={{ whiteSpace: 'pre-wrap' }}>{String(p.ISI || '').slice(0, 220)}</div>
-            </div>
-          ))}
-        </div>
-        <div className="card" style={{ minHeight: 220 }}>
-          <h3><i className="fas fa-calendar-days"></i> Agenda 7 Hari ke Depan</h3>
-          {memuatInfo.agenda && !agenda7.length && <p className="muted">Memuat agenda…</p>}
-          {!memuatInfo.agenda && !agenda7.length && <p className="muted">Tidak ada kegiatan dalam 7 hari ke depan.</p>}
-          {agenda7.map((a, i) => {
-            const mulai = String(a.TANGGAL_MULAI || '').slice(0, 10)
-            const selesai = String(a.TANGGAL_SELESAI || mulai).slice(0, 10)
-            const fmt = (v) => {
-              if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v || '-'
-              const d = new Date(v + 'T00:00:00')
-              return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
-            }
-            const hariIni = new Date().toISOString().slice(0, 10) >= mulai && new Date().toISOString().slice(0, 10) <= selesai
-            const rentang = selesai && selesai !== mulai ? `${fmt(mulai)} – ${fmt(selesai)}` : fmt(mulai)
-            return (
-              <div className="activity" key={i}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span className="muted">{rentang}</span>
-                  {hariIni && <span className="badge-soft green">HARI INI</span>}
+      {(pengumuman.length > 0 || agenda7.length > 0) && (
+        <div className="two-col">
+          {pengumuman.length > 0 && (
+            <div className="card">
+              <h3><i className="fas fa-bullhorn"></i> Pengumuman</h3>
+              {pengumuman.map((p, i) => (
+                <div className="activity" key={i}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                    <strong>{p.JUDUL}</strong>
+                    <span className="badge-soft">{p.PRIORITAS || 'Biasa'}</span>
+                  </div>
+                  <div className="muted" style={{ whiteSpace: 'pre-wrap' }}>{String(p.ISI || '').slice(0, 220)}</div>
                 </div>
-                <div><strong>{a.JUDUL_KEGIATAN}</strong></div>
-                <div className="muted">{[a.KATEGORI, a.TEMPAT].filter(Boolean).join(' · ') || '-'}</div>
-              </div>
-            )
-          })}
-          <button type="button" className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => goTo('agenda')}>
-            Buka Agenda <i className="fas fa-arrow-right"></i>
-          </button>
+              ))}
+            </div>
+          )}
+          {agenda7.length > 0 && (
+            <div className="card">
+              <h3><i className="fas fa-calendar-days"></i> Agenda 7 Hari ke Depan</h3>
+              {agenda7.map((a, i) => {
+                const mulai = String(a.TANGGAL_MULAI || '').slice(0, 10)
+                const selesai = String(a.TANGGAL_SELESAI || mulai).slice(0, 10)
+                const fmt = (v) => {
+                  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v || '-'
+                  const d = new Date(v + 'T00:00:00')
+                  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+                }
+                const hariIni = new Date().toISOString().slice(0, 10) >= mulai && new Date().toISOString().slice(0, 10) <= selesai
+                const rentang = selesai && selesai !== mulai ? `${fmt(mulai)} – ${fmt(selesai)}` : fmt(mulai)
+                return (
+                  <div className="activity" key={i}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span className="muted">{rentang}</span>
+                      {hariIni && <span className="badge-soft green">HARI INI</span>}
+                    </div>
+                    <div><strong>{a.JUDUL_KEGIATAN}</strong></div>
+                    <div className="muted">{[a.KATEGORI, a.TEMPAT].filter(Boolean).join(' · ') || '-'}</div>
+                  </div>
+                )
+              })}
+              <button type="button" className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => goTo('agenda')}>
+                Buka Agenda <i className="fas fa-arrow-right"></i>
+              </button>
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
       <div className="section-title"><i className="fas fa-bolt"></i> Aksi Cepat</div>
-      <div className="two-col">
-        <div className="card">
-          <h3><i className="fas fa-bolt"></i> Akses Cepat Modul Utama</h3>
-          <div className="quick-links">
-            {['penduduk', 'surat', 'keuangan', 'pengaduan', 'bansos', 'gis', 'aset', 'audit'].map((key) => {
-              const m = MENU_CONFIG.find(x => x.key === key)
-              if (!m || !m.roles.includes(role)) return null
-              return (
-                <button className="quick-link" key={key} type="button" onClick={() => goTo(key)}>
-                  <span style={{ color: 'var(--primary)' }}><i className={m.icon}></i></span>
-                  {m.label}
-                </button>
-              )
-            })}
+      <div className="quick-grid">
+        {['penduduk', 'surat', 'keuangan', 'pengaduan', 'bansos', 'gis', 'aset', 'audit'].map((key) => {
+          const m = MENU_CONFIG.find(x => x.key === key)
+          if (!m || !m.roles.includes(role)) return null
+          return (
+            <button className="quick-tile" key={key} type="button" onClick={() => goTo(key)}>
+              <span className="quick-ico"><i className={m.icon}></i></span>
+              <span>{m.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="card" style={{ marginBottom: 'var(--s-md)' }}>
+        <h3><i className="fas fa-history"></i> Aktivitas Terakhir Kampung</h3>
+        {(dashboard?.stats?.aktivitas || []).slice(0, 5).map((a, i) => (
+          <div className="activity" key={i}>
+            <span className="muted">{String(a.waktu || '').replace('T', ' ').slice(0, 16)}</span>
+            <div><strong>{a.aksi}</strong> · <span className="muted">{a.modul}</span></div>
+            <div className="muted">{a.keterangan}</div>
           </div>
-        </div>
-        <div className="card">
-          <h3><i className="fas fa-history"></i> Aktivitas Terakhir Kampung</h3>
-          {(dashboard?.stats?.aktivitas || []).slice(0, 5).map((a, i) => (
-            <div className="activity" key={i}>
-              <span className="muted">{String(a.waktu || '').replace('T', ' ').slice(0, 16)}</span>
-              <div><strong>{a.aksi}</strong> · <span className="muted">{a.modul}</span></div>
-              <div className="muted">{a.keterangan}</div>
-            </div>
-          ))}
-          {!dashboard?.stats?.aktivitas?.length && <p className="muted">Belum ada catatan aktivitas tercatat.</p>}
-        </div>
+        ))}
+        {!dashboard?.stats?.aktivitas?.length && <p className="muted">Belum ada catatan aktivitas tercatat.</p>}
       </div>
 
       <div className="section-title"><i className="fas fa-chart-simple"></i> Ringkasan Data</div>
@@ -291,28 +286,6 @@ function Dashboard({ startup, goTo }) {
           )
         })}
       </div>
-
-      {trenData && (
-        <div className="card" style={{ margin: 'var(--s-md) 0' }}>
-          <h3 style={{ fontSize: '0.9rem' }}><i className="fas fa-arrow-trend-up"></i> Tren Bulan Ini</h3>
-          <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: '0.84rem' }}>
-            {[['Penduduk', 'penduduk'], ['Kartu Keluarga', 'kk'], ['Surat', 'surat']].map(([label, key]) => {
-              const t = trenData[key] || {}
-              const arah = t.arah || 'baru'
-              const warna = arah === 'naik' ? 'var(--success)' : arah === 'turun' ? 'var(--danger)' : 'var(--text-muted)'
-              const teks = arah === 'baru' ? 'baru' : `${Number(t.delta) > 0 ? '+' : ''}${Number(t.delta) || 0}${t.persen ? ` (${t.persen}%)` : ''}`
-              return (
-                <div key={key}>
-                  <span className="muted">{label}: </span>
-                  <strong style={{ color: warna }}>
-                    <i className={`fas ${arah === 'naik' ? 'fa-arrow-up' : arah === 'turun' ? 'fa-arrow-down' : 'fa-minus'}`}></i> {teks}
-                  </strong>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
 
       <div className="section-title"><i className="fas fa-th-large"></i> Sektor Kampung</div>
       {sektor && (
@@ -352,9 +325,9 @@ function Dashboard({ startup, goTo }) {
       <div className="section-title"><i className="fas fa-chart-pie"></i> Visualisasi Data</div>
       <div className="chart-grid">
         <BarCard data={stats.umur} title="Distribusi Penduduk Berdasarkan Umur" />
-        <BarCard data={stats.rt} title="Distribusi Penduduk Berdasarkan RT" />
+        <BarCard data={stats.pendidikan} title="Pendidikan Terakhir" limit={8} horizontal />
         <DoughnutCard data={stats.status_kawin} title="Status Perkawinan" limit={6} />
-        <BarCard data={stats.pekerjaan} title="Pekerjaan Teratas" limit={6} horizontal />
+        <DoughnutCard data={stats.kedudukan} title="Kedudukan dalam Keluarga" limit={6} />
       </div>
 
       {analitik && (

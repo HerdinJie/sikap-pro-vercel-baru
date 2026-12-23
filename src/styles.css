@@ -704,6 +704,16 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 
 .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--s-md); margin-top: var(--s-md); }
 .quick-links { display: flex; flex-wrap: wrap; gap: var(--s-sm); }
+.quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: var(--s-md); }
+.quick-tile {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; min-height: 46px;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-sm);
+  color: var(--text-primary); font: inherit; font-size: 0.85rem; font-weight: 600; text-align: left; cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.quick-tile:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.quick-ico { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; }
 .quick-link {
   display: flex; align-items: center; gap: 8px;
   padding: 10px 13px;

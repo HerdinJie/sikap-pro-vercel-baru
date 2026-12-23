@@ -16,6 +16,60 @@ import VerifyPage from './VerifyPage.jsx'
 import ReportPublikPage from './ReportPublikPage.jsx'
 import PantauPage from './PantauPage.jsx'
 
+// Aksi Cepat per jabatan — diadaptasi dari renderQuickActions() aplikasi asli GAS.
+// Format: [label, moduleKey, subTabId, icon]. Sub-tab kosong = tab pertama modul.
+const AKSI_CEPAT_ROLE = {
+  KADES: [
+    ['Laporan Kades', 'laporan', 'eksekutif', 'fas fa-file-invoice'],
+    ['Surat Menunggu', 'surat', 'approval', 'fas fa-file-pen'],
+    ['Pantau Pengaduan', 'pengaduan', '', 'fas fa-comment-dots'],
+    ['Buka Agenda', 'agenda', 'kalender', 'fas fa-calendar-days'],
+    ['Buka Laporan', 'laporan', 'pusat', 'fas fa-chart-line'],
+  ],
+  SEKDES: [
+    ['Laporan Kades', 'laporan', 'eksekutif', 'fas fa-file-invoice'],
+    ['Buat Surat', 'surat', 'buat-surat', 'fas fa-file-pen'],
+    ['Arsip Surat', 'surat', 'arsip-surat', 'fas fa-folder-open'],
+    ['Data Penduduk', 'penduduk', 'data-penduduk', 'fas fa-user-plus'],
+    ['Catat Kas', 'keuangan', 'bku', 'fas fa-coins'],
+    ['Catat Pengaduan', 'pengaduan', '', 'fas fa-comment-dots'],
+    ['Tambah Kegiatan', 'agenda', 'kegiatan', 'fas fa-calendar-plus'],
+    ['Perjalanan Dinas', 'perjadin', 'spt', 'fas fa-route'],
+    ['Buka Laporan', 'laporan', 'pusat', 'fas fa-chart-line'],
+  ],
+  ADMIN: [
+    ['Buat Surat', 'surat', 'buat-surat', 'fas fa-file-pen'],
+    ['Arsip Surat', 'surat', 'arsip-surat', 'fas fa-folder-open'],
+    ['Data Penduduk', 'penduduk', 'data-penduduk', 'fas fa-user-plus'],
+    ['Catat Kas', 'keuangan', 'bku', 'fas fa-coins'],
+    ['Catat Pengaduan', 'pengaduan', '', 'fas fa-comment-dots'],
+    ['Tambah Kegiatan', 'agenda', 'kegiatan', 'fas fa-calendar-plus'],
+    ['Buka Laporan', 'laporan', 'pusat', 'fas fa-chart-line'],
+  ],
+  BENDAHARA: [
+    ['Catat Kas', 'keuangan', 'bku', 'fas fa-coins'],
+    ['Buka RAB', 'keuangan', 'rab', 'fas fa-clipboard-list'],
+    ['SPP & SPJ', 'keuangan', 'spp', 'fas fa-file-signature'],
+    ['Laporan Keuangan', 'keuangan', 'laporan', 'fas fa-chart-line'],
+  ],
+  OPERATOR: [
+    ['Buat Surat', 'surat', 'buat-surat', 'fas fa-file-pen'],
+    ['Arsip Surat', 'surat', 'arsip-surat', 'fas fa-folder-open'],
+    ['Data Penduduk', 'penduduk', 'data-penduduk', 'fas fa-user-plus'],
+    ['Catat Pengaduan', 'pengaduan', '', 'fas fa-comment-dots'],
+    ['Tambah Kegiatan', 'agenda', 'kegiatan', 'fas fa-calendar-plus'],
+  ],
+  USER: [
+    ['Buat Surat', 'surat', 'buat-surat', 'fas fa-file-pen'],
+    ['Data Penduduk', 'penduduk', 'data-penduduk', 'fas fa-user-plus'],
+    ['Catat Pengaduan', 'pengaduan', '', 'fas fa-comment-dots'],
+  ],
+  WARGA: [
+    ['Buat Pengaduan', 'pengaduan', '', 'fas fa-comment-dots'],
+    ['Lihat Pengumuman', 'agenda', 'pengumuman', 'fas fa-bullhorn'],
+  ],
+}
+
 function Dashboard({ startup, goTo }) {
   const dashboard = startup?.dashboard?.success ? startup.dashboard : null
   const stats = dashboard?.stats || {}
@@ -245,16 +299,20 @@ function Dashboard({ startup, goTo }) {
 
       <div className="section-title"><i className="fas fa-bolt"></i> Aksi Cepat</div>
       <div className="quick-grid">
-        {['penduduk', 'surat', 'keuangan', 'pengaduan', 'bansos', 'gis', 'aset', 'audit'].map((key) => {
+        {(AKSI_CEPAT_ROLE[role] || ['penduduk', 'surat', 'keuangan', 'pengaduan', 'bansos', 'gis', 'aset', 'audit'].map((key) => {
           const m = MENU_CONFIG.find(x => x.key === key)
-          if (!m || !m.roles.includes(role)) return null
-          return (
-            <button className="quick-tile" key={key} type="button" onClick={() => goTo(key)}>
-              <span className="quick-ico"><i className={m.icon}></i></span>
-              <span>{m.label}</span>
-            </button>
-          )
-        })}
+          return m ? [m.label, key, '', m.icon] : null
+        }).filter(Boolean))
+          .map(([label, key, tab, icon], i) => {
+            const m = MENU_CONFIG.find(x => x.key === key)
+            if (!m || !m.roles.includes(role)) return null
+            return (
+              <button className="quick-tile" key={`${key}-${tab}-${i}`} type="button" onClick={() => goTo(key, tab)}>
+                <span className="quick-ico"><i className={icon || m.icon}></i></span>
+                <span>{label}</span>
+              </button>
+            )
+          })}
       </div>
 
       <div className="card" style={{ marginBottom: 'var(--s-md)' }}>
@@ -687,6 +745,7 @@ export default function App() {
   const [sessionErr, setSessionErr] = useState('')
   const [otp, setOtp] = useState(null)
   const [active, setActive] = useState('dashboard')
+  const [initialTab, setInitialTab] = useState('')
   const [subTabAktif, setSubTabAktif] = useState('')
   const [bantuanOpen, setBantuanOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -711,6 +770,7 @@ export default function App() {
 
   const user = startup?.user || startup?.dashboard?.user || null
   const role = user?.role || 'WARGA'
+  const goTo = (key, tabId = '') => { setInitialTab(tabId); setActive(key) }
   const startupBadges = startup?.dashboard?.badges || {}
   const qCari = searchQ.trim().toLowerCase()
   const menuCocok = qCari.length >= 2
@@ -1206,9 +1266,9 @@ export default function App() {
 
         <main id="contentArea" className="content-area"><ErrorBoundary key={active}>
           {active === 'dashboard' ? (
-            <Dashboard startup={startup} goTo={setActive} />
+            <Dashboard startup={startup} goTo={goTo} />
           ) : (
-            <ModulePage key={active} moduleKey={active} onNavigate={setActive} onTabChange={setSubTabAktif} />
+            <ModulePage key={active} moduleKey={active} initialTab={initialTab} onNavigate={goTo} onTabChange={setSubTabAktif} />
           )}
         </ErrorBoundary></main>
       </div>

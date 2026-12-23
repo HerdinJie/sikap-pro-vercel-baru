@@ -40,7 +40,7 @@ function Stepper({ step }) {
   )
 }
 
-export default function SuratBuilder({ editRow, onDone, onUndangan, onKeArsip }) {
+export default function SuratBuilder({ editRow, onDone, onUndangan, onCounter, onKeArsip }) {
   const [step, setStep] = useState(1)
   const [kategori, setKategori] = useState('')
   const [templates, setTemplates] = useState([])
@@ -437,7 +437,14 @@ export default function SuratBuilder({ editRow, onDone, onUndangan, onKeArsip })
             </div>
           </div>
 
-          <h3 className="surat-builder-title">Pilih Kategori Surat</h3>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+            <h3 className="surat-builder-title">Pilih Kategori Surat</h3>
+            {onCounter && (
+              <button className="btn btn-ghost" type="button" onClick={onCounter}>
+                <i className="fas fa-list-ol"></i> Atur Counter Surat
+              </button>
+            )}
+          </div>
           <div className="tpl-grid">
             {KATEGORI.map((k) => {
               const count = templates.filter((t) => String(t.kategori || '').toUpperCase() === k.id).length

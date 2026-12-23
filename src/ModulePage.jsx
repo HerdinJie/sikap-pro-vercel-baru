@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
-import { MODULES, MENU_CONFIG, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN, AKSI_UNDANGAN_MASSAL, AKSI_LAPORAN_PERJADIN } from './modules.js'
+import { MODULES, MENU_CONFIG, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN, AKSI_UNDANGAN_MASSAL, AKSI_LAPORAN_PERJADIN, AKSI_COUNTER_SURAT } from './modules.js'
 import { muatXLSX } from './xlsx.js'
 import AiQuery from './AiQuery.jsx'
 import { confirmDialog, promptDialog } from './ui.jsx'
@@ -487,6 +487,16 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const [reloadKey, setReloadKey] = useState(0)
   // Muat ulang = lewati cache (selalu ambil data terbaru dari server).
   const muatUlang = () => { api.clearReadCache(); setReloadKey((k) => k + 1) }
+  // Modal counter diisi seluruh nomor terakhir tahun berjalan supaya bisa langsung diubah.
+  const bukaCounter = () => openForm({
+    ...AKSI_COUNTER_SURAT.tambah,
+    prefill: async () => {
+      const tahun = String(new Date().getFullYear())
+      const res = await api.moduleRead('suratCounter', { tahun: Number(tahun) })
+      const list = res?.result?.list || []
+      return { tahun, data: list.map((x) => ({ kode: x.kode, counter: x.counter })) }
+    },
+  }, null)
   const [notice, setNotice] = useState(null)
   const [busyId, setBusyId] = useState('')
   const [formState, setFormState] = useState(null)
@@ -681,10 +691,13 @@ export default function ModulePage({ moduleKey, onNavigate }) {
     const initial = {}
     fields.forEach((f) => {
       let raw = action.fromRow ? action.fromRow(row, f) : row?.[String(f.key).toUpperCase()] ?? row?.[f.key]
-      if (raw instanceof Object) raw = ''
+      if (f.type !== 'rows' && raw instanceof Object) raw = ''
       if (raw != null && f.type === 'date') raw = String(raw).slice(0, 10)
-      if (raw != null) initial[f.key] = String(raw)
+      if (raw != null) initial[f.key] = f.type === 'rows' && Array.isArray(raw) ? raw : String(raw)
     })
+    if (action.prefill) {
+      try { Object.assign(initial, await action.prefill()) } catch (_e) { /* buka dengan isian yang ada */ }
+    }
     if (extra && typeof extra === 'object') Object.assign(initial, extra)
     setFormState({ action: { ...action, fields }, row, initial, busy: false, error: '' })
   }
@@ -1171,7 +1184,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
         <GisMap read={currentTab.read} simple={!!currentTab.simple} pdf={!!currentTab.pdf} />
       )}
 
-      {currentTab?.kind === 'surat-builder' && <SuratBuilder onUndangan={() => openForm(AKSI_UNDANGAN_MASSAL, null)} onKeArsip={() => { setActiveTab('arsip-surat'); setData(null); setError('') }} />}
+      {currentTab?.kind === 'surat-builder' && <SuratBuilder onUndangan={() => openForm(AKSI_UNDANGAN_MASSAL, null)} onCounter={bukaCounter} onKeArsip={() => { setActiveTab('arsip-surat'); setData(null); setError('') }} />}
 
       {currentTab?.kind === 'rak-editor' && <RakEditor />}
 

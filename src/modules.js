@@ -1826,7 +1826,7 @@ const AKSI_SPT = {
 }
 
 // ---------------- Layanan Surat: counter nomor ----------------
-const AKSI_COUNTER_SURAT = {
+export const AKSI_COUNTER_SURAT = {
   ubah: {
     kind: 'form', label: 'Ubah Counter', icon: 'fas fa-pen', title: 'Ubah Nomor Terakhir Surat', module: 'setSuratCounter', submitLabel: 'Simpan Counter',
     fields: [
@@ -2148,12 +2148,6 @@ export const MODULES = {
           { kind: 'module', label: 'Tandai Selesai', icon: 'fas fa-check', module: 'setStatusAntri', confirm: 'Tandai antrian ini selesai?', payload: (r) => ({ id: r.ID, status: 'Selesai' }), show: (r) => String(r.STATUS || '') === 'Menunggu' },
           { kind: 'module', label: 'Batalkan', icon: 'fas fa-times', module: 'setStatusAntri', confirm: 'Batalkan antrian ini?', payload: (r) => ({ id: r.ID, status: 'Batal' }), show: (r) => String(r.STATUS || '') === 'Menunggu' },
         ],
-      }),
-      tab('counter-surat', 'Counter Surat', 'fas fa-list-ol', 'suratCounter', {
-        note: 'Nomor terakhir tiap jenis surat. Sesuaikan lewat tombol "Atur Counter" (massal) atau ikon ubah di tiap baris.',
-        filters: [{ key: 'tahun', label: 'Tahun', type: 'number', default: String(new Date().getFullYear()) }],
-        create: AKSI_COUNTER_SURAT.tambah,
-        actions: [AKSI_COUNTER_SURAT.ubah],
       }),
       tab('approval', 'Approval', 'fas fa-clipboard-check', 'surat', {
         columns: COLS.surat,
@@ -2842,7 +2836,6 @@ export const TAB_GROUPS = {
     ['Draft & Menunggu', ['draft-surat', 'pembersihan-draft']],
     ['Approval', ['approval']],
     ['Antri Warga', ['antri-warga']],
-    ['Pengaturan Surat', ['counter-surat']],
   ],
   penduduk: [
     ['Data Penduduk', ['data-penduduk']],

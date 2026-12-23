@@ -57,6 +57,7 @@ export default function SuratBuilder({ editRow, onDone, onUndangan, onKeArsip })
   const [aiPrompt, setAiPrompt] = useState('')
   const [aiBusy, setAiBusy] = useState(false)
   const [aiMsg, setAiMsg] = useState('')
+  const [aiHasil, setAiHasil] = useState(null)
   const [previewKat, setPreviewKat] = useState(null)
 
   useEffect(() => {
@@ -126,20 +127,90 @@ export default function SuratBuilder({ editRow, onDone, onUndangan, onKeArsip })
     setAiBusy(true)
     setError('')
     setAiMsg('')
+    setAiHasil(null)
     try {
       const res = await api.moduleRead('aiPickSurat', { prompt: aiPrompt.trim() })
       const r = res.result || {}
       if (r.success === false) throw new Error(r.message || 'AI gagal memilih template')
       const t = r.template || {}
       if (!t.kode) throw new Error('AI tidak menemukan template yang cocok')
-      setKategori(String(t.kategori || '').toUpperCase())
       const det = await api.moduleRead('suratTplById', { kode: t.kode })
       const d = det.result
       if (!d) throw new Error('Template tidak ditemukan')
-      setDetail(d)
-      setFormData(r.warga?.nik ? { nik: String(r.warga.nik), nama: String(r.warga.nama || '') } : {})
+      // Cari kandidat warga; kalau nama kembar, user yang memilih.
+      let kandidat = []
+      const namaDicari = String(r.warga?.nama || '').trim()
+      if (namaDicari) {
+        try {
+          const cw = await api.moduleRead('cariWarga', { keyword: namaDicari })
+          kandidat = Array.isArray(cw.result) ? cw.result : (cw.result?.data || [])
+          if (!kandidat.length && r.warga?.nik) kandidat = [{ NIK: r.warga.nik, 'Nama Lengkap/Panggilan': r.warga.nama }]
+        } catch (_e) { kandidat = [] }
+      }
+      setAiHasil({ template: t, detail: d, kandidat: kandidat, pilih: 0, alasan: r.alasan || '', confidence: Number(r.confidence) || 0 })
+      setAiMsg('AI menemukan jenis surat' + (kandidat.length ? ' dan calon warga. Periksa dulu sebelum lanjut.' : '. Periksa dulu sebelum lanjut.'))
+    } catch (e) {
+      setError(e.message || String(e))
+    } finally {
+      setAiBusy(false)
+    }
+  }
+
+  // Setelah dikonfirmasi: isi form dari data warga terpilih, lalu buka form surat.
+  async function konfirmasiAI() {
+    const h = aiHasil
+    if (!h) return
+    const w = h.kandidat[h.pilih]
+    setAiBusy(true)
+    try {
+      const isi = {}
+      if (w) {
+        const nik = String(w.NIK || '')
+        let p = w
+        try {
+          const res = await api.moduleRead('pendudukByNik', { nik })
+          const q = Array.isArray(res.result) ? res.result[0] : res.result
+          if (q) p = q
+        } catch (_e) {}
+        const flds = parseFields(h.detail?.fields_json)
+        flds.forEach((f) => {
+          if (f.type === 'warga-autocomplete') isi[f.key] = nik
+          if (!f.autofill) return
+          Object.keys(f.autofill).forEach((target) => {
+            const source = f.autofill[target]
+            if (p[source] != null && !String(isi[target] || '').trim()) isi[target] = String(p[source])
+          })
+        })
+        // Tebakan untuk field umum yang namanya mirip kolom master data.
+        const alias = {
+          nama: ['Nama Lengkap/Panggilan'],
+          nik: ['NIK'],
+          alamat: ['Alamat Lengkap'],
+          tanggal_lahir: ['Tanggal Lahir'],
+          tempat_lahir: ['Tempat Lahir'],
+          jenis_kelamin: ['Jenis Kelamin'],
+          agama: ['Agama'],
+          pekerjaan: ['Pekerjaan'],
+          nomor_kk: ['Nomor KK'],
+          no_kk: ['Nomor KK'],
+          status_kawin: ['Status Perkawinan'],
+          status_perkawinan: ['Status Perkawinan'],
+          kedudukan: ['Kedudukan Dalam Keluarga'],
+          pendidikan: ['Pendidikan Terakhir'],
+        }
+        flds.forEach((f) => {
+          if (String(isi[f.key] || '').trim()) return
+          const sumber = alias[String(f.key).toLowerCase()]
+          if (!sumber) return
+          for (const s of sumber) if (p[s] != null && String(p[s]).trim()) { isi[f.key] = String(p[s]); break }
+        })
+      }
+      setKategori(String(h.template.kategori || h.detail.kategori || '').toUpperCase())
+      setDetail(h.detail)
+      setFormData(isi)
+      setAiHasil(null)
+      setAiMsg('Form diisi otomatis dari data warga. Lengkapi field yang kosong (mis. keterangan / maksud surat).')
       setStep(3)
-      setAiMsg(`Template: ${t.nama || d.nama} · keyakinan ${Math.round(Number(r.confidence) || 0)}%${r.alasan ? ' · ' + r.alasan : ''}`)
     } catch (e) {
       setError(e.message || String(e))
     } finally {
@@ -318,6 +389,39 @@ export default function SuratBuilder({ editRow, onDone, onUndangan, onKeArsip })
             </div>
             {aiMsg && <p className="muted" style={{ fontSize: '0.78rem', marginTop: 8 }}>{aiMsg}</p>}
           </div>
+
+          {aiHasil && (
+            <div className="card" style={{ marginBottom: 'var(--s-md)', borderLeft: '4px solid var(--success)' }}>
+              <h3 style={{ marginTop: 0 }}><i className="fas fa-circle-check" style={{ color: 'var(--success)' }}></i> Konfirmasi Surat AI</h3>
+              <p className="muted" style={{ fontSize: '0.82rem' }}>
+                Jenis surat: <strong>{aiHasil.detail.nama}</strong>
+                {aiHasil.confidence ? ' · keyakinan ' + Math.round(aiHasil.confidence) + '%' : ''}
+                {aiHasil.alasan ? ' · ' + aiHasil.alasan : ''}
+              </p>
+              {aiHasil.kandidat.length > 0 && (
+                <>
+                  <div className="filter-label">Warga yang dimaksud{aiHasil.kandidat.length > 1 ? ' (ada beberapa, pilih satu)' : ''}</div>
+                  <div style={{ display: 'grid', gap: 6, marginBottom: 12 }}>
+                    {aiHasil.kandidat.map((w, i) => (
+                      <label key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', margin: 0, padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 8, cursor: 'pointer' }}>
+                        <input type="radio" name="aiWarga" checked={aiHasil.pilih === i} onChange={() => setAiHasil({ ...aiHasil, pilih: i })} />
+                        <span>
+                          <strong>{w['Nama Lengkap/Panggilan'] || w.NAMA || '-'}</strong>{' '}
+                          <span className="muted">· NIK {w.NIK || '-'} · {w['Alamat Lengkap'] || '-'}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button className="btn btn-primary" type="button" onClick={konfirmasiAI} disabled={aiBusy}>
+                  {aiBusy ? <><i className="fas fa-spinner fa-spin"></i> Menyiapkan…</> : <><i className="fas fa-arrow-right"></i> Benar, Lanjut Isi Form</>}
+                </button>
+                <button className="btn btn-ghost" type="button" onClick={() => setAiHasil(null)} disabled={aiBusy}>Batal</button>
+              </div>
+            </div>
+          )}
 
           <div className="card" style={{ marginBottom: 'var(--s-md)', background: 'var(--primary-soft)', borderColor: 'transparent' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>

@@ -883,10 +883,11 @@ export const AKSI_UNDANGAN_MASSAL = {
   submitLabel: 'Generate Undangan',
   fields: [
     { key: 'acara', label: 'Nama Acara', required: true, full: true },
-    { key: 'hari', label: 'Hari' },
-    { key: 'tanggal_acara', label: 'Tanggal Acara' },
-    { key: 'waktu_acara', label: 'Waktu' },
+    { key: 'hari', label: 'Hari (otomatis dari tanggal bila kosong)' },
+    { key: 'tanggal_acara', label: 'Tanggal Acara', type: 'date' },
+    { key: 'waktu_acara', label: 'Waktu', type: 'time' },
     { key: 'tempat_acara', label: 'Tempat' },
+    { key: 'dasar', label: 'Dasar Pelaksanaan (edaran, himbauan, SK, dll.)', type: 'textarea', full: true },
     { key: 'agenda', label: 'Agenda Acara', type: 'textarea', full: true },
     { key: 'catatan', label: 'Catatan', full: true },
     {
@@ -899,8 +900,10 @@ export const AKSI_UNDANGAN_MASSAL = {
   ],
   payload: (v) => ({
     data_acara: {
-      hari: v.hari || '', tanggal_acara: v.tanggal_acara || '', waktu_acara: v.waktu_acara || '',
+      hari: v.hari || (v.tanggal_acara ? new Date(v.tanggal_acara + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long' }) : ''),
+      tanggal_acara: v.tanggal_acara || '', waktu_acara: v.waktu_acara || '',
       tempat_acara: v.tempat_acara || '', acara: v.acara || '', agenda: v.agenda || '', catatan: v.catatan || '',
+      dasar: v.dasar || '',
     },
     penerima: (Array.isArray(v.penerima) ? v.penerima : [])
       .filter((x) => String(x.nama || '').trim())

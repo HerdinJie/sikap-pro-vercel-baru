@@ -208,6 +208,10 @@ export const api = {
     })
   },
   moduleRead(module, filter = {}, opsi = {}) {
+    // skipCache: untuk request berat sekali pakai (mis. scan dokumen base64)
+    if (opsi.skipCache) {
+      return apiPost('module.read', { module, filter }, { requireAuth: true })
+    }
     const key = _cacheKey_(module, filter)
     if (!opsi.force) {
       const hit = _cacheAmbil_(key)

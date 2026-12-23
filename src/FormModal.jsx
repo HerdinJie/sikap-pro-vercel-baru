@@ -54,6 +54,8 @@ export default function FormModal({
   const [fileNote, setFileNote] = useState({})
   const [aiBusy, setAiBusy] = useState('')
   const [aiInfo, setAiInfo] = useState({})
+  const [scanBusy, setScanBusy] = useState('')
+  const [scanInfo, setScanInfo] = useState({})
 
   function setField(field, val) {
     setValues((s) => {
@@ -131,6 +133,7 @@ export default function FormModal({
     setAiInfo((x) => ({ ...x, [f.key]: 'Menganalisis…' }))
     try {
       const params = tool.params ? tool.params(values) : { [tool.param || 'isi']: sumber }
+      const res = await api.moduleRead(tool.module, params, { batch: false, force: true, skipCache: true })
       const r = (res.result && res.result.data) ? res.result.data : (res.result || {})
       if (r.success === false) throw new Error(r.message || 'AI gagal menganalisis')
       const patch = tool.apply ? tool.apply(r, values) : {}
@@ -141,6 +144,46 @@ export default function FormModal({
       setAiInfo((x) => ({ ...x, [f.key]: 'Gagal: ' + (e.message || e) }))
     } finally {
       setAiBusy('')
+    }
+  }
+
+  // Scan foto/PDF dasar pelaksanaan → isi field draf undangan lewat AI GAS.
+  // File tidak pernah disimpan ke values/supaya payload tidak membawa base64 besar.
+  async function jalankanScanDokumen(f, file) {
+    if (!file) return
+    if (file.size > 5 * 1024 * 1024) {
+      setScanInfo((x) => ({ ...x, [f.key]: 'File terlalu besar. Maksimal 5 MB.' }))
+      return
+    }
+    setScanBusy(f.key)
+    setScanInfo((x) => ({ ...x, [f.key]: 'Membaca dokumen dengan AI…' }))
+    try {
+      const dataUrl = await bacaFileDataUrl(file)
+      const base64 = dataUrl.split(',')[1]
+      const res = await api.moduleRead(
+        f.scanModule || 'aiScanDasarUndangan',
+        { base64Data: base64, mimeType: file.type || 'application/pdf' },
+        { batch: false, force: true, skipCache: true }
+      )
+      const r = res?.result || {}
+      if (r.success === false) throw new Error(r.message || 'Dokumen gagal dibaca')
+      const data = r.data || r
+      const patch = f.apply ? f.apply(data, values) : {}
+      const terisi = Object.entries(patch).filter(([, val]) => String(val ?? '').trim())
+      if (terisi.length) {
+        setValues((v) => {
+          const next = { ...v }
+          terisi.forEach(([k, val]) => { next[k] = String(val) })
+          return next
+        })
+      }
+      setScanInfo((x) => ({ ...x, [f.key]: terisi.length
+        ? `Terekstrak dari ${file.name} (${terisi.map(([k]) => k).join(', ')}). Periksa kembali sebelum generate.`
+        : `${file.name} terbaca, tapi tidak ada field yang bisa diisi otomatis.` }))
+    } catch (e) {
+      setScanInfo((x) => ({ ...x, [f.key]: 'Gagal: ' + (e.message || e) }))
+    } finally {
+      setScanBusy('')
     }
   }
 
@@ -282,6 +325,24 @@ export default function FormModal({
                       }}
                     />
                     {fileNote[f.key] && <div className="muted" style={{ fontSize: '0.72rem' }}>{fileNote[f.key]}</div>}
+                  </div>
+                ) : f.type === 'aiScan' ? (
+                  <div className="ai-scan-box">
+                    {f.hint && <div className="muted" style={{ fontSize: '0.72rem', marginBottom: 4 }}>{f.hint}</div>}
+                    <input
+                      type="file"
+                      accept={f.accept || '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*'}
+                      disabled={!!scanBusy}
+                      onChange={(e) => {
+                        jalankanScanDokumen(f, e.target.files?.[0])
+                        e.target.value = ''
+                      }}
+                    />
+                    {scanInfo[f.key] && (
+                      <div className="muted" style={{ fontSize: '0.72rem', marginTop: 4 }}>
+                        {scanBusy === f.key && <i className="fas fa-spinner fa-spin"></i>}{' '}{scanInfo[f.key]}
+                      </div>
+                    )}
                   </div>
                 ) : f.type === 'textarea' ? (
                   <textarea

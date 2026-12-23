@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
-import { BarGanda } from './Charts.jsx'
+import { BarGanda } from './ChartsLazy.jsx'
 
 const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID')
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']

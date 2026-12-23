@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
-import { BarCard, DoughnutCard } from './Charts.jsx'
+import { BarCard, DoughnutCard } from './ChartsLazy.jsx'
 
 const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID')
 

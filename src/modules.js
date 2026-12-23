@@ -46,6 +46,38 @@ export const MENU_CONFIG = [
   { group: 'Sistem', key: 'pusatpublik', label: 'Link Publik', icon: 'fas fa-share-nodes', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] }
 ]
 
+// Deskripsi singkat per menu (sumber: page-desc aplikasi asli GAS)
+export const MODULE_DESC = {
+  dashboard: 'Ringkasan data kampung dan antrean kerja sesuai jabatan Anda',
+  surat: 'Buat surat baru dan kelola arsip surat kampung',
+  administrasi: 'Surat Masuk/Keluar, Buku Tamu, Inventaris, Produk Hukum, dan Administrasi Umum',
+  agenda: 'Kelola kegiatan, jadwal, pengumuman, dan dokumentasi desa',
+  perjadin: 'Kelola SPT, SPD, dan Laporan Perjalanan Dinas Kampung',
+  pengaduan: 'Kelola laporan dan aspirasi dari warga',
+  keuangan: 'Buku Kas Umum, Buku Pembantu, RAB, Laporan, dan Pengaturan Keuangan',
+  laporan: 'Analisis data kependudukan, ekonomi, dan rekap aktivitas',
+  gis: 'Analisis spasial dan visualisasi data kampung',
+  penduduk: 'Kelola data penduduk, kartu keluarga, dan buku mutasi',
+  bansos: 'Kelola data penerima dan laporan penyaluran bantuan',
+  posyandu: '6 Bidang Standar Pelayanan Minimal (SPM) Posyandu — Permendagri No. 13 Tahun 2024',
+  ekonomi: 'Pusat data dan penggerak ekonomi desa',
+  aset: 'Kelola data kepemilikan aset warga',
+  aset_desa: 'Aset milik kampung — Permendagri No. 20 Tahun 2018',
+  pembangunan: 'Monitoring progress proyek pembangunan fisik',
+  program: 'Kelola program, analisis konvergensi, dan penilaian kapasitas kelembagaan',
+  bumdes: 'Badan Usaha Milik Desa — UU 6/2014 jo. UU 11/2020, PP 11/2021',
+  lumbung: 'Sistem cadangan pangan dan distribusi warga (Permendesa 16/2025)',
+  banksampah: 'Tabungan sampah warga — setoran, penarikan, dan saldo',
+  potensi: 'Data Sumber Daya, Kelembagaan, Prasarana, dan Objek Pemajuan Kebudayaan Kampung',
+  sdgs: 'Integrasi data dengan SDGs Desa Kemendesa PDTT',
+  indeksdesa: 'Pengukuran status pembangunan kampung sesuai Permendesa 9/2024',
+  user: 'Manajemen akun pengguna sistem — hanya untuk Administrator & Sekretaris Kampung',
+  audit: 'Riwayat aktivitas sistem — hanya bisa dibaca oleh Sekdes & Admin',
+  panduan: 'Dokumentasi penggunaan aplikasi SIKAP-PRO',
+  pengaturan: 'Konfigurasi identitas desa, integrasi, dan pemeliharaan sistem',
+  pusatpublik: 'Semua akses ke halaman publik dalam satu tempat. Klik Buka untuk mengakses, atau QR untuk cetak kode akses.',
+}
+
 export const MENU_GROUPS = [
   'Utama',
   'Layanan & Administrasi',
@@ -2852,7 +2884,7 @@ export const TAB_GROUPS = {
     ['Antri Warga', ['antri-warga']],
   ],
   penduduk: [
-    ['Data Penduduk', ['data-penduduk']],
+    ['Data Penduduk', ['data-penduduk', 'impor-penduduk']],
     ['Kartu Keluarga', ['kartu-keluarga']],
     ['Buku Mutasi', ['buku-mutasi']],
     ['KIA', ['kia', 'kia-belum']],
@@ -2875,20 +2907,20 @@ export const TAB_GROUPS = {
   keuangan: [
     ['Ringkasan', ['laporan']],
     ['Perencanaan', ['sumber-dana', 'apbkam', 'rak', 'rab']],
-    ['Pelaksanaan', ['spp', 'nominatif']],
+    ['Pelaksanaan', ['spp', 'nominatif', 'cetak-nominatif', 'cetak-hadir']],
     ['Penatausahaan', ['bku', 'pembantu', 'rekonsiliasi']],
     ['Pelaporan', ['lra', 'cetak-lra', 'snapshot', 'snapshot-bulan', 'snapshot-tahun']],
     ['Pertanggungjawaban', ['tutupbuku']],
   ],
   laporan: [
-    ['Pusat Analisis', ['pusat', 'eksekutif', 'cetak-ringkas', 'inklusi', 'indeks', 'anomali', 'insight', 'smart']],
-    ['Analitik Lanjutan', ['kualitas', 'kepatuhan', 'korelasi', 'prediktif', 'benchmark', 'timemachine', 'tren', 'fraud', 'cashflow', 'seasonal', 'tanya-ai']],
+    ['Pusat Analisis', ['pusat', 'eksekutif', 'cetak-eksekutif', 'cetak-ringkas', 'inklusi', 'indeks', 'anomali', 'insight', 'smart']],
+    ['Analitik Lanjutan', ['kualitas', 'kepatuhan', 'korelasi', 'prediktif', 'benchmark', 'benchmark-input', 'timemachine', 'tren', 'fraud', 'cashflow', 'seasonal', 'tanya-ai', 'asisten-ai']],
     ['Demografi', ['demografi']],
     ['Ekonomi & Aset', ['ekonomi']],
     ['Sektor Kampung', ['sektor']],
     ['BUMDes & Aset Desa', ['bumdes', 'aset-desa']],
     ['Bank Sampah', ['banksampah']],
-    ['Laporan Bulanan', ['bulanan']],
+    ['Laporan Bulanan', ['bulanan', 'link-publik', 'bagikan-wa']],
     ['Ekspor Data', ['ekspor']],
     ['Ekspor SPLP', ['splp']],
     ['Report Builder', ['report-builder']],
@@ -2905,7 +2937,7 @@ export const TAB_GROUPS = {
     ['Kelembagaan', ['profil-posyandu', 'kader', 'pengurus', 'tp', 'checklist']],
   ],
   ekonomi: [
-    ['Ikhtisar Ekonomi', ['ikhtisar', 'ai-insight', 'price-alert', 'ai-advisor']],
+    ['Ikhtisar Ekonomi', ['ikhtisar', 'ai-insight', 'price-alert', 'ai-advisor', 'deteksi-hama']],
     ['Pelaku Ekonomi', ['umkm', 'nelayan', 'kub', 'poktan', 'pokdakan', 'peternak', 'pokdarwis']],
     ['Harga & Pasar', ['harga-input', 'harga-riwayat', 'harga-master', 'harga-sumber']],
   ],

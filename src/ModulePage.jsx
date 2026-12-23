@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
-import { MODULES, MENU_CONFIG, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN, AKSI_UNDANGAN_MASSAL, AKSI_LAPORAN_PERJADIN, AKSI_COUNTER_SURAT } from './modules.js'
+import { MODULES, MENU_CONFIG, MODULE_DESC, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN, AKSI_UNDANGAN_MASSAL, AKSI_LAPORAN_PERJADIN, AKSI_COUNTER_SURAT } from './modules.js'
 import { muatXLSX } from './xlsx.js'
 import AiQuery from './AiQuery.jsx'
 import { confirmDialog, promptDialog } from './ui.jsx'
@@ -475,7 +475,7 @@ function bukaPdfHasil(r) {
 // ------------------------------------------------------------
 // Komponen utama
 // ------------------------------------------------------------
-export default function ModulePage({ moduleKey, onNavigate }) {
+export default function ModulePage({ moduleKey, onNavigate, onTabChange }) {
   const def = MODULES[moduleKey] || { tabs: [] }
   const tabs = def.tabs || []
   const [activeTab, setActiveTab] = useState(tabs[0]?.id || '')
@@ -545,6 +545,11 @@ export default function ModulePage({ moduleKey, onNavigate }) {
   const grupAktif = grupList.find((g) => g.ids.includes(activeTab)) || grupList[0]
   const tabTampil = grupAktif ? tabs.filter((t) => grupAktif.ids.includes(t.id)) : tabs
   const currentTab = tabTampil.find((t) => t.id === activeTab) || tabTampil[0] || tabs[0]
+
+  useEffect(() => {
+    onTabChange?.(currentTab?.id || '')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentTab?.id])
 
   useEffect(() => {
     setActiveTab(tabs[0]?.id || '')
@@ -1094,7 +1099,7 @@ export default function ModulePage({ moduleKey, onNavigate }) {
             )}
           </div>
           <div className="page-title">{menuMeta?.label || currentTab?.label || ''}</div>
-          <div className="page-desc">{currentTab?.note || 'Data langsung dari backend Apps Script.'}</div>
+          <div className="page-desc">{currentTab?.note || MODULE_DESC[moduleKey] || 'Data langsung dari backend Apps Script.'}</div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {currentTab?.aiQuery && (

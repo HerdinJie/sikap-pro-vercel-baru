@@ -5,6 +5,7 @@ import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
 import { BarCard, DoughnutCard, PiramidaChart, TrenChart, TopList } from './ChartsLazy.jsx'
 import ModulePage, { prefetchMenu, mulaiPrefetchIdle, batalPrefetchIdle, catatMenuDipakai } from './ModulePage.jsx'
 import ErrorBoundary from './ErrorBoundary.jsx'
+import { bantuanUntuk } from './bantuan.js'
 import PublikPage from './PublikPage.jsx'
 import WargaPage from './WargaPage.jsx'
 import DisplayTV from './DisplayTV.jsx'
@@ -647,6 +648,37 @@ function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack, o
   )
 }
 
+function BantuanModal({ data, onClose, onPanduan }) {
+  return (
+    <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal-dialog" style={{ maxWidth: 620 }}>
+        <div className="modal-header" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div className="help-modal-icon"><i className={data.icon}></i></div>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <h3 style={{ margin: 0 }}>{data.judul}</h3>
+            <div className="muted" style={{ fontSize: '0.78rem' }}>Panduan Singkat</div>
+          </div>
+          <button type="button" className="modal-close" onClick={onClose}>&times;</button>
+        </div>
+        <div className="modal-body help-body">
+          {(data.bagian || []).map(([judul, items], i) => (
+            <div className="help-bagian" key={i}>
+              <div className="help-bagian-judul">{judul}</div>
+              <ul>{items.map((t, j) => <li key={j}>{t}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <div className="modal-footer">
+          <button type="button" className="btn btn-ghost" onClick={onPanduan}>
+            <i className="fas fa-book-open"></i> Panduan Lengkap
+          </button>
+          <button type="button" className="btn btn-primary" onClick={onClose}>Tutup</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function App() {
   const [booting, setBooting] = useState(true)
   const [appInfo, setAppInfo] = useState(null)
@@ -655,6 +687,8 @@ export default function App() {
   const [sessionErr, setSessionErr] = useState('')
   const [otp, setOtp] = useState(null)
   const [active, setActive] = useState('dashboard')
+  const [subTabAktif, setSubTabAktif] = useState('')
+  const [bantuanOpen, setBantuanOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarMini, setSidebarMini] = useState(() => localStorage.getItem('sidak-sidebar') === 'mini')
   const [themeDark, setThemeDark] = useState(() => {
@@ -1116,7 +1150,7 @@ export default function App() {
               <i className="fas fa-print"></i>
             </button>
 
-            <button type="button" className="topbar-icon-btn" id="helpBtn" onClick={() => setActive('panduan')} title="Bantuan untuk halaman ini">
+            <button type="button" className="topbar-icon-btn" id="helpBtn" onClick={() => setBantuanOpen(true)} title="Bantuan untuk halaman ini">
               <i className="fas fa-question"></i>
             </button>
 
@@ -1174,10 +1208,17 @@ export default function App() {
           {active === 'dashboard' ? (
             <Dashboard startup={startup} goTo={setActive} />
           ) : (
-            <ModulePage key={active} moduleKey={active} onNavigate={setActive} />
+            <ModulePage key={active} moduleKey={active} onNavigate={setActive} onTabChange={setSubTabAktif} />
           )}
         </ErrorBoundary></main>
       </div>
+      {bantuanOpen && (
+        <BantuanModal
+          data={bantuanUntuk(active, subTabAktif)}
+          onClose={() => setBantuanOpen(false)}
+          onPanduan={() => { setBantuanOpen(false); setActive('panduan') }}
+        />
+      )}
       <InstallBanner />
     </div>
   )

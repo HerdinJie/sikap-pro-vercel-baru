@@ -169,6 +169,7 @@ export const BANTUAN_DATA = {
         'Kecerdasan Data — analitik, kualitas data, dan Tanya AI.',
       ]],
       ['Tips', [
+        'Cari nama/NIK di kolom atas lalu klik hasil Warga untuk membuka Profil 360 (keluarga, aset, peta, bansos, desil, kelembagaan).',
         'Klik baris tabel untuk melihat detail dan Riwayat Peristiwa (timeline kronologi warga).',
         'Warga yang meninggal TIDAK dihapus — hanya diberi keterangan.',
         'Catat kelahiran membutuhkan NIK Ibu yang sudah terdaftar.',

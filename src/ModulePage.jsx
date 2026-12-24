@@ -475,7 +475,7 @@ function bukaPdfHasil(r) {
 // ------------------------------------------------------------
 // Komponen utama
 // ------------------------------------------------------------
-export default function ModulePage({ moduleKey, onNavigate, onTabChange, initialTab }) {
+export default function ModulePage({ moduleKey, onNavigate, onTabChange, initialTab, detailNik, onDetailNikDone }) {
   const def = MODULES[moduleKey] || { tabs: [] }
   const tabs = def.tabs || []
   const [activeTab, setActiveTab] = useState(tabs[0]?.id || '')
@@ -665,6 +665,20 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
   }, [moduleKey, activeTab, filter, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const normalized = useMemo(() => normalize(data), [data])
+
+  // "Buka Profil Biasa" dari modal Profil 360: setelah tabel Data Penduduk termuat,
+  // buka detail baris dengan NIK yang diminta (mirip _bukaProfilBiasaUI di GAS).
+  const detailNikDiproses = useRef('')
+  useEffect(() => {
+    const target = String(detailNik || '').replace(/^'/, '').trim()
+    if (!target || moduleKey !== 'penduduk' || loading || detailNikDiproses.current === target) return
+    const aksi = (currentTab?.actions || []).find((a) => a.kind === 'detail' && (a.reads || []).some((rd) => rd.module === 'profilWarga'))
+    const baris = normalized.rows.find((r) => String(r.NIK || '').replace(/^'/, '').trim() === target)
+    if (!aksi || !baris) return
+    detailNikDiproses.current = target
+    runAction(aksi, baris)
+    onDetailNikDone?.()
+  }, [detailNik, moduleKey, loading, currentTab, normalized.rows, onDetailNikDone])
 
   const rowsTampil = useMemo(() => {
     if (!sort.key) return normalized.rows

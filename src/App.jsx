@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 import { toastError, toastInfo, toastSuccess, useModalEsc } from './ui.jsx'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
@@ -15,6 +15,10 @@ import FormModal from './FormModal.jsx'
 import VerifyPage from './VerifyPage.jsx'
 import ReportPublikPage from './ReportPublikPage.jsx'
 import PantauPage from './PantauPage.jsx'
+
+// Modal Profil 360 Warga (5 tab lintas sektor + peta aset) dimuat malas agar tidak
+// menambah ukuran bundle awal; Leaflet hanya ikut chunk ini.
+const ProfilWarga360 = lazy(() => import('./ProfilWarga360.jsx'))
 
 // Aksi Cepat per jabatan — diadaptasi dari renderQuickActions() aplikasi asli GAS.
 // Format: [label, moduleKey, subTabId, icon]. Sub-tab kosong = tab pertama modul.
@@ -735,7 +739,7 @@ function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack, o
 
 const PINTASAN_BANTUAN = [
   'Ctrl / ⌘ + K — fokus pencarian nama atau NIK di seluruh kampung',
-  '↑ / ↓ lalu Enter — pilih hasil pencarian tanpa mouse',
+  '↑ / ↓ lalu Enter — pilih hasil pencarian; klik nama warga membuka Profil 360 (keluarga, aset, bansos, desil, peta)',
   '? — buka bantuan kontekstual halaman ini',
   'Esc — tutup dialog, dropdown, atau daftar pencarian',
   'Klik / Enter pada judul kolom tabel — urutkan data; tombol CSV — unduh baris yang sedang tampil',
@@ -809,6 +813,8 @@ export default function App() {
   const [searchBusy, setSearchBusy] = useState(false)
   const [searchActive, setSearchActive] = useState(-1)
   const [syncBusy, setSyncBusy] = useState(false)
+  const [profil360Nik, setProfil360Nik] = useState('')
+  const [detailNikMenunggu, setDetailNikMenunggu] = useState('')
   const searchRef = useRef(null)
 
   const user = startup?.user || startup?.dashboard?.user || null
@@ -820,7 +826,9 @@ export default function App() {
     ? MENU_CONFIG.filter((m) => m.roles.includes(role) && (m.label.toLowerCase().includes(qCari) || m.key.includes(qCari))).slice(0, 5)
     : []
   // Daftar hasil rata untuk navigasi keyboard (↑/↓/Enter) sekaligus tampilan bergrup.
+  // Klik warga membuka Profil 360 (paritas selectSearchPenduduk di GAS), bukan sekadar menu Kependudukan.
   const TARGET_CARI = { penduduk: 'penduduk', surat: 'surat', arsipSurat: 'surat', aset: 'aset', umkm: 'ekonomi' }
+  const LABEL_CARI = { penduduk: 'Warga', surat: 'Surat', arsipSurat: 'Arsip Surat', aset: 'Aset', umkm: 'UMKM' }
   const searchItems = [
     ...menuCocok.map((m) => ({
       id: 'menu-' + m.key, group: 'Navigasi Menu', name: m.label, icon: m.icon, target: m.key,
@@ -829,19 +837,26 @@ export default function App() {
       ? Object.entries(searchRes).flatMap(([group, list]) =>
           Array.isArray(list) ? list.slice(0, 5).map((it, i) => ({
             id: `${group}-${i}`,
-            group: group.replace(/([a-z])([A-Z])/g, '$1 $2'),
+            group: LABEL_CARI[group] || group.replace(/([a-z])([A-Z])/g, '$1 $2'),
             name: it.nama || it.NAMA || it['Nama Lengkap/Panggilan'] || it.nama_usaha || it.NOMOR_SURAT || it.subjek || it.judul || '-',
             detail: it.nik || it.NIK || it.alamat || it.ALAMAT || it.detail || it.status || '',
+            nik: group === 'penduduk' ? String(it.NIK || it.nik || '').replace(/^'/, '').trim() : '',
+            action: group === 'penduduk' ? 'profil360' : '',
+            icon: group === 'penduduk' ? 'fas fa-user' : undefined,
             target: TARGET_CARI[group] || 'dashboard',
           })) : [],
         )
       : []),
   ]
   const pilihCari = (it) => {
-    setActive(it.target)
     setSearchOpen(false)
     setSearchQ('')
     setSearchActive(-1)
+    if (it.action === 'profil360' && it.nik) {
+      setProfil360Nik(it.nik)
+      return
+    }
+    setActive(it.target)
   }
   const onCariKey = (e) => {
     if (e.key === 'Escape') { setSearchOpen(false); setSearchActive(-1); return }
@@ -1362,10 +1377,32 @@ export default function App() {
           {active === 'dashboard' ? (
             <Dashboard startup={startup} goTo={goTo} />
           ) : (
-            <ModulePage key={active} moduleKey={active} initialTab={initialTab} onNavigate={goTo} onTabChange={setSubTabAktif} />
+            <ModulePage
+              key={active}
+              moduleKey={active}
+              initialTab={initialTab}
+              onNavigate={goTo}
+              onTabChange={setSubTabAktif}
+              detailNik={detailNikMenunggu}
+              onDetailNikDone={() => setDetailNikMenunggu('')}
+            />
           )}
         </ErrorBoundary></main>
       </div>
+      {profil360Nik && (
+        <Suspense fallback={<div className="modal-overlay"><div className="modal-dialog"><div className="modal-body"><div className="skeleton skeleton-card" style={{ height: 320 }} /></div></div></div>}>
+          <ProfilWarga360
+            nik={profil360Nik}
+            onClose={() => setProfil360Nik('')}
+            onNavigateMenu={(key) => goTo(key)}
+            onBukaBiasa={(nik) => {
+              setProfil360Nik('')
+              setDetailNikMenunggu(nik)
+              goTo('penduduk', 'data-penduduk')
+            }}
+          />
+        </Suspense>
+      )}
       {bantuanOpen && (
         <BantuanModal
           data={bantuanUntuk(active, subTabAktif)}

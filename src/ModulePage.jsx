@@ -504,6 +504,7 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
   const [detailState, setDetailState] = useState(null)
   const [exporting, setExporting] = useState(false)
   const [panelData, setPanelData] = useState({})
+  const [panelStalled, setPanelStalled] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
   const [dipilih, setDipilih] = useState({})
   const [bulkBusy, setBulkBusy] = useState(false)
@@ -561,6 +562,8 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
     setFormState(null)
     setDetailState(null)
     setNotice(null)
+    setSort({ key: '', dir: 'asc' })
+    setDipilih({})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moduleKey])
 
@@ -623,7 +626,9 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
       return
     }
     let cancelled = false
+    const timer = setTimeout(() => { if (!cancelled) setPanelStalled(true) }, 20000)
     setPanelData({})
+    setPanelStalled(false)
     // Tiap panel tampil segera setelah selesai, tidak menunggu panel AI lain yang lebih lambat.
     panels.forEach((pnl) => {
       api
@@ -635,7 +640,7 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
           if (!cancelled) setPanelData((prev) => ({ ...prev, [pnl.module]: { success: false, message: e?.message || 'Gagal memuat analisis AI.' } }))
         })
     })
-    return () => { cancelled = true }
+    return () => { cancelled = true; clearTimeout(timer) }
   }, [moduleKey, activeTab, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -1045,6 +1050,33 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
     }
   }
 
+  // Ekspor CSV instan dari baris yang sedang tampil (sudah terfilter & terurut).
+  // Tidak memanggil backend, sehingga langsung jadi walau server lambat.
+  function eksporCsv() {
+    const cols = columns.filter(([k]) => k !== '__aksi')
+    if (!rowsTampil.length || !cols.length) {
+      setNotice({ type: 'err', text: 'Tidak ada baris untuk diekspor pada tampilan ini.' })
+      return
+    }
+    const sel = (v) => {
+      let s = v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)
+      // Lindungi dari CSV/Formula injection saat dibuka di Excel/Sheets.
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s
+      return /[",\r\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+    }
+    const baris = [
+      cols.map(([, label]) => sel(label)).join(','),
+      ...rowsTampil.map((r) => cols.map(([k]) => sel(r[k])).join(',')),
+    ].join('\r\n')
+    // BOM agar Excel membaca UTF-8 (tanda baca & aksara Indonesia) dengan benar.
+    unduhBlob(
+      `${moduleKey}_${currentTab?.id || 'data'}_${new Date().toISOString().slice(0, 10)}.csv`,
+      new TextEncoder().encode('\uFEFF' + baris),
+      'text/csv;charset=utf-8',
+    )
+    setNotice({ type: 'ok', text: `CSV diekspor (${rowsTampil.length} baris sesuai filter & urutan saat ini).` })
+  }
+
   async function eksporExcel() {
     if (!currentTab?.read?.module) return
     setExporting(true)
@@ -1080,6 +1112,13 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
   }
 
   const menuMeta = MENU_CONFIG.find((m) => m.key === moduleKey)
+  const awalFilter = defaultFilter(currentTab)
+  const filterAktif = !!searchText.trim() || Object.keys(awalFilter).some((k) => String(filter[k] ?? '') !== String(awalFilter[k] ?? ''))
+  const resetFilter = () => {
+    setSearchText('')
+    setFilter(awalFilter)
+    setSort({ key: '', dir: 'asc' })
+  }
 
   return (
     <section className="animate-fade">
@@ -1106,13 +1145,23 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
           <div className="page-desc">{currentTab?.note || MODULE_DESC[moduleKey] || 'Data langsung dari backend Apps Script.'}</div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {filterAktif && (
+            <button className="btn btn-ghost" type="button" onClick={resetFilter} title="Kembalikan pencarian & filter ke nilai awal">
+              <i className="fas fa-filter-circle-xmark"></i> Reset filter
+            </button>
+          )}
           {currentTab?.aiQuery && (
             <button className="btn btn-ghost" type="button" onClick={() => setAiOpen(true)}>
               <i className="fas fa-robot"></i> AI Advisor
             </button>
           )}
+          {bisaEkspor && rowsTampil.length > 0 && (
+            <button className="btn btn-ghost" type="button" onClick={eksporCsv} title="Unduh baris yang sedang tampil sebagai CSV">
+              <i className="fas fa-file-csv"></i> CSV
+            </button>
+          )}
           {bisaEkspor && (
-            <button className="btn btn-ghost" type="button" onClick={eksporExcel} disabled={exporting || loading}>
+            <button className="btn btn-ghost" type="button" onClick={eksporExcel} disabled={exporting || loading} title="Unduh seluruh data sesuai filter sebagai Excel">
               <i className={`fas ${exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'}`}></i> Excel
             </button>
           )}
@@ -1138,6 +1187,8 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
                 setFormState(null)
                 setDetailState(null)
                 setNotice(null)
+                setSort({ key: '', dir: 'asc' })
+                setDipilih({})
               }}
             >
               {g.label}
@@ -1163,6 +1214,8 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
                   setFormState(null)
                   setDetailState(null)
                   setNotice(null)
+                  setSort({ key: '', dir: 'asc' })
+                  setDipilih({})
                 }}
               >
                 <i className={t.icon}></i> {t.label}
@@ -1283,7 +1336,10 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
               <div className="card" key={pnl.module} style={{ marginBottom: 'var(--s-md)', borderLeft: '4px solid var(--accent)' }}>
                 <h3><i className="fas fa-robot" style={{ color: 'var(--accent)' }}></i> {pnl.label}</h3>
                 {v === undefined ? (
-                  <p className="muted"><i className="fas fa-spinner fa-spin"></i> Memuat analisis AI…</p>
+                  <p className="muted">
+                    <i className={`fas ${panelStalled ? 'fa-hourglass-half' : 'fa-spinner fa-spin'}`}></i>{' '}
+                    {panelStalled ? 'Analisis AI masih diproses server (bisa lebih dari 20 detik). Halaman lain tetap dapat digunakan.' : 'Memuat analisis AI…'}
+                  </p>
                 ) : typeof v === 'string' ? (
                   <p style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{v}</p>
                 ) : (
@@ -1391,20 +1447,32 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
                                   />
                                 </th>
                               )}
-                              {columns.map(([key, label]) => (
-                                <th
-                                  key={key}
-                                  className={key === '__aksi' ? 'aksi-sticky' : ''}
-                                  onClick={() => key !== '__aksi' && setSort((x) => ({ key, dir: x.key === key && x.dir === 'asc' ? 'desc' : 'asc' }))}
-                                  style={{ cursor: key === '__aksi' ? 'default' : 'pointer', userSelect: 'none' }}
-                                  title={key === '__aksi' ? '' : 'Klik untuk mengurutkan'}
-                                >
-                                  {label}
-                                  {key !== '__aksi' && (
-                                    <i className={`fas fa-sort${sort.key === key ? (sort.dir === 'asc' ? '-up' : '-down') : ''}`} style={{ marginLeft: 6, opacity: sort.key === key ? 0.9 : 0.3 }}></i>
-                                  )}
-                                </th>
-                              ))}
+                              {columns.map(([key, label]) => {
+                                const bisaUrut = key !== '__aksi'
+                                const arah = sort.key === key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'
+                                const toggleSort = () => bisaUrut && setSort((x) => ({ key, dir: x.key === key && x.dir === 'asc' ? 'desc' : 'asc' }))
+                                return (
+                                  <th
+                                    key={key}
+                                    scope="col"
+                                    className={key === '__aksi' ? 'aksi-sticky' : ''}
+                                    aria-sort={bisaUrut ? arah : undefined}
+                                    tabIndex={bisaUrut ? 0 : undefined}
+                                    role={bisaUrut ? 'button' : undefined}
+                                    onClick={toggleSort}
+                                    onKeyDown={(e) => {
+                                      if (bisaUrut && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleSort() }
+                                    }}
+                                    style={{ cursor: bisaUrut ? 'pointer' : 'default', userSelect: 'none' }}
+                                    title={bisaUrut ? 'Klik atau tekan Enter untuk mengurutkan' : ''}
+                                  >
+                                    {label}
+                                    {bisaUrut && (
+                                      <i className={`fas fa-sort${sort.key === key ? (sort.dir === 'asc' ? '-up' : '-down') : ''}`} style={{ marginLeft: 6, opacity: sort.key === key ? 0.9 : 0.3 }}></i>
+                                    )}
+                                  </th>
+                                )
+                              })}
                             </tr>
                           </thead>
                           <tbody>

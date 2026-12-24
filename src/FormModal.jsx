@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
-import { useModalEsc } from './ui.jsx'
+import { confirmDialog, useModalEsc } from './ui.jsx'
 
 
 function bacaFileDataUrl(file) {
@@ -23,7 +23,7 @@ export default function FormModal({
   onSubmit,
   onClose,
 }) {
-  useModalEsc(onClose)
+  const baselineRef = useRef(null)
   const susunNilai = () => {
     const v = {}
     fields.forEach((f) => {
@@ -45,11 +45,37 @@ export default function FormModal({
     return v
   }
   const [values, setValues] = useState(susunNilai)
-  // Saat prefill selesai (loading false), isi field dengan nilai terbaru.
+  // Saat prefill selesai (loading false), isi field dengan nilai terbaru & simpan baseline.
   useEffect(() => {
-    if (!loading) setValues(susunNilai())
+    if (!loading) {
+      const awal = susunNilai()
+      baselineRef.current = awal
+      setValues(awal)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading])
+
+  // Jaga agar isian yang belum disimpan tidak hilang karena klik Batal/Esc/overlay.
+  const tutup = useCallback(async () => {
+    if (busy) return
+    const awal = baselineRef.current
+    const berubah = awal && fields.some((f) => {
+      if (['upload', 'file', 'aiScan'].includes(f.type)) return false
+      return JSON.stringify(values[f.key] ?? '') !== JSON.stringify(awal[f.key] ?? '')
+    })
+    if (berubah) {
+      const yakin = await confirmDialog({
+        title: 'Perubahan belum disimpan',
+        message: 'Isian yang sudah Anda ubah akan hilang jika form ditutup sekarang.',
+        confirmText: 'Tutup tanpa simpan',
+        cancelText: 'Kembali mengisi',
+        type: 'warning',
+      })
+      if (!yakin) return
+    }
+    onClose()
+  }, [busy, fields, values, onClose])
+  useModalEsc(tutup)
   const [localErr, setLocalErr] = useState('')
   const [fileNote, setFileNote] = useState({})
   const [aiBusy, setAiBusy] = useState('')
@@ -198,12 +224,14 @@ export default function FormModal({
     onSubmit(values)
   }
 
+  const firstEditable = fields.find((f) => !f.readonly && !['checkbox', 'rows', 'upload', 'file', 'aiScan'].includes(f.type))?.key
+
   return (
-    <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal-dialog">
+    <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && tutup()}>
+      <div className="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="form-modal-title">
         <div className="modal-header">
-          <h3>{title}</h3>
-          <button type="button" className="modal-close" onClick={onClose} disabled={busy}>
+          <h3 id="form-modal-title">{title}</h3>
+          <button type="button" className="modal-close" onClick={tutup} disabled={busy} aria-label="Tutup form">
             &times;
           </button>
         </div>
@@ -349,6 +377,7 @@ export default function FormModal({
                     rows={f.rows || 3}
                     value={values[f.key] ?? ''}
                     placeholder={f.placeholder || ''}
+                    autoFocus={!loading && firstEditable === f.key}
                     onChange={(e) => setField(f, e.target.value)}
                   />
                 ) : (
@@ -357,6 +386,7 @@ export default function FormModal({
                     value={values[f.key] ?? ''}
                     readOnly={f.readonly}
                     placeholder={f.placeholder || ''}
+                    autoFocus={!loading && firstEditable === f.key}
                     onChange={(e) => setField(f, e.target.value)}
                   />
                 )}
@@ -366,7 +396,7 @@ export default function FormModal({
           </div>
         </div>
         <div className="modal-footer">
-          <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
+          <button type="button" className="btn btn-ghost" onClick={tutup} disabled={busy}>
             Batal
           </button>
           <button type="button" className="btn btn-primary" onClick={submit} disabled={busy || loading}>

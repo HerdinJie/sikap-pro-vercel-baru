@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
-import { toastError, toastInfo, toastSuccess } from './ui.jsx'
+import { toastError, toastInfo, toastSuccess, useModalEsc } from './ui.jsx'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
 import { BarCard, DoughnutCard, PiramidaChart, TrenChart, TopList } from './ChartsLazy.jsx'
 import ModulePage, { prefetchMenu, mulaiPrefetchIdle, batalPrefetchIdle, catatMenuDipakai } from './ModulePage.jsx'
@@ -433,6 +433,57 @@ function Dashboard({ startup, goTo }) {
   )
 }
 
+function PanduanInstallModal({ onClose, onTutupSelamanya }) {
+  useModalEsc(onClose)
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent)
+  const android = /Android/.test(navigator.userAgent)
+  return (
+    <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal-dialog" role="dialog" aria-modal="true" aria-label="Cara Install SIKAP-PRO" style={{ maxWidth: 480 }}>
+        <div className="modal-header">
+          <h3>Install SIKAP-PRO</h3>
+          <button type="button" className="modal-close" onClick={onClose}>&times;</button>
+        </div>
+        <div className="modal-body" style={{ fontSize: '0.88rem', lineHeight: 1.7 }}>
+          {ios ? (
+            <>
+              <p><strong>iPhone / iPad (Safari):</strong></p>
+              <ol style={{ paddingLeft: 20 }}>
+                <li>Buka aplikasi ini di <strong>Safari</strong>.</li>
+                <li>Tap tombol <strong>Share</strong>.</li>
+                <li>Pilih <strong>Add to Home Screen</strong>.</li>
+                <li>Tap <strong>Add</strong>.</li>
+              </ol>
+            </>
+          ) : android ? (
+            <>
+              <p><strong>Android (Chrome/Edge/Samsung):</strong></p>
+              <ol style={{ paddingLeft: 20 }}>
+                <li>Tap menu <strong>⋮</strong> di kanan atas.</li>
+                <li>Pilih <strong>Install app</strong> atau <strong>Add to Home screen</strong>.</li>
+                <li>Tap <strong>Install</strong> / <strong>Add</strong>.</li>
+              </ol>
+            </>
+          ) : (
+            <>
+              <p><strong>Desktop (Chrome/Edge):</strong></p>
+              <ol style={{ paddingLeft: 20 }}>
+                <li>Klik ikon <strong>install</strong> di address bar.</li>
+                <li>Atau menu <strong>⋮</strong> → <strong>Install page as app</strong>.</li>
+              </ol>
+            </>
+          )}
+          <p className="muted" style={{ fontSize: '0.8rem' }}>Setelah dipasang, ikon SIKAP muncul di layar utama dan bisa dibuka seperti aplikasi biasa.</p>
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-ghost" type="button" onClick={onClose}>Tutup</button>
+          <button className="btn btn-primary" type="button" onClick={onTutupSelamanya}>Jangan tampilkan lagi</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function InstallBanner() {
   const [tampil, setTampil] = useState(false)
   const [panduan, setPanduan] = useState(false)
@@ -456,8 +507,6 @@ function InstallBanner() {
   }
 
   if (!tampil) return null
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent)
-  const android = /Android/.test(navigator.userAgent)
 
   return (
     <>
@@ -475,52 +524,30 @@ function InstallBanner() {
         </div>
       </div>
 
-      {panduan && (
-        <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && setPanduan(false)}>
-          <div className="modal-dialog" style={{ maxWidth: 480 }}>
-            <div className="modal-header">
-              <h3>Install SIKAP-PRO</h3>
-              <button type="button" className="modal-close" onClick={() => setPanduan(false)}>&times;</button>
-            </div>
-            <div className="modal-body" style={{ fontSize: '0.88rem', lineHeight: 1.7 }}>
-              {ios ? (
-                <>
-                  <p><strong>iPhone / iPad (Safari):</strong></p>
-                  <ol style={{ paddingLeft: 20 }}>
-                    <li>Buka aplikasi ini di <strong>Safari</strong>.</li>
-                    <li>Tap tombol <strong>Share</strong>.</li>
-                    <li>Pilih <strong>Add to Home Screen</strong>.</li>
-                    <li>Tap <strong>Add</strong>.</li>
-                  </ol>
-                </>
-              ) : android ? (
-                <>
-                  <p><strong>Android (Chrome/Edge/Samsung):</strong></p>
-                  <ol style={{ paddingLeft: 20 }}>
-                    <li>Tap menu <strong>⋮</strong> di kanan atas.</li>
-                    <li>Pilih <strong>Install app</strong> atau <strong>Add to Home screen</strong>.</li>
-                    <li>Tap <strong>Install</strong> / <strong>Add</strong>.</li>
-                  </ol>
-                </>
-              ) : (
-                <>
-                  <p><strong>Desktop (Chrome/Edge):</strong></p>
-                  <ol style={{ paddingLeft: 20 }}>
-                    <li>Klik ikon <strong>install</strong> di address bar.</li>
-                    <li>Atau menu <strong>⋮</strong> → <strong>Install page as app</strong>.</li>
-                  </ol>
-                </>
-              )}
-              <p className="muted" style={{ fontSize: '0.8rem' }}>Setelah dipasang, ikon SIKAP muncul di layar utama dan bisa dibuka seperti aplikasi biasa.</p>
-            </div>
-            <div className="modal-footer">
-              <button className="btn btn-ghost" type="button" onClick={() => setPanduan(false)}>Tutup</button>
-              <button className="btn btn-primary" type="button" onClick={tutup}>Jangan tampilkan lagi</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {panduan && <PanduanInstallModal onClose={() => setPanduan(false)} onTutupSelamanya={tutup} />}
     </>
+  )
+}
+
+function BackToTop() {
+  const [tampil, setTampil] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setTampil(window.scrollY > 600)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  if (!tampil) return null
+  return (
+    <button
+      type="button"
+      className="back-to-top"
+      aria-label="Kembali ke atas"
+      title="Kembali ke atas"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+    >
+      <i className="fas fa-arrow-up" aria-hidden="true"></i>
+    </button>
   )
 }
 
@@ -706,10 +733,19 @@ function LoginScreen({ appInfo, appInfoErr, onLogin, otp, onVerifyOtp, onBack, o
   )
 }
 
+const PINTASAN_BANTUAN = [
+  'Ctrl / ⌘ + K — fokus pencarian nama atau NIK di seluruh kampung',
+  '↑ / ↓ lalu Enter — pilih hasil pencarian tanpa mouse',
+  '? — buka bantuan kontekstual halaman ini',
+  'Esc — tutup dialog, dropdown, atau daftar pencarian',
+  'Klik / Enter pada judul kolom tabel — urutkan data; tombol CSV — unduh baris yang sedang tampil',
+]
+
 function BantuanModal({ data, onClose, onPanduan }) {
+  useModalEsc(onClose)
   return (
     <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal-dialog" style={{ maxWidth: 620 }}>
+      <div className="modal-dialog" role="dialog" aria-modal="true" aria-label={data.judul} style={{ maxWidth: 620 }}>
         <div className="modal-header" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div className="help-modal-icon"><i className={data.icon}></i></div>
           <div style={{ minWidth: 0, flex: 1 }}>
@@ -725,6 +761,10 @@ function BantuanModal({ data, onClose, onPanduan }) {
               <ul>{items.map((t, j) => <li key={j}>{t}</li>)}</ul>
             </div>
           ))}
+          <div className="help-bagian">
+            <div className="help-bagian-judul"><i className="fas fa-keyboard" style={{ marginRight: 6 }}></i> Pintasan & Tip</div>
+            <ul>{PINTASAN_BANTUAN.map((t, i) => <li key={i}>{t}</li>)}</ul>
+          </div>
         </div>
         <div className="modal-footer">
           <button type="button" className="btn btn-ghost" onClick={onPanduan}>
@@ -766,6 +806,9 @@ export default function App() {
   const [searchQ, setSearchQ] = useState('')
   const [searchRes, setSearchRes] = useState(null)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [searchBusy, setSearchBusy] = useState(false)
+  const [searchActive, setSearchActive] = useState(-1)
+  const [syncBusy, setSyncBusy] = useState(false)
   const searchRef = useRef(null)
 
   const user = startup?.user || startup?.dashboard?.user || null
@@ -776,6 +819,46 @@ export default function App() {
   const menuCocok = qCari.length >= 2
     ? MENU_CONFIG.filter((m) => m.roles.includes(role) && (m.label.toLowerCase().includes(qCari) || m.key.includes(qCari))).slice(0, 5)
     : []
+  // Daftar hasil rata untuk navigasi keyboard (↑/↓/Enter) sekaligus tampilan bergrup.
+  const TARGET_CARI = { penduduk: 'penduduk', surat: 'surat', arsipSurat: 'surat', aset: 'aset', umkm: 'ekonomi' }
+  const searchItems = [
+    ...menuCocok.map((m) => ({
+      id: 'menu-' + m.key, group: 'Navigasi Menu', name: m.label, icon: m.icon, target: m.key,
+    })),
+    ...(searchRes && typeof searchRes === 'object'
+      ? Object.entries(searchRes).flatMap(([group, list]) =>
+          Array.isArray(list) ? list.slice(0, 5).map((it, i) => ({
+            id: `${group}-${i}`,
+            group: group.replace(/([a-z])([A-Z])/g, '$1 $2'),
+            name: it.nama || it.NAMA || it['Nama Lengkap/Panggilan'] || it.nama_usaha || it.NOMOR_SURAT || it.subjek || it.judul || '-',
+            detail: it.nik || it.NIK || it.alamat || it.ALAMAT || it.detail || it.status || '',
+            target: TARGET_CARI[group] || 'dashboard',
+          })) : [],
+        )
+      : []),
+  ]
+  const pilihCari = (it) => {
+    setActive(it.target)
+    setSearchOpen(false)
+    setSearchQ('')
+    setSearchActive(-1)
+  }
+  const onCariKey = (e) => {
+    if (e.key === 'Escape') { setSearchOpen(false); setSearchActive(-1); return }
+    if (!searchItems.length) return
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setSearchOpen(true)
+      setSearchActive((i) => (i + 1) % searchItems.length)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setSearchOpen(true)
+      setSearchActive((i) => (i <= 0 ? searchItems.length - 1 : i - 1))
+    } else if (e.key === 'Enter' && searchOpen && searchActive >= 0 && searchItems[searchActive]) {
+      e.preventDefault()
+      pilihCari(searchItems[searchActive])
+    }
+  }
 
   useEffect(() => {
     if (themeDark) {
@@ -837,6 +920,14 @@ export default function App() {
         }
       }
       if (e.key === 'Escape') setSearchOpen(false)
+      // "?" membuka bantuan kontekstual halaman bila tidak sedang mengetik di field/modal.
+      if (e.key === '?' && !mod && !e.altKey && !e.shiftKey && !document.querySelector('.modal-overlay')) {
+        const tag = String(document.activeElement?.tagName || '').toLowerCase()
+        if (!['input', 'textarea', 'select'].includes(tag) && !document.activeElement?.isContentEditable) {
+          e.preventDefault()
+          setBantuanOpen(true)
+        }
+      }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -847,6 +938,21 @@ export default function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+
+  // Tutup dropdown akun saat klik di luar atau tekan Esc.
+  useEffect(() => {
+    if (!userDropdownOpen) return undefined
+    const onDown = (e) => {
+      if (!e.target.closest('.topbar-user')) setUserDropdownOpen(false)
+    }
+    const onEsc = (e) => { if (e.key === 'Escape') setUserDropdownOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onEsc)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onEsc)
+    }
+  }, [userDropdownOpen])
 
   // Polling badge notifikasi tiap 60 detik (sama seperti GAS).
   useEffect(() => {
@@ -904,11 +1010,13 @@ export default function App() {
       return
     }
     let cancelled = false
+    setSearchBusy(true)
     const t = setTimeout(() => {
       api
         .moduleRead('cariGlobal', { keyword: kw })
         .then((res) => { if (!cancelled) setSearchRes(res?.result || null) })
         .catch(() => { if (!cancelled) setSearchRes(null) })
+        .finally(() => { if (!cancelled) setSearchBusy(false) })
     }, 350)
     return () => { cancelled = true; clearTimeout(t) }
   }, [searchQ, user])
@@ -1139,80 +1247,65 @@ export default function App() {
               id="globalSearch"
               aria-label="Cari nama atau NIK di seluruh kampung"
               className="search-input"
-              placeholder="Cari nama atau NIK di seluruh kampung… (⌘/Ctrl+K)"
+              placeholder="Cari nama / NIK… (Ctrl+K)"
               autoComplete="off"
               value={searchQ}
-              onChange={(e) => { setSearchQ(e.target.value); setSearchOpen(true) }}
+              onChange={(e) => { setSearchQ(e.target.value); setSearchOpen(true); setSearchActive(-1) }}
               onFocus={() => setSearchOpen(true)}
               onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
+              onKeyDown={onCariKey}
+              role="combobox"
+              aria-expanded={searchOpen}
+              aria-controls="searchResults"
+              aria-autocomplete="list"
             />
-            <div className={`search-results ${searchOpen && (searchRes || menuCocok.length) ? 'show' : ''}`} id="searchResults">
-              {menuCocok.length > 0 && (
-                <div>
-                  <div className="search-group">Navigasi Menu</div>
-                  {menuCocok.map((m) => (
-                    <div
-                      className="search-item"
-                      key={m.key}
-                      onMouseDown={() => {
-                        setActive(m.key)
-                        setSearchOpen(false)
-                        setSearchQ('')
-                      }}
-                    >
-                      <div className="search-item-name"><i className={m.icon} style={{ marginRight: 8, color: 'var(--primary)' }}></i>{m.label}</div>
-                    </div>
-                  ))}
-                </div>
+            <div className={`search-results ${searchOpen && (searchItems.length || searchBusy || searchRes) ? 'show' : ''}`} id="searchResults" role="listbox">
+              {searchBusy && !searchRes && (
+                <div className="search-item"><div className="search-item-name muted"><i className="fas fa-spinner fa-spin"></i> Mencari di seluruh data…</div></div>
               )}
-              {searchRes && Object.entries(searchRes).map(([group, list]) => {
-                if (!Array.isArray(list) || !list.length) return null
-                const target = { penduduk: 'penduduk', surat: 'surat', arsipSurat: 'surat', aset: 'aset', umkm: 'ekonomi' }[group] || 'dashboard'
-                return (
-                  <div key={group}>
-                    <div className="search-group">{group.replace(/([a-z])([A-Z])/g, '$1 $2')}</div>
-                    {list.slice(0, 5).map((it, i) => {
-                      const name = it.nama || it.NAMA || it['Nama Lengkap/Panggilan'] || it.nama_usaha || it.NOMOR_SURAT || it.subjek || it.judul || '-'
-                      const detail = it.nik || it.NIK || it.alamat || it.ALAMAT || it.detail || it.status || ''
-                      return (
-                        <div
-                          className="search-item"
-                          key={i}
-                          onMouseDown={() => {
-                            setActive(target)
-                            setSearchOpen(false)
-                            setSearchQ('')
-                          }}
-                        >
-                          <div className="search-item-name">{name}</div>
-                          {detail && <div className="search-item-detail">{detail}</div>}
-                        </div>
-                      )
-                    })}
+              {searchItems.map((it, idx) => (
+                <div key={it.id}>
+                  {(idx === 0 || searchItems[idx - 1].group !== it.group) && <div className="search-group">{it.group}</div>}
+                  <div
+                    className={`search-item ${searchActive === idx ? 'active' : ''}`}
+                    role="option"
+                    aria-selected={searchActive === idx}
+                    onMouseDown={() => pilihCari(it)}
+                  >
+                    <div className="search-item-name">
+                      {it.icon && <i className={it.icon} style={{ marginRight: 8, color: 'var(--primary)' }}></i>}
+                      {it.name}
+                    </div>
+                    {it.detail && <div className="search-item-detail">{it.detail}</div>}
                   </div>
-                )
-              })}
-              {searchRes && !Object.values(searchRes).some((v) => Array.isArray(v) && v.length) && (
+                </div>
+              ))}
+              {searchRes && !searchItems.length && !searchBusy && (
                 <div className="search-item"><div className="search-item-name">Tidak ada hasil.</div></div>
               )}
             </div>
           </div>
 
           <div className="topbar-right">
-            <button type="button" className="topbar-icon-btn" id="refreshBtn" onClick={() => window.location.reload()} title="Muat ulang data">
-              <i className="fas fa-sync-alt"></i>
+            <button type="button" className="topbar-icon-btn" id="refreshBtn" aria-label="Muat ulang data" onClick={() => { api.clearReadCache(); window.location.reload() }} title="Muat ulang data">
+              <i className="fas fa-sync-alt" aria-hidden="true"></i>
             </button>
 
-            <button type="button" className="topbar-icon-btn" id="syncBtn" onClick={async () => { try { const r = await api.moduleWrite('sinkronData', {}); toastSuccess(r?.result?.message || 'Data disinkronkan dari spreadsheet.') } catch (e) { toastError(e.message || String(e)) } }} title="Sinkronkan data">
-              <i className="fas fa-cloud-download-alt"></i>
+            <button type="button" className="topbar-icon-btn" id="syncBtn" aria-label="Sinkronkan data" disabled={syncBusy} onClick={async () => {
+              setSyncBusy(true)
+              try { const r = await api.moduleWrite('sinkronData', {}); toastSuccess(r?.result?.message || 'Data disinkronkan dari spreadsheet.') }
+              catch (e) { toastError(e.message || String(e)) }
+              finally { setSyncBusy(false) }
+            }} title="Sinkronkan data">
+              <i className={`fas ${syncBusy ? 'fa-spinner fa-spin' : 'fa-cloud-download-alt'}`} aria-hidden="true"></i>
             </button>
 
-            <button type="button" className="topbar-icon-btn" id="printBtn" onClick={() => window.print()} title="Cetak halaman">
-              <i className="fas fa-print"></i>
+            <button type="button" className="topbar-icon-btn" id="printBtn" aria-label="Cetak halaman" onClick={() => window.print()} title="Cetak halaman">
+              <i className="fas fa-print" aria-hidden="true"></i>
             </button>
 
-            <button type="button" className="topbar-icon-btn" id="helpBtn" onClick={() => setBantuanOpen(true)} title="Bantuan untuk halaman ini">
-              <i className="fas fa-question"></i>
+            <button type="button" className="topbar-icon-btn" id="helpBtn" aria-label="Bantuan halaman ini" onClick={() => setBantuanOpen(true)} title="Bantuan untuk halaman ini">
+              <i className="fas fa-question" aria-hidden="true"></i>
             </button>
 
             <div className="topbar-user" role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } }} onClick={() => setUserDropdownOpen(!userDropdownOpen)}>
@@ -1281,6 +1374,7 @@ export default function App() {
         />
       )}
       <InstallBanner />
+      <BackToTop />
     </div>
   )
 }

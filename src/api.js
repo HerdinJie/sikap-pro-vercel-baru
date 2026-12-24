@@ -49,7 +49,7 @@ function _cacheAmbil_(key) {
 // Ambil versi terbaru di latar belakang tanpa menahan tampilan.
 function _cacheSegarkan_(key, module, filter, onRefresh) {
   if (_cacheInFlight_.has(key)) return
-  const p = apiPost('module.read', { module, filter }, { requireAuth: true })
+  const p = apiPost('module.read', { module, filter }, { requireAuth: true, retry: true })
     .then((data) => {
       _cacheSimpan_(key, data)
       if (typeof onRefresh === 'function') { try { onRefresh(data) } catch (e) {} }
@@ -86,10 +86,10 @@ function _kirimBatch_(antre) {
   if (!antre.length) return
   if (antre.length === 1) {
     const x = antre[0]
-    apiPost('module.read', { module: x.module, filter: x.filter }, { requireAuth: true }).then(x.resolve).catch(x.reject)
+    apiPost('module.read', { module: x.module, filter: x.filter }, { requireAuth: true, retry: true }).then(x.resolve).catch(x.reject)
     return
   }
-  apiPost('batch.read', { items: antre.map((x) => ({ module: x.module, filter: x.filter })) }, { requireAuth: true })
+  apiPost('batch.read', { items: antre.map((x) => ({ module: x.module, filter: x.filter })) }, { requireAuth: true, retry: true })
     .then((res) => {
       const hasil = (res && res.items) || []
       antre.forEach((x, k) => {
@@ -100,12 +100,14 @@ function _kirimBatch_(antre) {
     .catch(() => {
       // Deployment lama belum punya batch.read: jatuhkan ke request masing-masing.
       antre.forEach((x) => {
-        apiPost('module.read', { module: x.module, filter: x.filter }, { requireAuth: true }).then(x.resolve).catch(x.reject)
+        apiPost('module.read', { module: x.module, filter: x.filter }, { requireAuth: true, retry: true }).then(x.resolve).catch(x.reject)
       })
     })
 }
 
-async function apiPost(action, body = {}, { requireAuth = false, injectToken = true } = {}) {
+const jeda = (ms) => new Promise((r) => setTimeout(r, ms))
+
+async function apiPost(action, body = {}, { requireAuth = false, injectToken = true, retry = false } = {}) {
   if (!API_ENDPOINT) {
     throw new Error('Endpoint API belum di-set. Isi VITE_API_ENDPOINT atau VITE_API_BASE_URL di .env')
   }
@@ -131,28 +133,54 @@ async function apiPost(action, body = {}, { requireAuth = false, injectToken = t
   // Token sudah dikirim di body, jadi backend tetap menerimanya.
   if (token && lewatProxy) headers.Authorization = `Bearer ${token}`
 
-  const res = await fetch(API_ENDPOINT, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(payload),
-    redirect: 'follow',
-  })
+  // Hanya aksi baca (idempoten) yang diulang sekali saat gangguan jaringan,
+  // timeout, atau error server sementara. Aksi tulis TIDAK pernah diulang
+  // agar tidak terjadi dobel simpan/hapus.
+  const maksPercobaan = retry ? 2 : 1
+  for (let percobaan = 1; ; percobaan++) {
+    // Batas waktu 60 dtk: mencegah skeleton berputar selamanya bila koneksi menggantung.
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 60000)
+    let res
+    try {
+      res = await fetch(API_ENDPOINT, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+        signal: ctrl.signal,
+      })
+    } catch (e) {
+      if (percobaan < maksPercobaan) { await jeda(700 * percobaan); continue }
+      if (e.name === 'AbortError') {
+        const err = new Error('Permintaan terlalu lama (60 detik). Periksa koneksi lalu coba lagi.')
+        err.code = 'TIMEOUT'
+        throw err
+      }
+      throw e
+    } finally {
+      clearTimeout(timer)
+    }
 
-  const text = await res.text()
-  let json
-  try {
-    json = JSON.parse(text)
-  } catch {
-    throw new Error('Response bukan JSON: ' + text.slice(0, 200))
+    const text = await res.text()
+    let json
+    try {
+      json = JSON.parse(text)
+    } catch {
+      if (percobaan < maksPercobaan && res.status >= 500) { await jeda(700 * percobaan); continue }
+      throw new Error('Response bukan JSON: ' + text.slice(0, 200))
+    }
+    if (!json.ok) {
+      const msg = (json.error && json.error.message) || 'Request gagal'
+      const code = (json.error && json.error.code) || 'SERVER_ERROR'
+      const e = new Error(msg)
+      e.code = code
+      const sementara = res.status >= 500 || /^(TIMEOUT|RATE_LIMIT|SERVER_BUSY|EXPIRED_TOKEN)$/.test(code)
+      if (percobaan < maksPercobaan && sementara) { await jeda(700 * percobaan); continue }
+      throw e
+    }
+    return json.data
   }
-  if (!json.ok) {
-    const msg = (json.error && json.error.message) || 'Request gagal'
-    const code = (json.error && json.error.code) || 'SERVER_ERROR'
-    const e = new Error(msg)
-    e.code = code
-    throw e
-  }
-  return json.data
 }
 
 export const api = {
@@ -172,13 +200,13 @@ export const api = {
         if (c && c.waktu && Date.now() - c.waktu < 30 * 60 * 1000) return Promise.resolve(c.data)
       }
     } catch (e) {}
-    return apiPost('public.appInfo', {}, { requireAuth: false }).then((data) => {
+    return apiPost('public.appInfo', {}, { requireAuth: false, retry: true }).then((data) => {
       try { sessionStorage.setItem(KEY, JSON.stringify({ waktu: Date.now(), data: data })) } catch (e) {}
       return data
     })
   },
   publicRead(module, filter = {}) {
-    return apiPost('public.read', { module, filter }, { requireAuth: false })
+    return apiPost('public.read', { module, filter }, { requireAuth: false, retry: true })
   },
   publicWrite(module, payload = {}) {
     return apiPost('public.write', { module, payload }, { requireAuth: false })
@@ -190,7 +218,7 @@ export const api = {
     return apiPost('auth.verifyOtp', { session_temp: sessionTemp, kode }, { requireAuth: false })
   },
   me() {
-    return apiPost('auth.me', {}, { requireAuth: true })
+    return apiPost('auth.me', {}, { requireAuth: true, retry: true })
   },
   startup() {
     // Payload startup berat (~5-8 dtk di GAS). Cache singkat di sessionStorage
@@ -202,7 +230,7 @@ export const api = {
         if (c && c.waktu && Date.now() - c.waktu < _STARTUP_TTL_) return Promise.resolve(c.data)
       }
     } catch (e) {}
-    return apiPost('app.startup', {}, { requireAuth: true }).then((data) => {
+    return apiPost('app.startup', {}, { requireAuth: true, retry: true }).then((data) => {
       try { sessionStorage.setItem(_STARTUP_KEY_, JSON.stringify({ waktu: Date.now(), data: data })) } catch (e) {}
       return data
     })
@@ -210,7 +238,7 @@ export const api = {
   moduleRead(module, filter = {}, opsi = {}) {
     // skipCache: untuk request berat sekali pakai (mis. scan dokumen base64)
     if (opsi.skipCache) {
-      return apiPost('module.read', { module, filter }, { requireAuth: true })
+      return apiPost('module.read', { module, filter }, { requireAuth: true, retry: true })
     }
     const key = _cacheKey_(module, filter)
     if (!opsi.force) {
@@ -224,7 +252,7 @@ export const api = {
       if (_cacheInFlight_.has(key)) return _cacheInFlight_.get(key)
     }
     const p = (opsi.batch === false
-      ? apiPost('module.read', { module, filter }, { requireAuth: true })
+      ? apiPost('module.read', { module, filter }, { requireAuth: true, retry: true })
       : new Promise((resolve, reject) => {
           _batchAntre_.push({ module: module, filter: filter, resolve: resolve, reject: reject })
           _batchJadwal_()
@@ -255,7 +283,7 @@ export const api = {
     return apiPost('warga.logout', { token }, { injectToken: false }).catch(() => ({}))
   },
   wargaRead(module, token, filter = {}) {
-    return apiPost('warga.read', { module, token, filter }, { injectToken: false })
+    return apiPost('warga.read', { module, token, filter }, { injectToken: false, retry: true })
   },
   wargaWrite(module, token, payload = {}, filter = {}) {
     return apiPost('warga.write', { module, token, payload, filter }, { injectToken: false })

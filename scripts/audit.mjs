@@ -1,0 +1,244 @@
+/**
+ * Audit otomatis SIKAP-PRO Vercel memakai Playwright + Chrome terpasang.
+ *
+ * Contoh:
+ *   SIKAP_TEST_USER=sekdes SIKAP_TEST_PASS='...' node scripts/audit.mjs --viewport=mobile --mode=full
+ *
+ * Tidak menyimpan kredensial ke file; baca dari environment variable.
+ * Hasil: audit/last-<viewport>.json + ringkasan di stdout.
+ */
+import { chromium } from 'playwright'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+const arg = (name, def) => {
+  const hit = process.argv.find((a) => a.startsWith(`--${name}=`))
+  return hit ? hit.slice(name.length + 3) : def
+}
+const BASE = arg('base', 'http://localhost:5173')
+const VIEWPORT = arg('viewport', 'desktop')
+const MODE = arg('mode', 'quick')
+const USER = process.env.SIKAP_TEST_USER || ''
+const PASS = process.env.SIKAP_TEST_PASS || ''
+
+const VIEWPORTS = {
+  desktop: { width: 1440, height: 900 },
+  tablet: { width: 768, height: 1024 },
+  mobile: { width: 390, height: 844 },
+  small: { width: 360, height: 740 },
+}
+const size = VIEWPORTS[VIEWPORT] || VIEWPORTS.desktop
+
+const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const context = await browser.newContext({ viewport: size, deviceScaleFactor: 1 })
+const page = await context.newPage()
+
+const consoleErrors = []
+const pageErrors = []
+const badResponses = []
+page.on('console', (m) => {
+  if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 240))
+})
+page.on('pageerror', (e) => pageErrors.push(String(e.message || e).slice(0, 240)))
+page.on('response', (r) => {
+  const u = r.url()
+  if (/script\.google\.com|\/api\b/.test(u) && r.status() >= 400) badResponses.push(`${r.status()} ${u.slice(0, 120)}`)
+})
+page.on('requestfailed', (r) => {
+  const u = r.url()
+  if (/script\.google\.com|\/api\b/.test(u)) badResponses.push(`FAIL ${r.failure()?.errorText || ''} ${u.slice(0, 120)}`)
+})
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const results = []
+
+async function login() {
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('#u', { timeout: 30000 })
+  await page.fill('#u', USER)
+  await page.fill('#p', PASS)
+  await page.click('.auth-btn')
+  await page.waitForSelector('.menu-item', { timeout: 60000 })
+  await sleep(300)
+}
+
+async function cek(label) {
+  const info = await page.evaluate(() => {
+    const area = document.getElementById('contentArea') || document.body
+    const docOver = document.documentElement.scrollWidth > window.innerWidth + 1
+    const areaOver = area.scrollWidth > area.clientWidth + 1
+    const txt = (area.innerText || '').replace(/\s+/g, ' ').trim()
+    const err = (txt.match(/.{0,45}(terjadi kesalahan|gagal memuat|tidak punya akses|modul tidak dikenali|sesi tidak ada|error:|unexpected).{0,45}/gi) || []).slice(0, 2)
+    const loading = document.querySelectorAll('.skeleton, .sedang-muat').length
+    const spinners = document.querySelectorAll('.fa-spinner.fa-spin').length
+    let offenders = []
+    if (docOver || areaOver) {
+      const w = window.innerWidth
+      const clippedByScroll = (el) => {
+        let p = el.parentElement
+        while (p && p !== document.body) {
+          const st = getComputedStyle(p)
+          const ox = st.overflowX
+          if ((ox === 'auto' || ox === 'scroll' || ox === 'hidden') && p.scrollWidth > p.clientWidth + 1) return true
+          p = p.parentElement
+        }
+        return false
+      }
+      offenders = Array.from(document.querySelectorAll('body *'))
+        .filter((e) => {
+          const r = e.getBoundingClientRect()
+          const st = getComputedStyle(e)
+          if (!(r.width > 0 && r.right > w + 2 && st.position !== 'fixed' && st.visibility !== 'hidden')) return false
+          return !clippedByScroll(e)
+        })
+        .slice(0, 6)
+        .map((e) => ({
+          tag: e.tagName,
+          cls: String(e.className || '').slice(0, 70),
+          right: Math.round(e.getBoundingClientRect().right),
+          text: (e.innerText || '').replace(/\s+/g, ' ').slice(0, 45),
+        }))
+    }
+    return { docOver, areaOver, overflowBy: offenders, err, loading, spinners, charCount: txt.length }
+  })
+  const issue = {}
+  if (info.docOver || info.areaOver) issue.overflow = info.overflowBy
+  if (info.err.length) issue.errorText = info.err
+  if (info.loading) issue.stillLoading = info.loading
+  if (info.spinners) issue.slowIndicators = info.spinners
+  if (info.charCount < 45) issue.nearEmpty = info.charCount
+  return Object.keys(issue).length ? { label, ...issue } : null
+}
+
+async function tungguSkeleton(maxMs = 10000) {
+  const t0 = Date.now()
+  let tenang = 0
+  while (Date.now() - t0 < maxMs) {
+    const n = await page.evaluate(() => document.querySelectorAll('.skeleton, .sedang-muat').length)
+    if (!n) tenang += 250
+    else tenang = 0
+    if (tenang >= 500) return Date.now() - t0
+    await sleep(250)
+  }
+  return -1
+}
+
+async function jalankan() {
+  await login()
+  const menus = await page.$$eval('.menu-item > button.menu-link', (bs) =>
+    bs.map((b) => b.innerText.replace(/\s+/g, ' ').trim()),
+  )
+  const qa = { viewport: VIEWPORT, size, mode: MODE, menuCount: menus.length, menuIssues: [], subIssues: [], help: [], a11y: [] }
+
+  const bukaSidebar = async () => {
+    if (size.width <= 900) {
+      const h = page.locator('#hamburgerBtn')
+      if (await h.isVisible()) await h.click()
+      await sleep(120)
+    }
+  }
+
+  for (let mi = 0; mi < menus.length; mi++) {
+    const label = menus[mi]
+    await bukaSidebar()
+    await page.locator('.menu-item > button.menu-link').nth(mi).click()
+    await tungguSkeleton()
+    await sleep(180)
+    const m = await cek(label)
+    if (m) qa.menuIssues.push(m)
+
+    // Tombol ? bantuan kontekstual: harus tetap di halaman sama
+    const before = await page.title()
+    await page.click('#helpBtn')
+    await sleep(180)
+    const help = await page.evaluate(() => {
+      const d = document.querySelector('.modal-dialog')
+      return {
+        judul: d?.querySelector('h3')?.textContent || '',
+        bagian: d ? d.querySelectorAll('.help-bagian').length : 0,
+      }
+    })
+    const after = await page.title()
+    if (!help.bagian || before !== after) qa.help.push({ label, ...help, before, after })
+    else qa.help.push({ label, judul: help.judul, bagian: help.bagian })
+    if (await page.locator('.modal-dialog .modal-close').count()) {
+      await page.click('.modal-dialog .modal-close')
+      await sleep(100)
+    }
+
+    if (MODE !== 'full') continue
+
+    try {
+      const grupLabels = await page.$$eval('.tab-grup-item', (bs) => bs.map((b) => b.innerText.trim()))
+      for (let gi = 0; gi < (grupLabels.length || 1); gi++) {
+        const g = grupLabels[gi] || ''
+        if (g) {
+          await page.locator('.tab-grup-item').nth(gi).click({ timeout: 8000 })
+          await tungguSkeleton(8000)
+          await sleep(120)
+        }
+        const subLabels = await page.$$eval('.sub-tab', (bs) => bs.map((b) => b.innerText.trim()))
+        for (let si = 0; si < (subLabels.length || 1); si++) {
+          const s = subLabels[si] || ''
+          if (s) {
+            await page.locator('.sub-tab').nth(si).click({ timeout: 8000 })
+            await tungguSkeleton(8000)
+            await sleep(100)
+          }
+          const m2 = await cek(`${label} > ${[g, s].filter(Boolean).join(' > ')}`)
+          if (m2) qa.subIssues.push(m2)
+        }
+      }
+    } catch (e) {
+      qa.menuIssues.push({ label, navigationIssue: String(e.message || e).slice(0, 160) })
+    }
+  }
+
+  // Audit aksesibilitas dasar di halaman terakhir + dashboard
+  await bukaSidebar()
+  await page.locator('.menu-item > button.menu-link').first().click()
+  await sleep(300)
+  qa.a11y = await page.evaluate(() => {
+    const nameless = Array.from(document.querySelectorAll('button'))
+      .filter((b) => !b.innerText.trim() && !b.getAttribute('aria-label') && !b.getAttribute('title'))
+      .slice(0, 10)
+      .map((b) => ({ cls: String(b.className).slice(0, 60), html: b.outerHTML.slice(0, 100) }))
+    const unlabeled = Array.from(document.querySelectorAll('input:not([type=hidden]), select, textarea'))
+      .filter((i) => !i.id || !document.querySelector(`label[for="${i.id}"]`))
+      .filter((i) => !i.getAttribute('aria-label') && !i.getAttribute('placeholder'))
+      .slice(0, 10)
+      .map((i) => i.outerHTML.slice(0, 100))
+    return { namelessButtons: nameless, unlabeledInputs: unlabeled }
+  })
+
+  qa.consoleErrors = [...new Set(consoleErrors)]
+  qa.pageErrors = [...new Set(pageErrors)]
+  qa.badResponses = [...new Set(badResponses)]
+  return qa
+}
+
+try {
+  const out = await jalankan()
+  await mkdir(resolve('audit'), { recursive: true })
+  await writeFile(resolve(`audit/last-${VIEWPORT}.json`), JSON.stringify(out, null, 2))
+  console.log(JSON.stringify({
+    viewport: VIEWPORT,
+    menuCount: out.menuCount,
+    menuIssues: out.menuIssues.length,
+    subIssues: out.subIssues.length,
+    helpMissing: out.help.filter((x) => !x.bagian).length,
+    consoleErrors: out.consoleErrors.length,
+    pageErrors: out.pageErrors.length,
+    badResponses: out.badResponses.length,
+    a11y: {
+      namelessButtons: out.a11y.namelessButtons.length,
+      unlabeledInputs: out.a11y.unlabeledInputs.length,
+    },
+    topIssues: [...out.menuIssues, ...out.subIssues].slice(0, 12),
+  }, null, 2))
+} catch (e) {
+  console.error('AUDIT GAGAL:', e.message)
+  process.exitCode = 1
+} finally {
+  await browser.close()
+}

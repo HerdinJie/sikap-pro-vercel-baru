@@ -1034,6 +1034,7 @@ export default function App() {
 
   return (
     <div className={`app-shell ${sidebarMini ? 'sidebar-mini' : ''}`}>
+      <a className="skip-link" href="#contentArea">Lewati ke konten utama</a>
       {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''} ${sidebarMini ? 'mini' : ''}`} id="sidebar">
         <div className="sidebar-brand">

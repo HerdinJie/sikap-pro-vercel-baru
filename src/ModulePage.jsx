@@ -623,14 +623,17 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
       return
     }
     let cancelled = false
-    Promise.allSettled(panels.map((p) => api.moduleRead(p.module, p.pakaiFilter ? { ...(p.filter || {}), ...filter } : (p.filter || {}), { batch: false }))).then((hasil) => {
-      if (cancelled) return
-      const next = {}
-      panels.forEach((pnl, i) => {
-        if (hasil[i].status === 'fulfilled') next[pnl.module] = hasil[i].value?.result
-        else next[pnl.module] = { success: false, message: hasil[i].reason?.message || 'Gagal memuat analisis AI.' }
-      })
-      setPanelData(next)
+    setPanelData({})
+    // Tiap panel tampil segera setelah selesai, tidak menunggu panel AI lain yang lebih lambat.
+    panels.forEach((pnl) => {
+      api
+        .moduleRead(pnl.module, pnl.pakaiFilter ? { ...(pnl.filter || {}), ...filter } : (pnl.filter || {}), { batch: false })
+        .then((res) => {
+          if (!cancelled) setPanelData((prev) => ({ ...prev, [pnl.module]: res?.result }))
+        })
+        .catch((e) => {
+          if (!cancelled) setPanelData((prev) => ({ ...prev, [pnl.module]: { success: false, message: e?.message || 'Gagal memuat analisis AI.' } }))
+        })
     })
     return () => { cancelled = true }
   }, [moduleKey, activeTab, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps

@@ -590,8 +590,18 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 .search-results.show { display: block; }
 .search-item { padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: var(--fs-xs); }
 .search-item:hover { background: var(--bg-hover); }
+.search-group {
+  padding: 8px 14px 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.search-item-name { font-size: 0.85rem; color: var(--text-primary); line-height: 1.4; }
+.search-item-detail { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
-.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; }
 .topbar-icon-btn {
   width: 38px; height: 38px;
   display: grid; place-items: center;
@@ -660,6 +670,9 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   border-radius: var(--r);
   padding: var(--s-md);
   box-shadow: var(--sh-sm);
+  /* Cegah grid item memaksa lebar min-content melewati layar ponsel. */
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .page-header, .page-head {
   display: flex; align-items: flex-start; justify-content: space-between;
@@ -1008,7 +1021,8 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   .page-header { flex-wrap: wrap; }
   .pagination-controls { flex-wrap: wrap; }
   .hamburger-btn { display: inline-block; }
-  .topbar { padding: 0 var(--s-md); }
+  .topbar { padding: 0 var(--s-md); gap: 6px; }
+  .topbar-right { gap: 4px; min-width: 0; }
   .user-info { display: none; }
   .content-area { padding: var(--s-md); }
   .map-panel { width: 240px; }
@@ -1016,8 +1030,11 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 }
 @media (max-width: 480px) {
   .stat-grid { grid-template-columns: 1fr 1fr; }
-  .search-container { max-width: none; }
-  .topbar-icon-btn { width: 34px; height: 34px; }
+  .search-container { max-width: none; flex: 1 1 90px; min-width: 0; }
+  .topbar-icon-btn { width: 34px; height: 34px; flex: 0 0 34px; }
+  .search-input { padding: 8px 10px 8px 32px; font-size: 0.8rem; }
+  .topbar-user { padding: 4px; gap: 0; }
+  .topbar-user .fa-chevron-down { display: none; }
 }
 
 /* ============================================================
@@ -1578,6 +1595,29 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 /* ============================================================
    TOAST & KONFIRMASI KUSTOM
    ============================================================ */
+/* Indikator koneksi luring + akses keyboard "lewati ke konten" */
+.ui-offline {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 3900;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 6px 12px;
+  background: var(--warning-bg);
+  border-bottom: 1px solid var(--warning);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.ui-offline i { color: var(--warning); }
+body:has(.ui-offline) .ui-toast-wrap { top: 44px; }
+.skip-link {
+  position: fixed; top: -60px; left: 12px; z-index: 5000;
+  padding: 8px 14px;
+  background: var(--primary); color: #fff;
+  border-radius: var(--r-sm);
+  text-decoration: none; font-size: 0.85rem;
+}
+.skip-link:focus { top: 12px; }
+
 .ui-toast-wrap {
   position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
   z-index: 4000;
@@ -1716,7 +1756,8 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 /* PWA install banner */
 .install-banner {
   position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
-  z-index: 1500;
+  /* Di bawah sidebar/overlay (900/1000) agar tidak menutup menu di layar ponsel. */
+  z-index: 800;
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
   width: calc(100% - 24px); max-width: 640px;
   padding: 12px 14px;

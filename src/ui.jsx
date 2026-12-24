@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { api } from './api.js'
 
 // Bus sederhana agar toast/confirm bisa dipanggil dari komponen mana pun
 // tanpa perlu Context atau prop drilling.
@@ -91,6 +92,7 @@ export function UiHost() {
   const [confirm, setConfirm] = useState(null)
   const [prompt, setPrompt] = useState(null)
   const [promptVal, setPromptVal] = useState('')
+  const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false)
 
   useEffect(() => {
     const onKey = (e) => {
@@ -103,6 +105,38 @@ export function UiHost() {
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
+  }, [])
+
+  // Dialog konfirmasi/input ikut tumpukan Esc, sehingga tombol Batal jalan lewat keyboard.
+  useEffect(() => {
+    if (!confirm && !prompt) return undefined
+    const item = {
+      onClose: () => {
+        setConfirm((c) => { c?.resolve(false); return null })
+        setPrompt((p) => { p?.resolve(null); return null })
+      },
+    }
+    escStack.push(item)
+    return () => {
+      const i = escStack.indexOf(item)
+      if (i !== -1) escStack.splice(i, 1)
+    }
+  }, [confirm, prompt])
+
+  // Indikator koneksi: pengguna tahu bila sedang luring & cache dibersihkan saat online lagi.
+  useEffect(() => {
+    const onOff = () => setOffline(true)
+    const onOn = () => {
+      setOffline(false)
+      api.clearReadCache()
+      toastSuccess('Koneksi kembali. Data akan disegarkan.')
+    }
+    window.addEventListener('offline', onOff)
+    window.addEventListener('online', onOn)
+    return () => {
+      window.removeEventListener('offline', onOff)
+      window.removeEventListener('online', onOn)
+    }
   }, [])
 
   useEffect(() => {
@@ -135,7 +169,13 @@ export function UiHost() {
 
   return (
     <>
-      <div className="ui-toast-wrap">
+      {offline && (
+        <div className="ui-offline" role="status" aria-live="polite">
+          <i className="fas fa-wifi" aria-hidden="true"></i>
+          <span>Koneksi terputus — data terakhir tetap tampil, perubahan mungkin tertunda.</span>
+        </div>
+      )}
+      <div className="ui-toast-wrap" aria-live="polite">
         {toasts.map((t) => (
           <div className={`ui-toast ${t.type}`} key={t.id}>
             <i className={`fas ${IKON[t.type] || IKON.info}`}></i>
@@ -150,19 +190,19 @@ export function UiHost() {
 
       {confirm && (
         <div className="modal-overlay" style={{ zIndex: 3000 }} onMouseDown={(e) => e.target === e.currentTarget && jawab(false)}>
-          <div className={`modal-dialog ui-confirm ${confirm.type}`} style={{ maxWidth: 460 }}>
+          <div className={`modal-dialog ui-confirm ${confirm.type}`} role="alertdialog" aria-modal="true" aria-labelledby="ui-confirm-title" style={{ maxWidth: 460 }}>
             <div className="modal-body" style={{ textAlign: 'center', paddingTop: 26 }}>
               <div className={`ui-confirm-icon ${confirm.type}`}>
                 <i className={`fas ${IKON[confirm.type] || IKON.warning}`}></i>
               </div>
-              <h3 style={{ marginBottom: 8 }}>{confirm.title}</h3>
+              <h3 id="ui-confirm-title" style={{ marginBottom: 8 }}>{confirm.title}</h3>
               <p className="muted" style={{ fontSize: '0.9rem', lineHeight: 1.6 }}>{confirm.message}</p>
               {confirm.detail && (
                 <div className="ui-confirm-detail">{confirm.detail}</div>
               )}
             </div>
             <div className="modal-footer" style={{ justifyContent: 'center' }}>
-              <button className="btn btn-ghost" type="button" onClick={() => jawab(false)}>{confirm.cancelText}</button>
+              <button className="btn btn-ghost" type="button" autoFocus onClick={() => jawab(false)}>{confirm.cancelText}</button>
               <button className={`btn ${confirm.type === 'danger' ? 'btn-danger' : 'btn-primary'}`} type="button" onClick={() => jawab(true)}>
                 {confirm.confirmText}
               </button>
@@ -173,7 +213,7 @@ export function UiHost() {
 
       {prompt && (
         <div className="modal-overlay" style={{ zIndex: 3000 }} onMouseDown={(e) => e.target === e.currentTarget && jawabPrompt(false)}>
-          <div className="modal-dialog" style={{ maxWidth: 480 }}>
+          <div className="modal-dialog" role="dialog" aria-modal="true" aria-label={prompt.title} style={{ maxWidth: 480 }}>
             <div className="modal-header">
               <h3>{prompt.title}</h3>
               <button type="button" className="modal-close" onClick={() => jawabPrompt(false)}>&times;</button>

@@ -815,6 +815,7 @@ export default function App() {
   const [syncBusy, setSyncBusy] = useState(false)
   const [profil360Nik, setProfil360Nik] = useState('')
   const [detailNikMenunggu, setDetailNikMenunggu] = useState('')
+  const [arsipCariMenunggu, setArsipCariMenunggu] = useState('')
   const searchRef = useRef(null)
 
   const user = startup?.user || startup?.dashboard?.user || null
@@ -1385,6 +1386,8 @@ export default function App() {
               onTabChange={setSubTabAktif}
               detailNik={detailNikMenunggu}
               onDetailNikDone={() => setDetailNikMenunggu('')}
+              initialSearch={arsipCariMenunggu}
+              onInitialSearchDone={() => setArsipCariMenunggu('')}
             />
           )}
         </ErrorBoundary></main>
@@ -1394,7 +1397,7 @@ export default function App() {
           <ProfilWarga360
             nik={profil360Nik}
             onClose={() => setProfil360Nik('')}
-            onNavigateMenu={(key) => goTo(key)}
+            onNavigateMenu={(key, tab, q) => { setArsipCariMenunggu(q || ''); goTo(key, tab) }}
             onBukaBiasa={(nik) => {
               setProfil360Nik('')
               setDetailNikMenunggu(nik)

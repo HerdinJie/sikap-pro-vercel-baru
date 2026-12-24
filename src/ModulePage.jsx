@@ -475,7 +475,7 @@ function bukaPdfHasil(r) {
 // ------------------------------------------------------------
 // Komponen utama
 // ------------------------------------------------------------
-export default function ModulePage({ moduleKey, onNavigate, onTabChange, initialTab, detailNik, onDetailNikDone }) {
+export default function ModulePage({ moduleKey, onNavigate, onTabChange, initialTab, detailNik, onDetailNikDone, initialSearch, onInitialSearchDone }) {
   const def = MODULES[moduleKey] || { tabs: [] }
   const tabs = def.tabs || []
   const [activeTab, setActiveTab] = useState(tabs[0]?.id || '')
@@ -554,9 +554,11 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
 
   useEffect(() => {
     const pilihan = tabs.find((t) => t.id === initialTab) || tabs[0]
+    const awal = defaultFilter(pilihan)
     setActiveTab(pilihan?.id || '')
-    setFilter(defaultFilter(pilihan))
-    setSearchText('')
+    setFilter(initialSearch ? { ...awal, search: initialSearch } : awal)
+    setSearchText(initialSearch || '')
+    if (initialSearch) onInitialSearchDone?.()
     setData(null)
     setError('')
     setFormState(null)

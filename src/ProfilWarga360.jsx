@@ -546,8 +546,8 @@ export default function ProfilWarga360({ nik, onClose, onBukaBiasa, onNavigateMe
 
         <div className="modal-footer">
           {onNavigateMenu && (
-            <button type="button" className="btn btn-ghost" onClick={() => { onNavigateMenu('surat'); onClose() }}>
-              <i className="fas fa-file-alt"></i> Arsip Surat
+            <button type="button" className="btn btn-ghost" onClick={() => { onNavigateMenu('surat', 'arsip-surat', nama !== '-' ? nama : ''); onClose() }} title="Buka tab Arsip Surat dengan filter nama warga ini">
+              <i className="fas fa-file-alt"></i> Arsip Surat Warga
             </button>
           )}
           <button type="button" className="btn btn-ghost" onClick={onClose}>Tutup</button>

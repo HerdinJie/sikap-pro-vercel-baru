@@ -1,0 +1,57 @@
+name: Build & Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-audit:
+    runs-on: ubuntu-latest
+    env:
+      SIKAP_TEST_USER: ${{ secrets.SIKAP_TEST_USER }}
+      SIKAP_TEST_PASS: ${{ secrets.SIKAP_TEST_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build produksi
+        run: npm run build
+
+      - name: Pasang Chromium untuk audit
+        if: env.SIKAP_TEST_USER != '' && env.SIKAP_TEST_PASS != ''
+        run: npx playwright install --with-deps chromium
+
+      - name: Jalankan preview lokal
+        if: env.SIKAP_TEST_USER != '' && env.SIKAP_TEST_PASS != ''
+        run: |
+          npm run preview -- --port 4173 --strictPort &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:4173 >/dev/null && break
+            sleep 1
+          done
+
+      - name: Audit desktop (28 menu, ? bantuan, aksesibilitas)
+        if: env.SIKAP_TEST_USER != '' && env.SIKAP_TEST_PASS != ''
+        run: npm run audit -- --base=http://localhost:4173 --viewport=desktop --mode=quick
+
+      - name: Audit mobile 360px
+        if: env.SIKAP_TEST_USER != '' && env.SIKAP_TEST_PASS != ''
+        run: npm run audit -- --base=http://localhost:4173 --viewport=small --mode=quick
+
+      - name: Unggah laporan audit
+        if: always() && env.SIKAP_TEST_USER != '' && env.SIKAP_TEST_PASS != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: laporan-audit
+          path: audit/last-*.json
+          if-no-files-found: ignore

@@ -18,6 +18,7 @@ const arg = (name, def) => {
 const BASE = arg('base', 'http://localhost:5173')
 const VIEWPORT = arg('viewport', 'desktop')
 const MODE = arg('mode', 'quick')
+const MAX_MENUS = Math.max(1, Number(arg('menus', '999')) || 999)
 const USER = process.env.SIKAP_TEST_USER || ''
 const PASS = process.env.SIKAP_TEST_PASS || ''
 
@@ -29,20 +30,36 @@ const VIEWPORTS = {
 }
 const size = VIEWPORTS[VIEWPORT] || VIEWPORTS.desktop
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true })
+let browser
+try {
+  browser = await chromium.launch({ channel: 'chrome', headless: true })
+} catch (_e) {
+  // CI / mesin tanpa Google Chrome terpasang: pakai Chromium bawaan Playwright.
+  browser = await chromium.launch({ headless: true })
+}
 const context = await browser.newContext({ viewport: size, deviceScaleFactor: 1 })
 const page = await context.newPage()
 
 const consoleErrors = []
 const pageErrors = []
 const badResponses = []
+const slowRequests = []
+const reqStart = new Map()
+page.on('request', (r) => {
+  if (/script\.google\.com|\/api\b/.test(r.url())) reqStart.set(r, Date.now())
+})
 page.on('console', (m) => {
   if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 240))
 })
 page.on('pageerror', (e) => pageErrors.push(String(e.message || e).slice(0, 240)))
 page.on('response', (r) => {
   const u = r.url()
-  if (/script\.google\.com|\/api\b/.test(u) && r.status() >= 400) badResponses.push(`${r.status()} ${u.slice(0, 120)}`)
+  if (!/script\.google\.com|\/api\b/.test(u)) return
+  const t0 = reqStart.get(r.request())
+  reqStart.delete(r.request())
+  const ms = t0 ? Date.now() - t0 : 0
+  if (ms >= 5000) slowRequests.push({ ms, status: r.status(), url: u.slice(0, 130) })
+  if (r.status() >= 400) badResponses.push(`${r.status()} ${u.slice(0, 120)}`)
 })
 page.on('requestfailed', (r) => {
   const u = r.url()
@@ -128,7 +145,7 @@ async function jalankan() {
   const menus = await page.$$eval('.menu-item > button.menu-link', (bs) =>
     bs.map((b) => b.innerText.replace(/\s+/g, ' ').trim()),
   )
-  const qa = { viewport: VIEWPORT, size, mode: MODE, menuCount: menus.length, menuIssues: [], subIssues: [], help: [], a11y: [] }
+  const qa = { viewport: VIEWPORT, size, mode: MODE, menuCount: menus.length, menuIssues: [], subIssues: [], help: [], a11y: [], latensiMenu: [], slowRequests: [] }
 
   const bukaSidebar = async () => {
     if (size.width <= 900) {
@@ -138,12 +155,28 @@ async function jalankan() {
     }
   }
 
-  for (let mi = 0; mi < menus.length; mi++) {
-    const label = menus[mi]
+  const klikMenu = async (mi, label) => {
+    await page.keyboard.press('Escape')
     await bukaSidebar()
-    await page.locator('.menu-item > button.menu-link').nth(mi).click()
-    await tungguSkeleton()
+    const btn = page.locator('.menu-item > button.menu-link').nth(mi)
+    try {
+      await btn.click({ timeout: 12000 })
+    } catch (_e) {
+      // Sidebar tertutup / overlay menghalangi: tutup dialog, buka ulang sidebar, coba sekali lagi.
+      await page.keyboard.press('Escape')
+      await sleep(150)
+      await bukaSidebar()
+      await btn.click({ timeout: 15000 })
+    }
+    const t0 = Date.now()
+    const ms = await tungguSkeleton(MODE === 'full' ? 14000 : 10000)
+    qa.latensiMenu.push({ label, ms: ms < 0 ? null : Date.now() - t0 })
     await sleep(180)
+  }
+
+  for (let mi = 0; mi < Math.min(menus.length, MAX_MENUS); mi++) {
+    const label = menus[mi]
+    await klikMenu(mi, label)
     const m = await cek(label)
     if (m) qa.menuIssues.push(m)
 
@@ -163,6 +196,9 @@ async function jalankan() {
     else qa.help.push({ label, judul: help.judul, bagian: help.bagian })
     if (await page.locator('.modal-dialog .modal-close').count()) {
       await page.click('.modal-dialog .modal-close')
+      await sleep(100)
+    } else if (await page.locator('.modal-overlay').count()) {
+      await page.keyboard.press('Escape')
       await sleep(100)
     }
 
@@ -214,6 +250,7 @@ async function jalankan() {
   qa.consoleErrors = [...new Set(consoleErrors)]
   qa.pageErrors = [...new Set(pageErrors)]
   qa.badResponses = [...new Set(badResponses)]
+  qa.slowRequests = slowRequests.sort((a, b) => b.ms - a.ms).slice(0, 10)
   return qa
 }
 
@@ -235,6 +272,8 @@ try {
       unlabeledInputs: out.a11y.unlabeledInputs.length,
     },
     topIssues: [...out.menuIssues, ...out.subIssues].slice(0, 12),
+    slowestMenus: out.latensiMenu.filter((x) => x.ms !== null).sort((a, b) => b.ms - a.ms).slice(0, 5),
+    slowRequests: out.slowRequests.slice(0, 5),
   }, null, 2))
 } catch (e) {
   console.error('AUDIT GAGAL:', e.message)

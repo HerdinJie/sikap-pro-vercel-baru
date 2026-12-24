@@ -2513,6 +2513,7 @@ export const MODULES = {
           { kind: 'detail', label: 'Prediksi 5 Tahun', icon: 'fas fa-chart-line', title: 'Prediksi Penduduk', reads: [{ module: 'prediksiPenduduk', label: 'Prediksi Penduduk', mode: 'kv' }] },
           { kind: 'doc-private', label: 'Buka KTP', icon: 'fas fa-id-card-clip', fileId: (r) => String(r.LINK_KTP || '').match(/[-\w]{25,}/)?.[0] || '', show: (r) => !!(String(r.LINK_KTP || '').match(/[-\w]{25,}/)) },
           { kind: 'doc-private', label: 'Buka KK', icon: 'fas fa-file-lines', fileId: (r) => String(r.LINK_KK || '').match(/[-\w]{25,}/)?.[0] || '', show: (r) => !!(String(r.LINK_KK || '').match(/[-\w]{25,}/)) },
+          { kind: 'profil360', label: 'Profil 360', icon: 'fas fa-id-card', title: 'Buka Profil 360 Warga', show: (r) => !!String(r.NIK || '').replace(/^'/, '').trim() },
           AKSI_PENDUDUK.detail, AKSI_PENDUDUK.edit, AKSI_PENDUDUK.hapus],
         create: AKSI_PENDUDUK.tambah,
       }),

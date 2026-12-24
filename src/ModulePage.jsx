@@ -475,7 +475,7 @@ function bukaPdfHasil(r) {
 // ------------------------------------------------------------
 // Komponen utama
 // ------------------------------------------------------------
-export default function ModulePage({ moduleKey, onNavigate, onTabChange, initialTab, detailNik, onDetailNikDone, initialSearch, onInitialSearchDone }) {
+export default function ModulePage({ moduleKey, onNavigate, onTabChange, initialTab, detailNik, onDetailNikDone, initialSearch, onInitialSearchDone, onBukaProfil360 }) {
   const def = MODULES[moduleKey] || { tabs: [] }
   const tabs = def.tabs || []
   const [activeTab, setActiveTab] = useState(tabs[0]?.id || '')
@@ -505,6 +505,7 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
   const [exporting, setExporting] = useState(false)
   const [panelData, setPanelData] = useState({})
   const [panelStalled, setPanelStalled] = useState(false)
+  const [loadElapsed, setLoadElapsed] = useState(0)
   const [aiOpen, setAiOpen] = useState(false)
   const [dipilih, setDipilih] = useState({})
   const [bulkBusy, setBulkBusy] = useState(false)
@@ -591,6 +592,9 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
     const id = ++reqId.current
     setLoading(true)
     setError('')
+    setLoadElapsed(0)
+    const t0 = Date.now()
+    const timer = setInterval(() => setLoadElapsed(Math.floor((Date.now() - t0) / 1000)), 1000)
     const payload = { ...(currentTab.fixedFilter || {}), ...filter }
     if (!currentTab.filters) {
       delete payload.search
@@ -617,8 +621,10 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
         setError(e.message || String(e))
       })
       .finally(() => {
+        clearInterval(timer)
         if (id === reqId.current) setLoading(false)
       })
+    return () => clearInterval(timer)
   }, [moduleKey, activeTab, filter, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -952,6 +958,11 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
       const cmsg = typeof a.confirm === 'function' ? a.confirm(row) : a.confirm
       if (cmsg && !(await confirmDialog({ title: a.label, message: cmsg, type: 'warning' }))) return
       setOtpState({ action: a, row })
+      return
+    }
+    if (a.kind === 'profil360') {
+      const nik = String(row.NIK || '').replace(/^'/, '').trim()
+      if (nik) onBukaProfil360?.(nik)
       return
     }
     if (a.kind === 'detail') {
@@ -1422,6 +1433,15 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
 
           {loading && (
             <>
+              {loadElapsed >= 8 && (
+                <div className="alert-box info" role="status" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <i className="fas fa-hourglass-half"></i>
+                  <span>Server masih memproses data ({loadElapsed} dtk). Halaman lain tetap dapat digunakan.</span>
+                  <button type="button" className="btn btn-ghost" onClick={() => muatUlang()}>
+                    <i className="fas fa-rotate-right"></i> Muat ulang
+                  </button>
+                </div>
+              )}
               <div className="skeleton skeleton-card"></div>
               <div className="skeleton skeleton-card"></div>
             </>

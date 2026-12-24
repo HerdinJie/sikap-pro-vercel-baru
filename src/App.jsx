@@ -1388,6 +1388,7 @@ export default function App() {
               onDetailNikDone={() => setDetailNikMenunggu('')}
               initialSearch={arsipCariMenunggu}
               onInitialSearchDone={() => setArsipCariMenunggu('')}
+              onBukaProfil360={(nik) => setProfil360Nik(nik)}
             />
           )}
         </ErrorBoundary></main>

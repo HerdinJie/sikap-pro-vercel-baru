@@ -63,11 +63,28 @@
 .p360-tabs { margin-bottom: 18px; }
 .p360-seksi { margin-bottom: 22px; scroll-margin-top: 12px; }
 .p360-judul {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
   font-size: 0.9rem; font-weight: 700; color: var(--text-primary);
   border-bottom: 1px dashed var(--border); padding-bottom: 6px; margin-bottom: 12px;
 }
+.p360-judul > span { min-width: 0; }
 .p360-judul i { font-size: 0.55rem; color: var(--accent); }
+.p360-seksi-aksi {
+  margin-left: auto; flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 99px;
+  border: 1px solid var(--border); background: var(--bg-hover);
+  font: inherit; font-size: 0.74rem; font-weight: 700; color: var(--text-primary);
+  white-space: nowrap;
+  transition: border-color var(--t-fast), transform var(--t-fast);
+}
+.p360-seksi-aksi:hover, .p360-seksi-aksi:focus-visible { border-color: var(--accent); transform: translateY(-1px); }
+.p360-seksi-aksi i { font-size: 0.72rem; }
+.p360-aksi-count {
+  padding: 0 6px; border-radius: 99px;
+  background: var(--primary-soft); color: var(--text-primary);
+  font-size: 0.68rem;
+}
 .p360-kosong { font-size: 0.82rem; color: var(--text-muted); margin: 0; }
 
 .p360-info-grid {

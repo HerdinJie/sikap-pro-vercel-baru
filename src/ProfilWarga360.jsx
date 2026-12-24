@@ -40,10 +40,13 @@ function tglIndo(v) {
   return isNaN(d.getTime()) ? String(v) : `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`
 }
 
-function Seksi({ judul, children, innerRef }) {
+function Seksi({ judul, children, innerRef, aksi }) {
   return (
     <section className="p360-seksi" ref={innerRef}>
-      <h4 className="p360-judul"><i className="fas fa-circle-dot" aria-hidden="true"></i> {judul}</h4>
+      <h4 className="p360-judul">
+        <span><i className="fas fa-circle-dot" aria-hidden="true"></i> {judul}</span>
+        {aksi}
+      </h4>
       {children}
     </section>
   )
@@ -404,7 +407,22 @@ export default function ProfilWarga360({ nik, onClose, onBukaBiasa, onNavigateMe
                       </Seksi>
                     )}
 
-                    <Seksi judul="Timeline Layanan Warga" innerRef={timelineRef}>
+                    <Seksi
+                      judul="Timeline Layanan Warga"
+                      innerRef={timelineRef}
+                      aksi={onNavigateMenu && (
+                        <button
+                          type="button"
+                          className="p360-seksi-aksi"
+                          onClick={() => { onNavigateMenu('surat', 'arsip-surat', nama !== '-' ? nama : ''); onClose() }}
+                          title="Buka Arsip Surat warga ini di Layanan Surat"
+                          aria-label={`Buka Arsip Surat ${nama !== '-' ? nama : 'warga ini'}`}
+                        >
+                          <i className="fas fa-folder-open" aria-hidden="true"></i> Arsip Surat
+                          {list(data.surat).length > 0 && <span className="p360-aksi-count">{list(data.surat).length}</span>}
+                        </button>
+                      )}
+                    >
                       {ringkasan.events.length ? (
                         <ol className="p360-timeline">
                           {ringkasan.events.map((e, i) => (
@@ -545,11 +563,6 @@ export default function ProfilWarga360({ nik, onClose, onBukaBiasa, onNavigateMe
         </div>
 
         <div className="modal-footer">
-          {onNavigateMenu && (
-            <button type="button" className="btn btn-ghost" onClick={() => { onNavigateMenu('surat', 'arsip-surat', nama !== '-' ? nama : ''); onClose() }} title="Buka tab Arsip Surat dengan filter nama warga ini">
-              <i className="fas fa-file-alt"></i> Arsip Surat Warga
-            </button>
-          )}
           <button type="button" className="btn btn-ghost" onClick={onClose}>Tutup</button>
           <button type="button" className="btn btn-primary" disabled={!data?.profil?.NIK} onClick={() => onBukaBiasa?.(data?.profil?.NIK || nikAktif)}>
             <i className="fas fa-user"></i> Buka Profil Biasa

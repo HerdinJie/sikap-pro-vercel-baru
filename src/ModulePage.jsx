@@ -26,7 +26,7 @@ import StatusSistem from './StatusSistem.jsx'
 import TriggerPinjam from './TriggerPinjam.jsx'
 
 // Jenis tab yang tidak memakai module.read (komponennya mengurus data sendiri).
-const KIND_TANPA_READ = ['static', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif', 'bansos-laporan', 'pembangunan-laporan', 'kapasitas-form', 'bumdes-laporan', 'pemeliharaan-panel', 'laporan-otomatis-panel', 'deteksi-hama', 'video-tv']
+const KIND_TANPA_READ = ['static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif', 'bansos-laporan', 'pembangunan-laporan', 'kapasitas-form', 'bumdes-laporan', 'pemeliharaan-panel', 'laporan-otomatis-panel', 'deteksi-hama', 'video-tv']
 
 // Prefetch saat hover/fokus menu: muat chunk komponen + data tab pertama lebih awal.
 const PRELOAD_KIND = {
@@ -506,6 +506,7 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
   const [panelData, setPanelData] = useState({})
   const [panelStalled, setPanelStalled] = useState(false)
   const [loadElapsed, setLoadElapsed] = useState(0)
+  const [mainSelesai, setMainSelesai] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
   const [dipilih, setDipilih] = useState({})
   const [bulkBusy, setBulkBusy] = useState(false)
@@ -579,18 +580,16 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
 
   useEffect(() => {
     if (!currentTab) return
-    if (!currentTab.read || !currentTab.read.module) {
+    if (!currentTab.read || !currentTab.read.module || KIND_TANPA_READ.includes(currentTab.kind)) {
       setData(null)
       setError('')
-      return
-    }
-    if (KIND_TANPA_READ.includes(currentTab.kind)) {
-      setData(null)
-      setError('')
+      setLoading(false)
+      setMainSelesai(true)
       return
     }
     const id = ++reqId.current
     setLoading(true)
+    setMainSelesai(false)
     setError('')
     setLoadElapsed(0)
     const t0 = Date.now()
@@ -622,7 +621,10 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
       })
       .finally(() => {
         clearInterval(timer)
-        if (id === reqId.current) setLoading(false)
+        if (id === reqId.current) {
+          setLoading(false)
+          setMainSelesai(true)
+        }
       })
     return () => clearInterval(timer)
   }, [moduleKey, activeTab, filter, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -631,6 +633,13 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
     const panels = currentTab?.aiPanels || []
     if (!panels.length) {
       setPanelData({})
+      return
+    }
+    // Data utama didahulukan: jangan rebut antrean server GAS dengan 4 kalkulasi AI
+    // yang bisa memakan waktu puluhan detik saat halaman baru dibuka.
+    if (!mainSelesai) {
+      setPanelData({})
+      setPanelStalled(false)
       return
     }
     let cancelled = false
@@ -649,7 +658,7 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
         })
     })
     return () => { cancelled = true; clearTimeout(timer) }
-  }, [moduleKey, activeTab, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [moduleKey, activeTab, reloadKey, mainSelesai]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const cfg = currentTab?.stats
@@ -1357,7 +1366,7 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
         <>
           {statsData && <MetaStats meta={statsData} />}
 
-          {(currentTab?.aiPanels || []).map((pnl) => {
+          {!loading && (currentTab?.aiPanels || []).map((pnl) => {
             const v = panelData[pnl.module]
             return (
               <div className="card" key={pnl.module} style={{ marginBottom: 'var(--s-md)', borderLeft: '4px solid var(--accent)' }}>

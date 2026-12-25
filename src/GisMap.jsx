@@ -141,8 +141,11 @@ export default function GisMap({ read, simple = false, pdf = false }) {
     let cancelled = false
     setLoading(true)
     setError('')
+    // Choropleth dijalankan paralel dengan layer utama agar tidak menambah latensi berurutan.
+    const choroP = simple ? null : api.moduleRead('gisChoropleth')
+    if (choroP) choroP.catch(() => {}) // cegah unhandled rejection bila gisPeta gagal lebih dulu
     api
-      .moduleRead(read.module)
+      .moduleRead(read.module, { page: 1, limit: 25 })
       .then((res) => {
         if (cancelled) return
         const result = res?.result
@@ -159,7 +162,7 @@ export default function GisMap({ read, simple = false, pdf = false }) {
             umkm: isi.umkm || [],
             bencana: isi.bencana || [],
           }
-          return api.moduleRead('gisChoropleth')
+          return choroP
         }
       })
       .then((choroRes) => {

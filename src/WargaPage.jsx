@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 import FormModal from './FormModal.jsx'
-import { confirmDialog, toastError } from './ui.jsx'
+import { confirmDialog, toastError, toastSuccess, useModalEsc } from './ui.jsx'
 
 const SESSION_KEY = 'sikap_warga_session_v1'
 const IDLE_MS = 30 * 60 * 1000
+const IDLE_WARNING_MS = 2 * 60 * 1000
 
 const MENU = [
   { id: 'profil', label: 'Profil Saya', icon: 'fa-id-card' },
@@ -77,6 +78,40 @@ function Hasil({ result }) {
   return <div className="empty-state"><i className="fas fa-inbox"></i><span className="state-title">Belum ada data.</span></div>
 }
 
+function IdleWargaWarning({ sisa, onLanjutkan, onKeluar }) {
+  useModalEsc(onLanjutkan)
+  const menit = Math.floor(sisa / 60)
+  const detik = sisa % 60
+  return (
+    <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onLanjutkan()}>
+      <div className="modal-dialog" role="alertdialog" aria-modal="true" aria-labelledby="idleWargaJudul" aria-describedby="idleWargaPesan" style={{ maxWidth: 440 }}>
+        <div className="modal-header" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div className="help-modal-icon" style={{ background: 'rgba(201,162,39,0.16)', color: 'var(--accent)' }}>
+            <i className="fas fa-hourglass-half"></i>
+          </div>
+          <h3 id="idleWargaJudul" style={{ margin: 0, flex: 1 }}>Sesi akan berakhir</h3>
+          <button type="button" className="modal-close" onClick={onLanjutkan} aria-label="Lanjutkan sesi">&times;</button>
+        </div>
+        <div className="modal-body" id="idleWargaPesan" style={{ fontSize: '0.9rem', lineHeight: 1.6 }}>
+          Demi keamanan data Anda, sesi portal warga akan berakhir otomatis dalam{' '}
+          <strong style={{ color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
+            {menit}:{String(detik).padStart(2, '0')}
+          </strong>{' '}
+          (menit:detik). Klik <strong>Lanjutkan sesi</strong> untuk tetap menggunakan layanan.
+        </div>
+        <div className="modal-footer">
+          <button type="button" className="btn btn-ghost" onClick={onKeluar}>
+            <i className="fas fa-right-from-bracket"></i> Keluar sekarang
+          </button>
+          <button type="button" className="btn btn-primary" onClick={onLanjutkan} autoFocus>
+            <i className="fas fa-clock-rotate-left"></i> Lanjutkan sesi
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function WargaPage({ onMasuk }) {
   const [sesi, setSesi] = useState(() => {
     try {
@@ -99,6 +134,8 @@ export default function WargaPage({ onMasuk }) {
   const [pengForm, setPengForm] = useState({ subjek: '', jenis: 'Infrastruktur', isi: '' })
   const [antriForm, setAntriForm] = useState({ kode_surat: '', tanggal: '', catatan: '' })
   const lastAktivitas = useRef(Date.now())
+  const [idleSisa, setIdleSisa] = useState(0)
+  const idleLanjutRef = useRef(null)
   const [chat, setChat] = useState([])
   const [chatInput, setChatInput] = useState('')
   const [chatBusy, setChatBusy] = useState(false)
@@ -144,21 +181,41 @@ export default function WargaPage({ onMasuk }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Auto-logout idle 30 menit (seperti GAS).
+  // Auto-logout idle 30 menit, dengan peringatan 2 menit + tombol "Lanjutkan sesi".
   useEffect(() => {
-    if (!sesi) return
-    const tandai = () => { lastAktivitas.current = Date.now() }
+    if (!sesi) { setIdleSisa(0); idleLanjutRef.current = null; return undefined }
+    lastAktivitas.current = Date.now()
+    let deadline = 0
+    let peringatan = false
+    const tandai = () => { if (!peringatan) lastAktivitas.current = Date.now() }
     const ev = ['mousemove', 'keydown', 'click', 'touchstart', 'scroll']
     ev.forEach((x) => document.addEventListener(x, tandai, { passive: true }))
+    idleLanjutRef.current = () => {
+      peringatan = false
+      deadline = 0
+      lastAktivitas.current = Date.now()
+      setIdleSisa(0)
+    }
     const timer = setInterval(() => {
-      if (Date.now() - lastAktivitas.current > IDLE_MS) {
-        keluarLokal()
-        toastError('Sesi berakhir karena tidak ada aktivitas 30 menit. Silakan masuk kembali.')
+      if (!peringatan) {
+        deadline = lastAktivitas.current + IDLE_MS
+        if (deadline - Date.now() <= IDLE_WARNING_MS) peringatan = true
+        else { setIdleSisa(0); return }
       }
-    }, 30000)
+      const sisa = Math.ceil((deadline - Date.now()) / 1000)
+      if (sisa <= 0) {
+        keluarLokal()
+        setIdleSisa(0)
+        idleLanjutRef.current = null
+        toastError('Sesi berakhir karena tidak ada aktivitas 30 menit. Silakan masuk kembali.')
+        return
+      }
+      setIdleSisa(sisa)
+    }, 1000)
     return () => {
       ev.forEach((x) => document.removeEventListener(x, tandai))
       clearInterval(timer)
+      idleLanjutRef.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sesi?.token])
@@ -525,6 +582,14 @@ export default function WargaPage({ onMasuk }) {
           initial={{ tanggal: String(editRow.TANGGAL_KEDATANGAN || '').slice(0, 10), kode_surat: editRow.KODE_SURAT || '', catatan: editRow.CATATAN || '' }}
           onSubmit={simpanEditAntrian}
           onClose={() => setEditRow(null)}
+        />
+      )}
+
+      {idleSisa > 0 && (
+        <IdleWargaWarning
+          sisa={idleSisa}
+          onLanjutkan={() => { idleLanjutRef.current?.(); toastSuccess('Sesi diperpanjang.') }}
+          onKeluar={keluarLokal}
         />
       )}
 

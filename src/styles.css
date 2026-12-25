@@ -602,6 +602,7 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
 }
 .search-item-name { font-size: 0.85rem; color: var(--text-primary); line-height: 1.4; }
 .search-item-detail { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+.search-loading-hint { padding: 7px 14px 9px; font-size: 0.72rem; color: var(--text-muted); border-top: 1px solid var(--border); }
 
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; }
 .topbar-icon-btn {

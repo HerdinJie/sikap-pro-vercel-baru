@@ -269,6 +269,26 @@ export const api = {
   clearReadCache() {
     _cacheBersih_()
   },
+  // Baca cepat dari cache memori tanpa memicu request (untuk saran instan saat mengetik).
+  peekCache(module, filter = {}) {
+    try {
+      const hit = _cacheAmbil_(_cacheKey_(module, filter))
+      return hit ? hit.data : null
+    } catch (_e) { return null }
+  },
+  // Ambil data cache terbaru dari modul apa pun filternya (mis. variasi search/page).
+  peekCacheAny(module) {
+    try {
+      const prefix = module + '|'
+      let terbaik = null
+      for (const [key, hit] of _cacheBaca_) {
+        if (!key.startsWith(prefix)) continue
+        if (Date.now() - hit.waktu > _CACHE_TTL_) continue
+        if (!terbaik || hit.waktu > terbaik.waktu) terbaik = hit
+      }
+      return terbaik ? terbaik.data : null
+    } catch (_e) { return null }
+  },
   // Portal Warga: token warga sendiri, jangan pernah menimpa dengan token petugas.
   wargaLogin(payload) {
     return apiPost('warga.login', { payload }, { injectToken: false })

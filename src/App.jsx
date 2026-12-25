@@ -860,7 +860,39 @@ export default function App() {
   // Klik warga membuka Profil 360 (paritas selectSearchPenduduk di GAS), bukan sekadar menu Kependudukan.
   const TARGET_CARI = { penduduk: 'penduduk', surat: 'surat', arsipSurat: 'surat', aset: 'aset', umkm: 'ekonomi' }
   const LABEL_CARI = { penduduk: 'Warga', surat: 'Surat', arsipSurat: 'Arsip Surat', aset: 'Aset', umkm: 'UMKM' }
+  // Saran instan dari cache memori: tampil seketika saat mengetik, sebelum cariGlobal selesai.
+  const saranLokal = (() => {
+    if (qCari.length < 2 || !user) return []
+    const sudah = new Set(
+      (Array.isArray(searchRes?.penduduk) ? searchRes.penduduk : []).map((it) => String(it.NIK || it.nik || '').replace(/^'/, '').trim()),
+    )
+    const out = []
+    const tambah = (nama, nik, alamat, id) => {
+      const bersih = String(nik || '').replace(/^'/, '').trim()
+      if (!bersih || sudah.has(bersih) || out.some((x) => x.nik === bersih)) return
+      sudah.add(bersih)
+      out.push({
+        id, group: 'Saran Instan', name: nama || '-',
+        detail: bersih || alamat || '', nik: bersih, action: 'profil360',
+        icon: 'fas fa-bolt', target: 'penduduk',
+      })
+    }
+    const cg = (api.peekCache('cariGlobal', { keyword: searchQ.trim() }) || api.peekCacheAny('cariGlobal'))?.result
+    if (cg && typeof cg === 'object' && Array.isArray(cg.penduduk)) {
+      cg.penduduk.slice(0, 5).forEach((it, i) => tambah(it.nama || it.NAMA || it['Nama Lengkap/Panggilan'], it.nik || it.NIK, it.alamat || it.ALAMAT, 'instan-cg-' + i))
+    }
+    const baris = api.peekCacheAny('penduduk')?.result?.table?.data
+    if (Array.isArray(baris)) {
+      baris.filter((r) => {
+        const nama = String(r['Nama Lengkap/Panggilan'] || r.NAMA || r.nama || '').toLowerCase()
+        const nik = String(r.NIK || r.nik || '').replace(/^'/, '').trim().toLowerCase()
+        return nama.includes(qCari) || nik.includes(qCari)
+      }).slice(0, 5).forEach((r, i) => tambah(r['Nama Lengkap/Panggilan'] || r.NAMA || r.nama, r.NIK || r.nik, r['Alamat Lengkap'] || r.ALAMAT, 'instan-pd-' + i))
+    }
+    return out
+  })()
   const searchItems = [
+    ...saranLokal,
     ...menuCocok.map((m) => ({
       id: 'menu-' + m.key, group: 'Navigasi Menu', name: m.label, icon: m.icon, target: m.key,
     })),
@@ -1306,7 +1338,7 @@ export default function App() {
               aria-autocomplete="list"
             />
             <div className={`search-results ${searchOpen && (searchItems.length || searchBusy || searchRes) ? 'show' : ''}`} id="searchResults" role="listbox">
-              {searchBusy && !searchRes && (
+              {searchBusy && !searchRes && !saranLokal.length && (
                 <div className="search-item"><div className="search-item-name muted"><i className="fas fa-spinner fa-spin"></i> Mencari di seluruh data…</div></div>
               )}
               {searchItems.map((it, idx) => (
@@ -1326,6 +1358,9 @@ export default function App() {
                   </div>
                 </div>
               ))}
+              {searchBusy && !searchRes && saranLokal.length > 0 && (
+                <div className="search-loading-hint"><i className="fas fa-spinner fa-spin"></i> Mencari di seluruh data…</div>
+              )}
               {searchRes && !searchItems.length && !searchBusy && (
                 <div className="search-item"><div className="search-item-name">Tidak ada hasil.</div></div>
               )}

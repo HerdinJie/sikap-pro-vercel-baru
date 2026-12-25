@@ -1058,6 +1058,16 @@ form .btn-primary, form .btn-ghost { width: 100%; margin-top: var(--s-md); }
   .card, .table-wrapper { box-shadow: none; border-color: #999; overflow: visible !important; }
   .data-table th, .data-table td { border-bottom: 1px solid #bbb; color: #000 !important; white-space: normal; }
   .data-table tr { break-inside: avoid; }
+
+  /* Profil 360 (modal): cetak isi modal saja sebagai dokumen ringkas warga. */
+  body:has(.p360-dialog) .main-wrapper { display: none !important; }
+  body:has(.p360-dialog) .modal-overlay { position: static !important; inset: auto !important; background: #fff !important; padding: 0 !important; display: block !important; }
+  .p360-dialog { max-width: none !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border: 0 !important; }
+  .p360-dialog .modal-footer, .p360-tabs, .p360-seksi-aksi, .p360-link, .p360-print-btn, .modal-close { display: none !important; }
+  .p360-dialog .modal-body { overflow: visible !important; padding: 0 !important; }
+  .p360-seksi { break-inside: avoid; border: 1px solid #bbb !important; background: #fff !important; }
+  .p360-stat, .p360-notice, .p360-card-info, .p360-score-card, .p360-program, .p360-var, .badge-soft { background: #fff !important; color: #000 !important; }
+  .p360-map { height: 260px !important; }
 }
 
 /* ============================================================

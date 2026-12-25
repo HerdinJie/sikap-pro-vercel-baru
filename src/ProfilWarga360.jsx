@@ -253,7 +253,12 @@ export default function ProfilWarga360({ nik, onClose, onBukaBiasa, onNavigateMe
       <div className="modal-dialog p360-dialog" role="dialog" aria-modal="true" aria-labelledby="p360Title" tabIndex={-1} ref={dialogRef}>
         <div className="modal-header">
           <h3 id="p360Title"><i className="fas fa-id-card" style={{ marginRight: 8, color: 'var(--accent)' }}></i> Profil 360 Warga</h3>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Tutup profil">&times;</button>
+          <div className="p360-head-aksi">
+            <button type="button" className="p360-print-btn" onClick={() => window.print()} title="Cetak atau simpan sebagai PDF" aria-label="Cetak atau simpan sebagai PDF">
+              <i className="fas fa-print" aria-hidden="true"></i> <span>Cetak / PDF</span>
+            </button>
+            <button type="button" className="modal-close" onClick={onClose} aria-label="Tutup profil">&times;</button>
+          </div>
         </div>
 
         <div className="modal-body p360-body">

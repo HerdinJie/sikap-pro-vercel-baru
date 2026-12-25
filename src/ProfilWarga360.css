@@ -2,6 +2,15 @@
 .p360-dialog { width: min(100%, 960px); }
 .p360-dialog:focus { outline: none; }
 .p360-body { padding-top: 16px; }
+.p360-head-aksi { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.p360-print-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; padding: 6px 12px; border-radius: var(--r-sm);
+  border: 1px solid var(--border); background: var(--bg-hover);
+  color: var(--text-primary); font-size: 0.84rem; cursor: pointer;
+}
+.p360-print-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+.p360-print-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .p360-header {
   display: flex; align-items: center; gap: 16px;
@@ -172,5 +181,7 @@
   .p360-nama { font-size: 1.05rem; }
   .p360-stat-grid { grid-template-columns: repeat(2, 1fr); }
   .p360-map { height: 280px; }
+  .p360-print-btn span { display: none; }
+  .p360-print-btn { padding: 6px 9px; }
   .modal-footer { flex-wrap: wrap; }
 }

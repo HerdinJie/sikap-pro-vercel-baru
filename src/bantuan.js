@@ -170,6 +170,7 @@ export const BANTUAN_DATA = {
       ]],
       ['Tips', [
         'Cari nama/NIK di kolom atas lalu klik hasil Warga untuk membuka Profil 360 (keluarga, aset, peta, bansos, desil, kelembagaan).',
+        'Profil 360 juga bisa dibuka dari ikon pada baris Data Penduduk, lewat tautan ?nik=<16 digit NIK>, atau dicetak/disimpan sebagai PDF lewat tombol Cetak / PDF.',
         'Klik baris tabel untuk melihat detail dan Riwayat Peristiwa (timeline kronologi warga).',
         'Warga yang meninggal TIDAK dihapus — hanya diberi keterangan.',
         'Catat kelahiran membutuhkan NIK Ibu yang sudah terdaftar.',

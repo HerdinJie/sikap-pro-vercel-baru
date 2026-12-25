@@ -817,9 +817,39 @@ export default function App() {
   const [detailNikMenunggu, setDetailNikMenunggu] = useState('')
   const [arsipCariMenunggu, setArsipCariMenunggu] = useState('')
   const searchRef = useRef(null)
-
   const user = startup?.user || startup?.dashboard?.user || null
   const role = user?.role || 'WARGA'
+
+  // Deep-link Profil 360: ?nik=... membuka modal langsung (berguna untuk berbagi/tautan internal).
+  useEffect(() => {
+    if (!user) return
+    const baca = () => {
+      try {
+        const nik = String(new URLSearchParams(window.location.search).get('nik') || '').replace(/[^0-9A-Za-z]/g, '').trim()
+        if (nik) setProfil360Nik(nik)
+      } catch (_e) {}
+    }
+    baca()
+    window.addEventListener('popstate', baca)
+    return () => window.removeEventListener('popstate', baca)
+  }, [user])
+
+  useEffect(() => {
+    // Jangan hapus ?nik= sebelum login selesai, karena deep-link dibaca setelah sesi siap.
+    if (!user) return
+    try {
+      const url = new URL(window.location.href)
+      const cur = url.searchParams.get('nik') || ''
+      if (profil360Nik) {
+        if (cur !== profil360Nik) { url.searchParams.set('nik', profil360Nik); window.history.replaceState({}, '', url.pathname + url.search + url.hash) }
+      } else if (cur) {
+        url.searchParams.delete('nik')
+        const q = url.searchParams.toString()
+        window.history.replaceState({}, '', url.pathname + (q ? '?' + q : '') + url.hash)
+      }
+    } catch (_e) {}
+  }, [profil360Nik, user])
+
   const goTo = (key, tabId = '') => { setInitialTab(tabId); setActive(key) }
   const startupBadges = startup?.dashboard?.badges || {}
   const qCari = searchQ.trim().toLowerCase()

@@ -1,6 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 import { toastError, toastInfo, toastSuccess, useModalEsc } from './ui.jsx'
+
+const IDLE_TOTAL_MS = 15 * 60 * 1000
+const IDLE_WARNING_MS = 2 * 60 * 1000
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
 import { BarCard, DoughnutCard, PiramidaChart, TrenChart, TopList } from './ChartsLazy.jsx'
 import ModulePage, { prefetchMenu, mulaiPrefetchIdle, batalPrefetchIdle, catatMenuDipakai } from './ModulePage.jsx'
@@ -745,6 +748,43 @@ const PINTASAN_BANTUAN = [
   'Klik / Enter pada judul kolom tabel — urutkan data; tombol CSV — unduh baris yang sedang tampil',
 ]
 
+function IdleWarningModal({ sisa, onLanjutkan, onKeluar }) {
+  useModalEsc(onLanjutkan)
+  const menit = Math.floor(sisa / 60)
+  const detik = sisa % 60
+  return (
+    <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onLanjutkan()}>
+      <div className="modal-dialog" role="alertdialog" aria-modal="true" aria-labelledby="idleWarnJudul" aria-describedby="idleWarnPesan" style={{ maxWidth: 460 }}>
+        <div className="modal-header" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div className="help-modal-icon" style={{ background: 'rgba(201,162,39,0.16)', color: 'var(--accent)' }}>
+            <i className="fas fa-hourglass-half"></i>
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <h3 id="idleWarnJudul" style={{ margin: 0 }}>Sesi akan berakhir</h3>
+            <div className="muted" style={{ fontSize: '0.78rem' }}>Tidak ada aktivitas selama 13 menit</div>
+          </div>
+          <button type="button" className="modal-close" onClick={onLanjutkan} aria-label="Lanjutkan sesi">&times;</button>
+        </div>
+        <div className="modal-body" id="idleWarnPesan" style={{ fontSize: '0.9rem', lineHeight: 1.6 }}>
+          Demi keamanan data warga, Anda akan keluar otomatis dalam{' '}
+          <strong style={{ color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
+            {menit}:{String(detik).padStart(2, '0')}
+          </strong>{' '}
+          (menit:detik). Klik <strong>Lanjutkan sesi</strong> untuk tetap bekerja.
+        </div>
+        <div className="modal-footer">
+          <button type="button" className="btn btn-ghost" onClick={onKeluar}>
+            <i className="fas fa-right-from-bracket"></i> Keluar sekarang
+          </button>
+          <button type="button" className="btn btn-primary" onClick={onLanjutkan} autoFocus>
+            <i className="fas fa-clock-rotate-left"></i> Lanjutkan sesi
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function BantuanModal({ data, onClose, onPanduan }) {
   useModalEsc(onClose)
   return (
@@ -805,6 +845,8 @@ export default function App() {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false)
   const [gantiPwdOpen, setGantiPwdOpen] = useState(false)
   const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''))
+  const [idleSisa, setIdleSisa] = useState(0)
+  const idleLanjutRef = useRef(null)
   const [liveBadges, setLiveBadges] = useState(null)
   const [appColor, setAppColor] = useState(() => localStorage.getItem('sidak-app-color') || 'blue')
   const [searchQ, setSearchQ] = useState('')
@@ -1060,23 +1102,47 @@ export default function App() {
     else batalPrefetchIdle()
   }, [user])
 
-  // Auto-logout idle 15 menit (menyamakan perilaku GAS).
+  // Auto-logout idle 15 menit, dengan peringatan 2 menit + tombol "Lanjutkan sesi".
   useEffect(() => {
-    if (!user) return
+    if (!user) { setIdleSisa(0); idleLanjutRef.current = null; return undefined }
     let terakhir = Date.now()
-    const tandai = () => { terakhir = Date.now() }
+    let deadline = 0
+    let peringatan = false
+    const tandai = () => { if (!peringatan) terakhir = Date.now() }
     const evs = ['mousemove', 'keydown', 'click', 'touchstart', 'scroll']
     evs.forEach((x) => document.addEventListener(x, tandai, { passive: true }))
+    idleLanjutRef.current = () => {
+      peringatan = false
+      deadline = 0
+      terakhir = Date.now()
+      setIdleSisa(0)
+    }
     const timer = setInterval(() => {
-      if (Date.now() - terakhir < 15 * 60 * 1000) return
-      api.clearToken()
-      setStartup(null)
-      setActive('dashboard')
-      setSessionErr('Sesi berakhir karena tidak ada aktivitas selama 15 menit. Silakan masuk kembali.')
-    }, 30000)
+      if (!peringatan) {
+        deadline = terakhir + IDLE_TOTAL_MS
+        if (deadline - Date.now() <= IDLE_WARNING_MS) {
+          peringatan = true
+        } else {
+          setIdleSisa(0)
+          return
+        }
+      }
+      const sisa = Math.ceil((deadline - Date.now()) / 1000)
+      if (sisa <= 0) {
+        api.clearToken()
+        setStartup(null)
+        setActive('dashboard')
+        setIdleSisa(0)
+        idleLanjutRef.current = null
+        setSessionErr('Sesi berakhir karena tidak ada aktivitas selama 15 menit. Silakan masuk kembali.')
+        return
+      }
+      setIdleSisa(sisa)
+    }, 1000)
     return () => {
       evs.forEach((x) => document.removeEventListener(x, tandai))
       clearInterval(timer)
+      idleLanjutRef.current = null
     }
   }, [user])
 
@@ -1477,6 +1543,13 @@ export default function App() {
           data={bantuanUntuk(active, subTabAktif)}
           onClose={() => setBantuanOpen(false)}
           onPanduan={() => { setBantuanOpen(false); setActive('panduan') }}
+        />
+      )}
+      {idleSisa > 0 && (
+        <IdleWarningModal
+          sisa={idleSisa}
+          onLanjutkan={() => { idleLanjutRef.current?.(); toastSuccess('Sesi diperpanjang.') }}
+          onKeluar={handleLogout}
         />
       )}
       <InstallBanner />

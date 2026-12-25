@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import FormModal from './FormModal.jsx'
-import {confirmDialog, toastError, toastSuccess, useModalEsc } from './ui.jsx'
+import { confirmDialog, toastError, toastSuccess, useModalEsc } from './ui.jsx'
 
 function tabID(s) {
   return String(s || '').replace('T', ' ').slice(0, 16)
@@ -29,6 +29,7 @@ export default function AncModal({ row, onClose }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [formOpen, setFormOpen] = useState(false)
+  const [editRow, setEditRow] = useState(null)
   const [busy, setBusy] = useState(false)
 
   async function muat() {
@@ -50,14 +51,17 @@ export default function AncModal({ row, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [row.ID])
 
-  async function simpan(values) {
+  async function simpan(values, editId) {
     setBusy(true)
     try {
-      const res = await api.moduleWrite('tambahAnc', { data: { ibu_id: row.ID, ...values } })
+      const res = editId
+        ? await api.moduleWrite('editAnc', { id: editId, data: values })
+        : await api.moduleWrite('tambahAnc', { data: { ibu_id: row.ID, ...values } })
       const r = res.result || {}
       if (r.success === false) throw new Error(r.message || 'Gagal menyimpan ANC')
-      toastSuccess('Kunjungan ANC tersimpan.')
+      toastSuccess(editId ? 'Kunjungan ANC diperbarui.' : 'Kunjungan ANC tersimpan.')
       setFormOpen(false)
+      setEditRow(null)
       await muat()
     } catch (e) {
       toastError(e.message || String(e))
@@ -116,6 +120,9 @@ export default function AncModal({ row, onClose }) {
                       <td>{x.RISIKO ? <span className={`badge-soft ${/tinggi/i.test(x.RISIKO) ? 'red' : /sedang/i.test(x.RISIKO) ? 'gold' : 'green'}`}>{x.RISIKO}</span> : '-'}</td>
                       <td style={{ whiteSpace: 'normal', maxWidth: 220 }}>{x.CATATAN || x.HASIL_PERIKSA || '-'}</td>
                       <td className="row-actions">
+                        <button className="btn btn-ghost btn-icon-only" type="button" title="Edit Kunjungan" onClick={() => setEditRow(x)}>
+                          <i className="fas fa-edit"></i>
+                        </button>
                         <button className="btn btn-ghost btn-icon-only" type="button" title="Hapus" onClick={() => hapus(x.ID)}>
                           <i className="fas fa-trash" style={{ color: 'var(--danger)' }}></i>
                         </button>
@@ -138,8 +145,20 @@ export default function AncModal({ row, onClose }) {
           fields={ANC_FIELDS}
           busy={busy}
           submitLabel="Simpan ANC"
-          onSubmit={simpan}
+          onSubmit={(v) => simpan(v, null)}
           onClose={() => setFormOpen(false)}
+        />
+      )}
+
+      {editRow && (
+        <FormModal
+          title="Edit Kunjungan ANC"
+          fields={ANC_FIELDS}
+          initial={Object.fromEntries(ANC_FIELDS.map((f) => [f.key, String(editRow[String(f.key).toUpperCase()] ?? editRow[f.key] ?? '')]))}
+          busy={busy}
+          submitLabel="Update ANC"
+          onSubmit={(v) => simpan(v, editRow.ID)}
+          onClose={() => setEditRow(null)}
         />
       )}
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import FormModal from './FormModal.jsx'
 import ScanDaftarHadir from './ScanDaftarHadir.jsx'
-import {confirmDialog, useModalEsc } from './ui.jsx'
+import { confirmDialog, toastSuccess, useModalEsc } from './ui.jsx'
 
 const asArray = (r) => (Array.isArray(r) ? r : Array.isArray(r?.data) ? r.data : [])
 const fmt = (v) => (v === null || v === undefined || v === '' ? '—' : String(v))
@@ -243,6 +243,24 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
     }
   }
 
+  async function hapusProgramSekarang() {
+    if (!(await confirmDialog({ title: 'Hapus Program', message: `Hapus program "${nama}" beserta seluruh indikator, kegiatan, dan capaiannya?`, type: 'danger', confirmText: 'Ya, Hapus Program' }))) return
+    setBusyId(id)
+    setError('')
+    try {
+      const res = await api.moduleWrite('hapusProgramN', { id })
+      const r = res.result || {}
+      if (r.success === false) throw new Error(r.message || 'Gagal menghapus program')
+      toastSuccess(r.message || 'Program dihapus.')
+      if (onChanged) onChanged()
+      onClose()
+    } catch (e) {
+      setError(e.message || String(e))
+    } finally {
+      setBusyId('')
+    }
+  }
+
   async function hapus(type, row) {
     const [mod, label] = HAPUS[type]
     if (!(await confirmDialog({ title: 'Hapus Data', message: `Hapus ${label} ini?`, type: 'danger', confirmText: 'Ya, Hapus' }))) return
@@ -280,6 +298,9 @@ export default function ProgramDetail({ program, onClose, onChanged }) {
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <button className="btn btn-ghost" type="button" onClick={() => bukaForm('programEdit', null, { payload: (v) => ({ id, data: v }) })}>
               <i className="fas fa-edit"></i> Edit Program
+            </button>
+            <button className="btn btn-ghost" type="button" disabled={busyId === id} onClick={hapusProgramSekarang} title="Hapus program ini">
+              <i className="fas fa-trash" style={{ color: 'var(--danger)' }}></i> Hapus
             </button>
             <button type="button" className="modal-close" onClick={onClose}>&times;</button>
           </div>

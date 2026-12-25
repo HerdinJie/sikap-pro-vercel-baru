@@ -1016,6 +1016,19 @@ const AKSI_USER = {
 }
 
 // ---------------- Ekonomi: pelaku usaha ----------------
+// Fungsi GAS kelompok ekonomi tidak seragam: Poktan/Pokdakan/Peternak/Pokdarwis
+// membaca kunci UPPERCASE, sedangkan Nelayan/KUB membaca snake_case dan tetap
+// memerlukan LINK_SK / KOORDINAT_GPS dalam huruf besar. Kirim kedua bentuk agar
+// semua aksi tambah/edit konsisten tanpa mengubah logika backend.
+const dataPelakuPayload = (v) => {
+  const out = { ...v }
+  Object.entries(v || {}).forEach(([k, val]) => {
+    const U = String(k).toUpperCase()
+    // Kosong tetap dikirim sebagai '' agar edit bisa menghapus nilai lama
+    if (val !== undefined && val !== null && out[U] === undefined) out[U] = val === '' ? '' : val
+  })
+  return out
+}
 const UMKM_FIELDS = [
   { key: 'nik_pemilik', label: 'NIK Pemilik' },
   { key: 'nama_pemilik', label: 'Nama Pemilik' },
@@ -1055,8 +1068,8 @@ const NELAYAN_FIELDS = [
   { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
 ]
 const AKSI_NELAYAN = {
-  tambah: { kind: 'form', label: 'Tambah Kelompok', title: 'Tambah Kelompok Nelayan', module: 'tambahNelayan', fields: NELAYAN_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
-  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Kelompok Nelayan', module: 'editNelayan', fields: NELAYAN_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  tambah: { kind: 'form', label: 'Tambah Kelompok', title: 'Tambah Kelompok Nelayan', module: 'tambahNelayan', fields: NELAYAN_FIELDS, payload: (v) => ({ data: dataPelakuPayload(v) }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit Kelompok Nelayan', module: 'editNelayan', fields: NELAYAN_FIELDS, payload: (v, row) => ({ id: row.ID, data: dataPelakuPayload(v) }), submitLabel: 'Update' },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusNelayan', confirm: (row) => `Hapus kelompok ${row.NAMA_KELOMPOK || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
@@ -1077,8 +1090,8 @@ const KUB_FIELDS = [
   { key: 'keterangan', label: 'Keterangan', type: 'textarea', full: true },
 ]
 const AKSI_KUB = {
-  tambah: { kind: 'form', label: 'Tambah KUB', title: 'Tambah KUB', module: 'tambahKUB', fields: KUB_FIELDS, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
-  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit KUB', module: 'editKUB', fields: KUB_FIELDS, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  tambah: { kind: 'form', label: 'Tambah KUB', title: 'Tambah KUB', module: 'tambahKUB', fields: KUB_FIELDS, payload: (v) => ({ data: dataPelakuPayload(v) }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit KUB', module: 'editKUB', fields: KUB_FIELDS, payload: (v, row) => ({ id: row.ID, data: dataPelakuPayload(v) }), submitLabel: 'Update' },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: 'hapusKUB', confirm: (row) => `Hapus KUB ${row.NAMA_KELOMPOK || ''}?`, payload: (row) => ({ id: row.ID }) },
 }
 
@@ -1101,8 +1114,8 @@ const AKSI_ASET_TETAP_BUMDES = {
 
 // ---------------- Ekonomi: kelompok lain ----------------
 const buatAksiPelaku = (label, modulTambah, modulEdit, modulHapus, fields) => ({
-  tambah: { kind: 'form', label: 'Tambah ' + label, title: 'Tambah ' + label, module: modulTambah, fields, payload: (v) => ({ data: v }), submitLabel: 'Simpan' },
-  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit ' + label, module: modulEdit, fields, payload: (v, row) => ({ id: row.ID, data: v }), submitLabel: 'Update' },
+  tambah: { kind: 'form', label: 'Tambah ' + label, title: 'Tambah ' + label, module: modulTambah, fields, payload: (v) => ({ data: dataPelakuPayload(v) }), submitLabel: 'Simpan' },
+  edit: { kind: 'form', label: 'Edit', icon: 'fas fa-edit', title: 'Edit ' + label, module: modulEdit, fields, payload: (v, row) => ({ id: row.ID, data: dataPelakuPayload(v) }), submitLabel: 'Update' },
   hapus: { kind: 'delete', label: 'Hapus', icon: 'fas fa-trash', module: modulHapus, confirm: (row) => `Hapus ${label} ${row.NAMA_KELOMPOK || ''}?`, payload: (row) => ({ id: row.ID }) },
 })
 

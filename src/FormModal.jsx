@@ -113,7 +113,9 @@ export default function FormModal({
     try {
       const dataUrl = await bacaFileDataUrl(file)
       const res = await api.moduleWrite(f.uploadModule || 'uploadDrive', {
-        base64Data: dataUrl.split(',')[1],
+        // Beberapa fungsi GAS (mis. uploadFotoKatalog) mem-parsing data URL lengkap,
+        // bukan base64 mentah. Field bisa memilih bentuk payload lewat uploadDataUrl.
+        base64Data: f.uploadDataUrl ? dataUrl : dataUrl.split(',')[1],
         mimeType: file.type || 'application/octet-stream',
         fileName: file.name,
         namaFile: file.name,

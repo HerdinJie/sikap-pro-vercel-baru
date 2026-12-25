@@ -1750,27 +1750,42 @@ const KATALOG_EDIT_FIELDS = [
   { key: 'kontak_wa', label: 'Kontak WA' },
   { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif', 'Habis'] },
   { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', full: true },
-  { key: 'foto_upload', label: 'Tambah Foto Produk', type: 'upload', uploadModule: 'uploadFotoKatalog', accept: 'image/*', targets: { base64: 'foto_base64' }, full: true },
+  { key: 'foto_upload', label: 'Tambah Foto Produk', type: 'upload', uploadModule: 'uploadFotoKatalog', uploadDataUrl: true, accept: 'image/*', targets: { base64: 'foto_base64' }, full: true },
 ]
-const AKSI_KATALOG_EDIT = {
+// Marketplace.gs membaca kunci UPPERCASE (NAMA_PRODUK, HARGA, FOTO_URL, ...).
+function dataKatalogPayload(v, fotoLama = []) {
+  return {
+    NAMA_PRODUK: v.nama_produk,
+    KATEGORI: v.kategori || 'Lainnya',
+    HARGA: v.harga,
+    HARGA_MODAL: v.harga_modal,
+    STOK: v.stok,
+    STOK_MINIMUM: v.stok_minimum,
+    SATUAN: v.satuan || 'pcs',
+    NAMA_PEMILIK: v.nama_pemilik,
+    KONTAK_WA: v.kontak_wa,
+    DESKRIPSI: v.deskripsi,
+    STATUS: v.status || 'Aktif',
+    FOTO_URL: v.foto_upload ? [v.foto_upload, ...fotoLama] : fotoLama,
+  }
+}
+const AKSI_KATALOG = {
+  tambah: {
+    kind: 'form', label: 'Tambah Produk', icon: 'fas fa-plus', title: 'Tambah Produk Katalog',
+    module: 'tambahKatalog', fields: KATALOG_EDIT_FIELDS, submitLabel: 'Simpan Produk',
+    payload: (v) => ({ data: dataKatalogPayload(v, []) }),
+  },
   edit: {
     kind: 'form', label: 'Edit Produk', icon: 'fas fa-edit', title: 'Edit Produk Katalog',
     module: 'editKatalog', fields: KATALOG_EDIT_FIELDS, submitLabel: 'Update Produk',
     fromRow: (row, f) => row[f.key.toUpperCase()] ?? row[f.key] ?? '',
-    payload: (v, row) => {
-      const fotoLama = parseFotoKatalog(row.FOTO_URL_ARRAY)
-      return {
-        id: row.ID,
-        data: {
-          nama_produk: v.nama_produk, kategori: v.kategori, harga: v.harga, harga_modal: v.harga_modal,
-          stok: v.stok, stok_minimum: v.stok_minimum, satuan: v.satuan, nama_pemilik: v.nama_pemilik,
-          kontak_wa: v.kontak_wa, deskripsi: v.deskripsi, status: v.status,
-          foto_url_array: v.foto_upload ? [v.foto_upload, ...fotoLama] : fotoLama,
-        },
-      }
-    },
+    payload: (v, row) => ({
+      id: row.ID,
+      data: dataKatalogPayload(v, parseFotoKatalog(row.FOTO_URL_ARRAY)),
+    }),
   },
 }
+const AKSI_KATALOG_EDIT = AKSI_KATALOG
 
 // ---------------- Bank Sampah: kas, penjualan, penjemputan ----------------
 const KAS_SAMPAH_FIELDS = [
@@ -2695,6 +2710,7 @@ export const MODULES = {
       { id: 'riwayat-pos', label: 'Riwayat Kasir', icon: 'fas fa-receipt', kind: 'pos-riwayat' },
       tab('katalog', 'Katalog Produk', 'fas fa-shopping-basket', 'katalog', {
         filters: [SEARCH],
+        create: AKSI_KATALOG.tambah,
         actions: [
           AKSI_KATALOG_EDIT.edit,
           { kind: 'detail', label: 'Saran Harga AI', icon: 'fas fa-tags', title: 'Saran Harga AI', reads: [{ module: 'saranHargaProduk', label: 'Saran Harga', mode: 'kv', filter: (row) => ({ id: row.ID }) }] },

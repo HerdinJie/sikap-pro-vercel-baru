@@ -33,7 +33,8 @@ export default function DeteksiHama() {
       })
       setPreview(dataUrl)
       setBusy(true)
-      const res = await api.moduleWrite('deteksiHama', { base64Data: dataUrl.split(',')[1], mimeType: file.type })
+      // deteksiHama terdaftar di _API_MODULE_READ_MAP_ (bukan write map) di ApiHttp.gs.
+      const res = await api.moduleRead('deteksiHama', { base64Data: dataUrl.split(',')[1], mimeType: file.type })
       const r = res.result || {}
       if (r.success === false) throw new Error(r.message || 'AI gagal menganalisis foto')
       setHasil(r.data || r)

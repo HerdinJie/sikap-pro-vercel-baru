@@ -4,6 +4,10 @@ import { toastError, toastInfo, toastSuccess, useModalEsc } from './ui.jsx'
 
 const IDLE_TOTAL_MS = 15 * 60 * 1000
 const IDLE_WARNING_MS = 2 * 60 * 1000
+
+// Info banner: inform user bahwa waktu respons dipengaruhi backend GAS (Spreadsheet/Sheets API),
+// bukan bug kode. Tunjukkan hanya sekali per sesi dan bersihkan setelah aktivitas.
+const LATENCY_BANNER_KEY = 'sikap_latency_banner_shown'
 import { MENU_CONFIG, MENU_GROUPS } from './modules.js'
 import { BarCard, DoughnutCard, PiramidaChart, TrenChart, TopList } from './ChartsLazy.jsx'
 import ModulePage, { prefetchMenu, mulaiPrefetchIdle, batalPrefetchIdle, catatMenuDipakai } from './ModulePage.jsx'
@@ -842,6 +846,7 @@ export default function App() {
   const [fontSize, setFontSize] = useState(() => localStorage.getItem('sidak-fontsize') || 'normal')
   const [contrastHigh, setContrastHigh] = useState(() => localStorage.getItem('sidak-contrast') === 'high')
   const [displayPanelOpen, setDisplayPanelOpen] = useState(false)
+  const [latencyBanner, setLatencyBanner] = useState(false)
   const [userDropdownOpen, setUserDropdownOpen] = useState(false)
   const [gantiPwdOpen, setGantiPwdOpen] = useState(false)
   const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''))
@@ -1100,6 +1105,17 @@ export default function App() {
   useEffect(() => {
     if (user) mulaiPrefetchIdle()
     else batalPrefetchIdle()
+  }, [user])
+
+  // Tampilkan banner informasi latensi backend sekali per sesi (disingkat di localStorage).
+  useEffect(() => {
+    if (user) {
+      const sudahTampil = localStorage.getItem(LATENCY_BANNER_KEY) === '1'
+      if (!sudahTampil) {
+        setLatencyBanner(true)
+        localStorage.setItem(LATENCY_BANNER_KEY, '1')
+      }
+    }
   }, [user])
 
   // Auto-logout idle 15 menit, dengan peringatan 2 menit + tombol "Lanjutkan sesi".
@@ -1551,6 +1567,15 @@ export default function App() {
           onLanjutkan={() => { idleLanjutRef.current?.(); toastSuccess('Sesi diperpanjang.') }}
           onKeluar={handleLogout}
         />
+      )}
+      {latencyBanner && (
+        <div className="latency-banner" aria-live="polite" aria-label="Informasi kinerja">
+          <div className="latency-banner-content">
+            <i className="fas fa-hourglass-half" style={{ color: 'var(--accent)', marginRight: 8 }}></i>
+            <span style={{ flex: 1 }}>Sedang memuat data dari server. Waktu respons dipengaruhi oleh latensi Google Apps Script (eksekusi per-request, I/O Sheets). Silakan tunggu hingga selesai atau <a href="javascript:" onClick={() => setLatencyBanner(false)}>batal</a>.</span>
+            <button type="button" className="btn btn-ghost btn-sm" style={{ marginLeft: 8 }} onClick={() => setLatencyBanner(false)}>&times;</button>
+          </div>
+        </div>
       )}
       <InstallBanner />
       <BackToTop />

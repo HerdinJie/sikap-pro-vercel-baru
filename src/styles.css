@@ -2125,3 +2125,70 @@ select:focus:not(:focus-visible),
 textarea:focus:not(:focus-visible) {
   outline: none;
 }
+/* Latency banner — inform user about backend GAS response time */
+.latency-banner {
+  background: var(--bg-card);
+  border-radius: var(--r-md);
+  padding: var(--s-s) var(--s-md);
+  margin: var(--s-s) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-s);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  backdrop-filter: blur(2px);
+  z-index: 1000;
+  /* Izinkan pointer melewati banner ke elemen di bawah */
+  pointer-events: none;
+}
+.latency-banner .btn-ghost,
+.latency-banner a {
+  pointer-events: auto;
+}
+.latency-banner-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+.latency-banner a {
+  color: var(--accent);
+  text-decoration: underline;
+  font-weight: 500;
+}
+.latency-banner .btn-ghost {
+  padding: 4px 8px;
+  font-size: 0.72rem;
+}
+
+/* === WCAG AA Contrast Fallback ===
+   Pastikan kontras teks minimal 4.5:1 di mode dark.
+   Aturan ini aktif ketika warna tema tidak memberikan kontras cukup. */
+@media (prefers-color-scheme: dark) {
+  /* Force adequate text contrast in modals/dialogs */
+  .modal-body,
+  .modal-dialog .modal-body,
+  .empty-state p,
+  .muted,
+  .state-title {
+    color: rgba(241, 245, 249, 0.9) !important; /* teks terang pada bg gelap */
+  }
+  .btn-primary,
+  .btn-danger {
+    color: #000000 !important; /* teks hitam pada tombol warna */
+  }
+}
+
+/* Fallback kontras saat tema warna tertentu digunakan */
+:root[data-app-color="red"][data-theme="dark"] .modal-body,
+:root[data-app-color="green"][data-theme="dark"] .modal-body,
+:root[data-app-color="purple"][data-theme="dark"] .modal-body {
+  color: #f1f5f9 !important; /* teks terang pada background gelap */
+}
+
+/* Pastikan ikon dan border memiliki kontras minimum */
+:root[data-app-color="red"][data-theme="dark"] .border-strong,
+:root[data-app-color="green"][data-theme="dark"] .border-strong,
+:root[data-app-color="purple"][data-theme="dark"] .border-strong {
+  border-color: #e2e8f0 !important; /* border yang kontras */
+}

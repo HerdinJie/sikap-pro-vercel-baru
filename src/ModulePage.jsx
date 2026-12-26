@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
+import useModuleLoading from './useModuleLoading.jsx'
 import { MODULES, MENU_CONFIG, MODULE_DESC, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN, AKSI_UNDANGAN_MASSAL, AKSI_LAPORAN_PERJADIN, AKSI_COUNTER_SURAT } from './modules.js'
 import { muatXLSX } from './xlsx.js'
 import AiQuery from './AiQuery.jsx'

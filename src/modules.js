@@ -54,7 +54,7 @@ export const MODULE_DESC = {
   agenda: 'Kelola kegiatan, jadwal, pengumuman, dan dokumentasi desa',
   perjadin: 'Kelola SPT, SPD, dan Laporan Perjalanan Dinas Kampung',
   pengaduan: 'Kelola laporan dan aspirasi dari warga',
-  keuangan: 'Buku Kas Umum, Buku Pembantu, RAB, Laporan, dan Pengaturan Keuangan',
+  keuangan: 'Buku Kas Umum, Buku Pembantu, RAB, Alur & Verifikasi DPA/SPP/BKU/LPJ, dan Pengaturan Keuangan',
   laporan: 'Analisis data kependudukan, ekonomi, dan rekap aktivitas',
   gis: 'Analisis spasial dan visualisasi data kampung',
   penduduk: 'Kelola data penduduk, kartu keluarga, dan buku mutasi',
@@ -2447,6 +2447,7 @@ export const MODULES = {
         ],
         create: AKSI_SPP.tambah,
       }),
+      { id: 'alur-lanjutan', label: 'Alur & Verifikasi', icon: 'fas fa-diagram-project', kind: 'keuangan-alur' },
     ],
   },
 
@@ -2940,7 +2941,7 @@ export const TAB_GROUPS = {
     ['Pelaksanaan', ['spp', 'nominatif', 'cetak-nominatif', 'cetak-hadir']],
     ['Penatausahaan', ['bku', 'pembantu', 'rekonsiliasi']],
     ['Pelaporan', ['lra', 'cetak-lra', 'snapshot', 'snapshot-bulan', 'snapshot-tahun']],
-    ['Pertanggungjawaban', ['tutupbuku']],
+    ['Pertanggungjawaban', ['tutupbuku', 'alur-lanjutan']],
   ],
   laporan: [
     ['Pusat Analisis', ['pusat', 'eksekutif', 'cetak-eksekutif', 'cetak-ringkas', 'inklusi', 'indeks', 'anomali', 'insight', 'smart']],

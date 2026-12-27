@@ -1536,6 +1536,7 @@ export default function App() {
               initialSearch={arsipCariMenunggu}
               onInitialSearchDone={() => setArsipCariMenunggu('')}
               onBukaProfil360={(nik) => setProfil360Nik(nik)}
+              userRole={user?.role || ''}
             />
           )}
         </ErrorBoundary></main>

@@ -4,6 +4,7 @@ import useModuleLoading from './useModuleLoading.jsx'
 import { MODULES, MENU_CONFIG, MODULE_DESC, TAB_GROUPS, AKSI_AGENDA, AKSI_PENGUMUMAN, AKSI_UNDANGAN_MASSAL, AKSI_LAPORAN_PERJADIN, AKSI_COUNTER_SURAT } from './modules.js'
 import { muatXLSX } from './xlsx.js'
 import AiQuery from './AiQuery.jsx'
+import KeuanganAlurPanel from './KeuanganAlurPanel.jsx'
 import { confirmDialog, promptDialog } from './ui.jsx'
 import BansosLaporan from './BansosLaporan.jsx'
 import BumdesLaporan from './BumdesLaporan.jsx'
@@ -27,7 +28,7 @@ import StatusSistem from './StatusSistem.jsx'
 import TriggerPinjam from './TriggerPinjam.jsx'
 
 // Jenis tab yang tidak memakai module.read (komponennya mengurus data sendiri).
-const KIND_TANPA_READ = ['static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif', 'bansos-laporan', 'pembangunan-laporan', 'kapasitas-form', 'bumdes-laporan', 'pemeliharaan-panel', 'laporan-otomatis-panel', 'deteksi-hama', 'video-tv']
+const KIND_TANPA_READ = ['static', 'map', 'surat-builder', 'rak-editor', 'pos', 'pos-riwayat', 'absensi-harian', 'pusat-publik', 'rekonsiliasi', 'report-builder', 'agenda-kalender', 'agenda-dokumentasi', 'harga-input', 'antrian-petugas', 'ekspor-data', 'ekspor-splp', 'backup-panel', 'ai-query', 'integrasi-panel', 'peta-batas', 'pengingat-agenda', 'status-sistem', 'impor-penduduk', 'nominatif', 'bansos-laporan', 'pembangunan-laporan', 'kapasitas-form', 'bumdes-laporan', 'pemeliharaan-panel', 'laporan-otomatis-panel', 'deteksi-hama', 'video-tv', 'keuangan-alur']
 
 // Prefetch saat hover/fokus menu: muat chunk komponen + data tab pertama lebih awal.
 const PRELOAD_KIND = {
@@ -476,7 +477,7 @@ function bukaPdfHasil(r) {
 // ------------------------------------------------------------
 // Komponen utama
 // ------------------------------------------------------------
-export default function ModulePage({ moduleKey, onNavigate, onTabChange, initialTab, detailNik, onDetailNikDone, initialSearch, onInitialSearchDone, onBukaProfil360 }) {
+export default function ModulePage({ moduleKey, onNavigate, onTabChange, initialTab, detailNik, onDetailNikDone, initialSearch, onInitialSearchDone, onBukaProfil360, userRole = '' }) {
   const def = MODULES[moduleKey] || { tabs: [] }
   const tabs = def.tabs || []
   const [activeTab, setActiveTab] = useState(tabs[0]?.id || '')
@@ -582,6 +583,8 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
   useEffect(() => {
     if (!currentTab) return
     if (!currentTab.read || !currentTab.read.module || KIND_TANPA_READ.includes(currentTab.kind)) {
+      // Batalkan hasil request tab sebelumnya yang masih berjalan agar tabel lamanya tidak muncul di panel khusus.
+      reqId.current++
       setData(null)
       setError('')
       setLoading(false)
@@ -1302,6 +1305,8 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
 
       {currentTab?.kind === 'rekonsiliasi' && <RekonsiliasiPanel />}
 
+      {currentTab?.kind === 'keuangan-alur' && <KeuanganAlurPanel role={userRole} />}
+
       {currentTab?.kind === 'report-builder' && <ReportBuilder />}
 
       {currentTab?.kind === 'agenda-kalender' && (
@@ -1603,7 +1608,7 @@ export default function ModulePage({ moduleKey, onNavigate, onTabChange, initial
                     </>
                   )}
 
-                  {normalized.rows.length === 0 && !normalized.meta && (
+                  {normalized.rows.length === 0 && !normalized.meta && !KIND_TANPA_READ.includes(currentTab?.kind) && (
                     <div className="empty-state">
                       <i className="fas fa-inbox"></i>
                       <span className="state-title">Tidak ada data.</span>

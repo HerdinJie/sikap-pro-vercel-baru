@@ -173,14 +173,14 @@ export default function KeuanganAlurPanel({ role = '' }) {
       <div className="card" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {SUBTABS.map((t) => (
-            <button key={t.id} type="button" className={'btn ' + (sub === t.id ? 'btn-primary' : 'btn-secondary')} onClick={() => setSub(t.id)}>
+            <button key={t.id} type="button" className={'btn ' + (sub === t.id ? 'btn-primary' : 'btn-secondary')} onClick={() => { setLoading(true); setSub(t.id) }}>
               <i className={t.icon}></i> {t.label}
             </button>
           ))}
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Tahun</label>
-          <input type="number" value={tahun} min="2020" max="2100" onChange={(e) => setTahun(Number(e.target.value) || tahunSekarang)} style={{ width: 100 }} />
+          <input type="number" value={tahun} min="2020" max="2100" onChange={(e) => { setLoading(true); setTahun(Number(e.target.value) || tahunSekarang) }} style={{ width: 100 }} />
           <button type="button" className="btn btn-secondary" disabled={loading || busy} onClick={() => muat(sub, tahun, true)}>
             <i className="fas fa-rotate-right"></i> Muat ulang
           </button>
@@ -205,7 +205,7 @@ export default function KeuanganAlurPanel({ role = '' }) {
                 ['Laporan Semester', state.sem?.success === false ? state.sem.message : state.sem ? 'Tersedia' : 'Belum ada', 'lpj'],
                 ['Penarikan RKK', `${rkkRows.length} pengajuan`, 'rkk'],
                 ['Info Publik', state.info?.success === false ? state.info.message : state.info ? 'TerKonfigurasi' : 'Belum diatur', 'lpj'],
-                ['Mode Pajak Baru', state.pajak ? String(state.pajak.mode || state.pajak.status || 'Aktif') : '—', 'spp'],
+                ['Mode Pajak SPP', state.pajak ? String(state.pajak.raw || state.pajak.mode || state.pajak.status || (typeof state.pajak === 'string' ? state.pajak : 'Aktif')) : '—', 'spp'],
               ].map(([label, nilai, target]) => (
                 <button type="button" key={label} className="btn btn-ghost" style={{ justifyContent: 'space-between', textAlign: 'left', padding: 12 }} onClick={() => setSub(target)}>
                   <span><strong>{label}</strong><br /><span className="muted" style={{ fontSize: '0.82rem' }}>{nilai}</span></span>
@@ -223,7 +223,7 @@ export default function KeuanganAlurPanel({ role = '' }) {
             <h3>Pilih Kegiatan (DPA) — {tahun}</h3>
             <select value={state.dpaPilih || ''} onChange={(e) => e.target.value && pilihDpa(e.target.value)} style={{ minWidth: 280, maxWidth: '100%' }}>
               <option value="">-- Pilih kegiatan --</option>
-              {state.keg.map((k) => <option key={k.id} value={k.id}>{k.kode} — {k.nama} ({k.status || 'Draft'})</option>)}
+              {arr(state.keg).map((k) => <option key={k.id} value={k.id}>{k.kode} — {k.nama} ({k.status || 'Draft'})</option>)}
             </select>
             {!state.keg.length && <p className="muted">Belum ada kegiatan dengan DPA. Buat kegiatan di tab APBKam / RAB terlebih dahulu.</p>}
           </div>
@@ -305,7 +305,7 @@ export default function KeuanganAlurPanel({ role = '' }) {
             <h3>Pemeriksaan SPP &amp; Pertanggungjawaban</h3>
             <select value={state.sppPilih || ''} onChange={(e) => e.target.value && pilihSpp(e.target.value)} style={{ minWidth: 280, maxWidth: '100%' }}>
               <option value="">-- Pilih SPP --</option>
-              {state.spp.map((s) => <option key={s.ID || s.id} value={s.ID || s.id}>{s.NO_SPP || s.ID} — {s.URAIAN || ''} ({s.STATUS || ''})</option>)}
+              {arr(state.spp).map((s) => <option key={s.ID || s.id} value={s.ID || s.id}>{s.NO_SPP || s.ID} — {s.URAIAN || ''} ({s.STATUS || ''})</option>)}
             </select>
             {pemeriksaan.success && (
               <div style={{ marginTop: 12 }}>

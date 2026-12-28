@@ -1573,7 +1573,7 @@ export default function App() {
         <div className="latency-banner" aria-live="polite" aria-label="Informasi kinerja">
           <div className="latency-banner-content">
             <i className="fas fa-hourglass-half" style={{ color: 'var(--accent)', marginRight: 8 }}></i>
-            <span style={{ flex: 1 }}>Sedang memuat data dari server. Waktu respons dipengaruhi oleh latensi Google Apps Script (eksekusi per-request, I/O Sheets). Silakan tunggu hingga selesai atau <a href="javascript:" onClick={() => setLatencyBanner(false)}>batal</a>.</span>
+            <span style={{ flex: 1 }}>Sedang memuat data dari server. Waktu respons dipengaruhi oleh latensi Google Apps Script (eksekusi per-request, I/O Sheets). Silakan tunggu hingga selesai atau <a href="#contentArea" onClick={(e) => { e.preventDefault(); setLatencyBanner(false) }}>tutup info ini</a>.</span>
             <button type="button" className="btn btn-ghost btn-sm" style={{ marginLeft: 8 }} onClick={() => setLatencyBanner(false)}>&times;</button>
           </div>
         </div>

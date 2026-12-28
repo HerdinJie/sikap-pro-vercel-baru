@@ -38,6 +38,10 @@ async function waitSkeletonGone(page: any, maxMs = 60000) {
 async function expectNoRenderCrash(page: any) {
   const area = page.locator('#contentArea')
   await expect(area).toBeVisible()
+  const box = await area.boundingBox()
+  // Jaga regresi flex-row .app-shell: konten desktop 1440px tidak boleh menyempit
+  // menjadi strip sempit karena banner/flex-item lain ikut mengambil lebar.
+  expect(box?.width || 0).toBeGreaterThan(900)
   const txt = await area.innerText()
   expect(txt).not.toContain('Gagal Memuat Halaman')
   expect(txt).not.toContain('Cannot read properties')
@@ -124,6 +128,14 @@ test.describe('SIKAP-PRO UI', () => {
 
     // Dashboard adalah halaman awal aktif
     await expect(page.locator('.menu-item[data-page="dashboard"] > button.menu-link')).toHaveAttribute('aria-current', 'page')
+
+    // Banner latensi (tampil di sesi pertama) tidak boleh memeras kolom konten utama
+    if (await page.locator('.latency-banner').count()) {
+      await expect(page.locator('.latency-banner')).toHaveCSS('position', 'fixed')
+      await expectNoRenderCrash(page)
+      await page.locator('.latency-banner .btn-ghost').click()
+      await expect(page.locator('.latency-banner')).toHaveCount(0)
+    }
   })
 
   test('Navigasi semua menu utama: konten tampil, tombol ? bantuan berfungsi, tanpa page error', async ({ page }) => {

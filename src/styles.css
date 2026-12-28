@@ -2125,19 +2125,29 @@ select:focus:not(:focus-visible),
 textarea:focus:not(:focus-visible) {
   outline: none;
 }
-/* Latency banner — inform user about backend GAS response time */
+/* Latency banner — inform user about backend GAS response time.
+   Wajib position: fixed: banner dirender di dalam .app-shell (flex row); tanpa fixed
+   ia menjadi flex item dan memeras lebar .main-wrapper. */
 .latency-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 640px;
+  margin: 0;
   background: var(--bg-card);
   border-radius: var(--r-md);
   padding: var(--s-s) var(--s-md);
-  margin: var(--s-s) 0;
   display: flex;
   align-items: center;
   gap: var(--s-s);
   border: 1px solid var(--border);
+  box-shadow: var(--sh-lg);
   font-size: 0.82rem;
+  color: var(--text-primary);
   backdrop-filter: blur(2px);
-  z-index: 1000;
+  z-index: 950;
   /* Izinkan pointer melewati banner ke elemen di bawah */
   pointer-events: none;
 }

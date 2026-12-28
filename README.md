@@ -18,7 +18,7 @@ Panduan lengkap: lihat [`../PANDUAN_APLIKASI_BARU.md`](../PANDUAN_APLIKASI_BARU.
 | Name | Contoh |
 |---|---|
 | `API_BASE_URL` | `https://script.google.com/macros/s/AKfycb.../exec` |
-| `ALLOWED_ORIGIN` | `*` (atau domain Vercel setelah stabil) |
+| `ALLOWED_ORIGIN` | `https://sikap-pro-vercel-baru.vercel.app` (opsional; default same-origin, wildcard `*` diabaikan) |
 | `VITE_API_ENDPOINT` | `/api` |
 
 ### Lokal (`npm run dev`)

@@ -62,6 +62,25 @@ test.describe('API hardening & kontrak dasar', () => {
     expect(['AUTH_MISSING', 'AUTH_INVALID']).toContain(json.error?.code)
   })
 
+  test('Proxy /api tidak membuka CORS wildcard untuk situs lain', async ({ request }) => {
+    const same = await request.post('/api', {
+      headers: { Origin: 'http://localhost:4173' },
+      data: { action: 'public.appInfo' },
+      timeout: 60000,
+    })
+    expect(same.ok()).toBe(true)
+    expect(same.headers()['access-control-allow-origin']).toBe('http://localhost:4173')
+    expect(same.headers()['vary']).toContain('Origin')
+
+    const asing = await request.post('/api', {
+      headers: { Origin: 'https://situs-lain.example' },
+      data: { action: 'public.appInfo' },
+      timeout: 60000,
+    })
+    const acao = asing.headers()['access-control-allow-origin']
+    expect(acao === undefined || acao === '' || acao === 'null').toBe(true)
+  })
+
   test.describe('Dengan token sekdes', () => {
     test.skip(!HAS_CREDS, 'SIKAP_TEST_USER / SIKAP_TEST_PASS belum di-set')
 

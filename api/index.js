@@ -7,10 +7,27 @@
  *
  * Environment variables di Vercel:
  *   API_BASE_URL    = https://script.google.com/macros/s/..../exec   (wajib)
- *   ALLOWED_ORIGIN  = * atau https://nama-project.vercel.app          (opsional)
+ *   ALLOWED_ORIGIN  = daftar origin (dipisah koma), opsional; default same-origin.
+ *                     Wildcard '*' sengaja diabaikan agar /api tidak terbuka
+ *                     untuk pemanggilan lintas situs dari browser lain.
  */
 
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*'
+function resolveAllowedOrigin(req) {
+  const configured = String(process.env.ALLOWED_ORIGIN || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s && s !== '*')
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+  const proto = String(
+    req.headers['x-forwarded-proto'] ||
+    (host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https')
+  )
+  const selfOrigin = host ? `${proto}://${host}` : ''
+  const allowList = selfOrigin ? [...configured, selfOrigin] : configured
+  const origin = String(req.headers.origin || '')
+  if (origin && allowList.includes(origin)) return origin
+  return selfOrigin || allowList[0] || ''
+}
 
 function json(res, status, obj) {
   res.status(status)
@@ -19,7 +36,14 @@ function json(res, status, obj) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN)
+  const allowedOrigin = resolveAllowedOrigin(req)
+  const origin = String(req.headers.origin || '')
+  // Hanya balas ACAO bila Origin cocok dengan allowlist (atau request non-browser).
+  // Origin asing tidak diberi header sama sekali → browser memblokir responsnya.
+  if (allowedOrigin && (!origin || origin === allowedOrigin)) {
+    res.setHeader('Access-Control-Allow-Origin', allowedOrigin)
+  }
+  res.setHeader('Vary', 'Origin')
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
 

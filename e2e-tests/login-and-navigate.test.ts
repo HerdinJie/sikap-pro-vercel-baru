@@ -13,7 +13,13 @@ async function login(page: any) {
   await page.fill('#p', PASSWORD)
   await page.waitForSelector('.auth-btn:not([disabled])', { timeout: 15000 })
   await page.click('.auth-btn')
-  await page.waitForSelector('.menu-item', { timeout: 90000 })
+  await Promise.race([
+    page.waitForSelector('.menu-item', { timeout: 90000 }),
+    page.waitForSelector('.err', { state: 'attached', timeout: 90000 }).then(async () => {
+      const msg = (await page.locator('.err').first().textContent()) || ''
+      throw new Error('Login gagal (pesan UI): ' + msg.trim())
+    }),
+  ])
 }
 
 async function waitSkeletonGone(page: any, maxMs = 60000) {

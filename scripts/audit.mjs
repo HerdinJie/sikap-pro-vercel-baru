@@ -80,7 +80,13 @@ async function login() {
   await page.waitForSelector('.auth-btn:not([disabled])', { timeout: 15000 })
   await page.click('.auth-btn')
   try {
-    await page.waitForSelector('.menu-item', { timeout: 60000 })
+    await Promise.race([
+      page.waitForSelector('.menu-item', { timeout: 60000 }),
+      page.waitForSelector('.err', { state: 'attached', timeout: 60000 }).then(async () => {
+        const t = (await page.locator('.err').first().textContent()) || ''
+        throw new Error('Login ditolak aplikasi: ' + t.trim())
+      }),
+    ])
   } catch (_e) {
     const info = await page.evaluate(() => ({
       err: document.querySelector('.err')?.textContent || '',

@@ -19,6 +19,8 @@ const BASE = arg('base', 'http://localhost:5173')
 const VIEWPORT = arg('viewport', 'desktop')
 const MODE = arg('mode', 'quick')
 const MAX_MENUS = Math.max(1, Number(arg('menus', '999')) || 999)
+const EXPECT_MENUS = Number(arg('expect-menus', '28')) || 28
+const STRICT = process.argv.includes('--strict') || process.env.CI === 'true'
 const USER = process.env.SIKAP_TEST_USER || ''
 const PASS = process.env.SIKAP_TEST_PASS || ''
 
@@ -63,19 +65,32 @@ page.on('response', (r) => {
 })
 page.on('requestfailed', (r) => {
   const u = r.url()
-  if (/script\.google\.com|\/api\b/.test(u)) badResponses.push(`FAIL ${r.failure()?.errorText || ''} ${u.slice(0, 120)}`)
+  const errText = r.failure()?.errorText || ''
+  if (errText.includes('ERR_ABORTED')) return // request dibatalkan browser saat pindah halaman
+  if (/script\.google\.com|\/api\b/.test(u)) badResponses.push(`FAIL ${errText} ${u.slice(0, 120)}`)
 })
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-const results = []
 
 async function login() {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' })
   await page.waitForSelector('#u', { timeout: 30000 })
   await page.fill('#u', USER)
   await page.fill('#p', PASS)
+  await page.waitForSelector('.auth-btn:not([disabled])', { timeout: 15000 })
   await page.click('.auth-btn')
-  await page.waitForSelector('.menu-item', { timeout: 60000 })
+  try {
+    await page.waitForSelector('.menu-item', { timeout: 60000 })
+  } catch (_e) {
+    const info = await page.evaluate(() => ({
+      err: document.querySelector('.err')?.textContent || '',
+      url: location.href,
+      snippet: (document.body?.innerText || '').replace(/\s+/g, ' ').slice(0, 300),
+    })).catch(() => ({}))
+    await mkdir(resolve('audit'), { recursive: true }).catch(() => {})
+    await page.screenshot({ path: resolve(`audit/login-gagal-${VIEWPORT}.png`) }).catch(() => {})
+    throw new Error(`Login gagal / menu tidak muncul. Pesan UI: "${info.err || '-'}" | URL: ${info.url || '-'} | Cuplikan: "${info.snippet || '-'}"`)
+  }
   await sleep(300)
 }
 
@@ -83,7 +98,8 @@ async function cek(label) {
   const info = await page.evaluate(() => {
     const area = document.getElementById('contentArea') || document.body
     const docOver = document.documentElement.scrollWidth > window.innerWidth + 1
-    const areaOver = area.scrollWidth > area.clientWidth + 1
+    const areaScrollable = /(auto|scroll|hidden)/.test(getComputedStyle(area).overflowX)
+    const areaOver = !areaScrollable && area.scrollWidth > area.clientWidth + 1
     const txt = (area.innerText || '').replace(/\s+/g, ' ').trim()
     const err = (txt.match(/.{0,45}(terjadi kesalahan|gagal memuat|tidak punya akses|modul tidak dikenali|sesi tidak ada|error:|unexpected).{0,45}/gi) || []).slice(0, 2)
     const loading = document.querySelectorAll('.skeleton, .sedang-muat').length
@@ -258,15 +274,17 @@ try {
   const out = await jalankan()
   await mkdir(resolve('audit'), { recursive: true })
   await writeFile(resolve(`audit/last-${VIEWPORT}.json`), JSON.stringify(out, null, 2))
+  const helpMissing = out.help.filter((x) => !x.bagian).length
   console.log(JSON.stringify({
     viewport: VIEWPORT,
     menuCount: out.menuCount,
     menuIssues: out.menuIssues.length,
     subIssues: out.subIssues.length,
-    helpMissing: out.help.filter((x) => !x.bagian).length,
+    helpMissing,
     consoleErrors: out.consoleErrors.length,
     pageErrors: out.pageErrors.length,
     badResponses: out.badResponses.length,
+    consoleErrorSample: out.consoleErrors.slice(0, 5),
     a11y: {
       namelessButtons: out.a11y.namelessButtons.length,
       unlabeledInputs: out.a11y.unlabeledInputs.length,
@@ -275,8 +293,24 @@ try {
     slowestMenus: out.latensiMenu.filter((x) => x.ms !== null).sort((a, b) => b.ms - a.ms).slice(0, 5),
     slowRequests: out.slowRequests.slice(0, 5),
   }, null, 2))
+
+  if (STRICT) {
+    const gagal = []
+    if (out.menuCount !== EXPECT_MENUS) gagal.push(`Jumlah menu ${out.menuCount}, seharusnya ${EXPECT_MENUS}`)
+    if (out.pageErrors.length) gagal.push(`Page error (${out.pageErrors.length}): ${out.pageErrors.slice(0, 3).join(' | ')}`)
+    if (helpMissing) gagal.push(`Bantuan '?' bermasalah di ${helpMissing} menu`)
+    if (out.badResponses.length) gagal.push(`Response API gagal (${out.badResponses.length}): ${out.badResponses.slice(0, 3).join(' | ')}`)
+    if (gagal.length) {
+      console.error('AUDIT STRICT GAGAL:\n- ' + gagal.join('\n- '))
+      process.exitCode = 1
+    } else {
+      console.log('AUDIT STRICT LULUS: 28 menu, bantuan ?, 0 page error, 0 response API gagal.')
+    }
+  }
 } catch (e) {
   console.error('AUDIT GAGAL:', e.message)
+  await mkdir(resolve('audit'), { recursive: true }).catch(() => {})
+  await page.screenshot({ path: resolve(`audit/exception-${VIEWPORT}.png`), fullPage: true }).catch(() => {})
   process.exitCode = 1
 } finally {
   await browser.close()

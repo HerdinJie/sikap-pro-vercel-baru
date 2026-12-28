@@ -1,344 +1,199 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from 'playwright/test'
 
-const BASE_URL = 'http://localhost:4173'
-const USERNAME = 'sekdes'
-const PASSWORD = 'Sekdes**2026'
+// Kredensial SELALU dari environment variable / GitHub Secrets (jangan pernah ditulis di repo).
+const USERNAME = process.env.SIKAP_TEST_USER || ''
+const PASSWORD = process.env.SIKAP_TEST_PASS || ''
+const HAS_CREDS = Boolean(USERNAME && PASSWORD)
+const EXPECTED_MENU_COUNT = USERNAME.toLowerCase() === 'sekdes' ? 28 : null
 
-// Daftar 28 menu utama berdasarkan struktur modules.js
-// Urutan sesuai grup: Dashboard → Sub-tab → Inner tab
-const MAIN_MENUS = [
-  // Group: Dashboard & Ringkasan
-  { name: 'Dashboard', selector: 'text=Dashboard' },
-  { name: 'Laporan', selector: 'text=Laporan' },
-
-  // Group: Kependudukan & Penduduk
-  { name: 'Kependudukan', selector: 'text=Kependudukan' },
-  { name: 'Pendidikan', selector: 'text=Pendidikan' },
-
-  // Group: Ekonomi & Usaha
-  { name: 'Ekonomi', selector: 'text=Ekonomi' },
-  { name: 'Katalog Produk', selector: 'text=Katalog Produk' },
-  { name: 'Bank Sampah', selector: 'text=Bank Sampah' },
-
-  // Group: Aset & BUMDes
-  { name: 'Aset Warga', selector: 'text=Aset Warga' },
-  { name: 'Aset Desa', selector: 'text=Aset Desa' },
-  { name: 'BUMDes', selector: 'text=BUMDes' },
-
-  // Group: Agenda & Perijinan
-  { name: 'Agenda', selector: 'text=Agenda' },
-  { name: 'Perdes', selector: 'text=Perdes' },
-  { name: 'PBB', selector: 'text=PBB' },
-
-  // Group: Administrasi & Surat
-  { name: 'Administrasi', selector: 'text=Administrasi' },
-  { name: 'Layanan Surat', selector: 'text=Layanan Surat' },
-  { name: 'PPID Desa', selector: 'text=PPID Desa' },
-
-  // Group: Program & Inisiatif
-  { name: 'Program & Dampak', selector: 'text=Program & Dampak' },
-  { name: 'Sejarah', selector: 'text=Sejarah' },
-  { name: 'Lumbung Pangan', selector: 'text=Lumbung Pangan' },
-
-  // Group: Potensi & Kebudayaan
-  { name: 'Potensi & Kebudayaan', selector: 'text=Potensi & Kebudayaan' },
-
-  // Group: Pusat Publik & Kios
-  { name: 'Pusat Publik', selector: 'text=Pusat Publik' },
-  { name: 'Kios K', selector: 'text=Kios K' },
-
-  // Group: Dashboard khusus
-  { name: 'Dashboard TV', selector: 'text=Dashboard TV' },
-]
-
-/**
- * Helper: login ke aplikasi
- */
 async function login(page: any) {
-  await page.goto(BASE_URL)
-  await page.fill('input[name="username"]', USERNAME)
-  await page.fill('input[name="password"]', PASSWORD)
-  await page.click('button.auth-btn')
-  await page.waitForSelector('.menu-item', { timeout: 120000 })
-  await expect(page).toHaveURL(/.*\/dashboard/)
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('#u', { timeout: 30000 })
+  await page.fill('#u', USERNAME)
+  await page.fill('#p', PASSWORD)
+  await page.waitForSelector('.auth-btn:not([disabled])', { timeout: 15000 })
+  await page.click('.auth-btn')
+  await page.waitForSelector('.menu-item', { timeout: 90000 })
 }
 
-/**
- * Helper: tunggu halaman stabil setelah navigasi
- */
-async function waitStable(page: any) {
-  await page.waitForLoadState('domcontentloaded')
-  // Tolerir latency 6-8 detik dengan menunggu elemen utama muncul atau timeout
-  await page.waitForTimeout(3000) // buffer setelah load state
-}
-
-/**
- * Capture screenshot pada kegagalan test
- */
-test.afterEach(async ({ page }, testInfo) => {
-  if (testInfo.status !== 'passed') {
-    await page.screenshot({ path: `test-results/${testInfo.title}.png`, fullPage: true })
-  }
-})
-
-test('Login and navigate to all 28 menus', async ({ page }) => {
-  await login(page)
-
-  let passed = 0
-  let failed: Array<{ menu: string; error: string }> = []
-
-  // Navigasi ke setiap menu dan verifikasi elemen muncul
-  for (const menu of MAIN_MENUS) {
-    try {
-      await page.click(menu.selector)
-      await waitStable(page)
-
-      // Verifikasi bahwa teks menu masih terlihat (menyebabkan kita benar-benar pergi ke menu tersebut)
-      await expect(page.locator(menu.selector)).toBeVisible({ timeout: 15000 })
-
-      passed++
-    } catch (error) {
-      const errMsg = error.message || String(error)
-      failed.push({ menu: menu.name, error: errMsg })
-      console.error(`Gagal navigasi ke ${menu.name}:`, errMsg)
-      // Lanjutkan ke menu selain, jangan berhenti test secara total
+async function waitSkeletonGone(page: any, maxMs = 60000) {
+  const start = Date.now()
+  while (Date.now() - start < maxMs) {
+    const n = await page.locator('#contentArea .skeleton, #contentArea .sedang-muat').count()
+    if (n === 0) {
+      await page.waitForTimeout(400)
+      const again = await page.locator('#contentArea .skeleton, #contentArea .sedang-muat').count()
+      if (again === 0) return
     }
+    await page.waitForTimeout(500)
   }
+}
 
-  // Catat result
-  test.info().passed = failed.length === 0
-  test.pass(`${passed}/${MAIN_MENUS.length} menu berhasil dinavigasi`)
+async function expectNoRenderCrash(page: any) {
+  const area = page.locator('#contentArea')
+  await expect(area).toBeVisible()
+  const txt = await area.innerText()
+  expect(txt).not.toContain('Gagal Memuat Halaman')
+  expect(txt).not.toContain('Cannot read properties')
+  expect(txt).not.toContain('Modul tidak dikenali')
+}
 
-  if (failed.length > 0) {
-    test.info().annotations = [
-      {
-        type: 'failed-menus',
-        description: `Menu yang gagal dinavigasi: ${failed.map(f => `${f.menu}: ${f.error.substring(0, 100)}`).join('; ')}`,
-      },
-    ]
-  }
+// ---------------------------------------------------------------------------
+// Tes API tanpa login UI (selalu dijalankan di CI)
+// ---------------------------------------------------------------------------
+test.describe('API hardening & kontrak dasar', () => {
+  test('Request tanpa token ke fungsi _wajib_ ditolak', async ({ request }) => {
+    const res = await request.post('/api', {
+      data: { action: 'module.read', module: 'dashboardAnalytics', filter: {} },
+      timeout: 60000,
+    })
+    const json = await res.json()
+    expect(json.ok).toBe(false)
+    expect(['AUTH_MISSING', 'AUTH_INVALID']).toContain(json.error?.code)
+  })
+
+  test.describe('Dengan token sekdes', () => {
+    test.skip(!HAS_CREDS, 'SIKAP_TEST_USER / SIKAP_TEST_PASS belum di-set')
+
+    test('Modul baca yang memakai fungsi _wajib_ tetap bisa dibaca setelah login', async ({ request }) => {
+      const loginRes = await request.post('/api', {
+        data: { action: 'auth.login', username: USERNAME, password: PASSWORD },
+        timeout: 60000,
+      })
+      const loginJson = await loginRes.json()
+      expect(loginJson.ok).toBe(true)
+      const token = loginJson.data?.token
+      expect(token).toBeTruthy()
+
+      const modules = ['dashboardAnalytics', 'inactiveCount', 'lapIndeks', 'sdgsGoal1', 'dpaLog', 'bkuStatus']
+      const b = await (await request.post('/api', {
+        data: {
+          action: 'batch.read',
+          token,
+          items: modules.map((module) => ({ module, filter: { tahun: 2026 } })),
+        },
+        timeout: 120000,
+      })).json()
+      expect(b.ok).toBe(true)
+      for (const item of b.data.items) {
+        expect(item.ok, `Modul ${item.module} gagal: ${item.error || ''}`).toBe(true)
+        expect(JSON.stringify(item)).not.toMatch(/sesi tidak valid/i)
+      }
+    })
+
+    test('Penulisan yang butuh peran KADES tetap FORBIDDEN untuk SEKDES', async ({ request }) => {
+      const loginJson = await (await request.post('/api', {
+        data: { action: 'auth.login', username: USERNAME, password: PASSWORD },
+        timeout: 60000,
+      })).json()
+      const token = loginJson.data?.token
+      expect(token).toBeTruthy()
+
+      const w = await (await request.post('/api', {
+        data: { action: 'module.write', module: 'setujuiDPA', token, payload: { id: '', catatan: 'uji e2e' } },
+        timeout: 60000,
+      })).json()
+      expect(w.ok).toBe(false)
+      expect(JSON.stringify(w.error || w)).toMatch(/FORBIDDEN|akses|ditolak|peran|role|403/i)
+    })
+  })
 })
 
-test('Error boundary test - halaman tidak ditemukan', async ({ page }) => {
-  await page.goto(BASE_URL + '/#/tidak-ada')
-  await page.waitForLoadState('domcontentloaded')
-  // Error boundary seharusnya menampilkan pesan error yang jelas
-  await expect(page.locator('.card')).toBeVisible({ timeout: 10000 })
-  await expect(page.locator('text=Gagal Memuat Halaman')).toBeVisible({ timeout: 10000 })
-})
+// ---------------------------------------------------------------------------
+// Tes UI Playwright (butuh kredensial; dilewati otomatis bila secrets kosong)
+// ---------------------------------------------------------------------------
+test.describe('SIKAP-PRO UI', () => {
+  test.skip(!HAS_CREDS, 'SIKAP_TEST_USER / SIKAP_TEST_PASS belum di-set')
 
-// Test khusus untuk modul-kritik: Katalog Produk
-test('Katalog Produk: Lihat daftar produk', async ({ page }) => {
-  await login(page)
-  await page.click('text=Ekonomi')
-  await waitStable(page)
-  await page.click('text=Katalog Produk')
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  // Minimum 1 baris data (bisa kosong jika belum ada data, tapi element harus muncul)
-  await expect(rowCount).not.toBe(0) // hanyalah verifikasi elemen ter-load
-})
+  test('Login menampilkan menu sesuai peran dan tanpa grup "Lainnya"', async ({ page }) => {
+    await login(page)
+    const labels = await page.locator('.sidebar-section-label').allInnerTexts()
+    expect(labels.map((s) => s.trim())).not.toContain('Lainnya')
 
-test('Katalog Produk: Tambah produk baru', async ({ page }) => {
-  await login(page)
-  await page.click('text=Ekonomi')
-  await waitStable(page)
-  await page.click('text=Katalog Produk')
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
+    if (EXPECTED_MENU_COUNT !== null) {
+      await expect(page.locator('.menu-item')).toHaveCount(EXPECTED_MENU_COUNT)
+    }
+    const count = await page.locator('.menu-item').count()
+    expect(count).toBeGreaterThanOrEqual(20)
 
-  await page.click('text=Tambah Produk')
-  await page.waitForSelector('.modal-dialog', { timeout: 10000 })
-  await page.fill('input[name="nama_produk"]', 'Produk Uji E2E')
-  await page.fill('input[name="harga_produk"]', '5000')
-  await page.click('button.modal-dialog button[type="submit"]')
-  await page.waitForTimeout(2000) // tunggu proses simpan (latensi GAS)
+    // Dashboard adalah halaman awal aktif
+    await expect(page.locator('.menu-item[data-page="dashboard"] > button.menu-link')).toHaveAttribute('aria-current', 'page')
+  })
 
-  // Verifikasi produk muncul di tabel
-  await expect(
-    page.locator('.data-table tbody tr').filter({ hasText: 'Produk Uji E2E' })
-  ).toBeVisible({ timeout: 15000 })
-})
+  test('Navigasi semua menu utama: konten tampil, tombol ? bantuan berfungsi, tanpa page error', async ({ page }) => {
+    test.setTimeout(900000)
+    const errorsByMenu: Array<{ menu: string; message: string }> = []
+    let currentMenu = 'awal'
+    page.on('pageerror', (e: any) => {
+      errorsByMenu.push({ menu: currentMenu, message: String(e?.message || e) })
+    })
 
-test('Posyandu: Lihat daftar posyandu', async ({ page }) => {
-  await login(page)
-  await page.click('text=Posyandu')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  // Verifikasi elemen tabel muncul (data bisa 0 jika belum diisi di sheet, tapi component harus kerja)
-  await expect(rowCount).not.toBe(0) // hanya tes elemen ter-load
-})
+    await login(page)
+    const keys: string[] = await page.$$eval('li.menu-item', (els) =>
+      els.map((e) => e.getAttribute('data-page')).filter(Boolean) as string[],
+    )
+    if (EXPECTED_MENU_COUNT !== null) expect(keys.length).toBe(EXPECTED_MENU_COUNT)
 
-test('Deteksi Hama: Tampilkan form unggah', async ({ page }) => {
-  await login(page)
-  await page.click('text=Deteksi Hama')
-  await waitStable(page)
-  await page.waitForSelector('input[type="file"]', { timeout: 15000 })
-  await expect(page.locator('input[type="file"]')).toBeVisible()
-})
+    for (const key of keys) {
+      currentMenu = key
+      const btn = page.locator(`.menu-item[data-page="${key}"] > button.menu-link`)
+      await btn.click({ timeout: 20000 })
+      await expect(btn).toHaveAttribute('aria-current', 'page', { timeout: 15000 })
+      await waitSkeletonGone(page, key === 'sdgs' || key === 'indeksdesa' ? 90000 : 60000)
+      await expectNoRenderCrash(page)
 
-test('Perjalanan Dinas: Lihat daftar permintaan', async ({ page }) => {
-  await login(page)
-  await page.click('text=Pembangunan')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
+      // Tombol bantuan "?" di topbar harus membuka panduan kontekstual dan menutup kembali
+      await page.locator('#helpBtn').click()
+      const dialog = page.locator('.modal-dialog').first()
+      await expect(dialog).toBeVisible({ timeout: 10000 })
+      await expect(dialog.locator('.help-bagian').first()).toBeVisible({ timeout: 10000 })
+      if (await dialog.locator('.modal-close').count()) {
+        await dialog.locator('.modal-close').first().click()
+      } else {
+        await page.keyboard.press('Escape')
+      }
+      await expect(dialog).toBeHidden({ timeout: 10000 })
+    }
 
-test('Program: Lihat daftar program', async ({ page }) => {
-  await login(page)
-  await page.click('text=Program & Dampak')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
+    expect(errorsByMenu).toEqual([])
+  })
 
-test('Agenda: Lihat daftar agenda kegiatan', async ({ page }) => {
-  await login(page)
-  await page.click('text=Agenda')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
+  test('Keuangan > Pertanggungjawaban > Alur & Verifikasi: 6 sub-tab bebas error', async ({ page }) => {
+    test.setTimeout(360000)
+    const pageErrors: string[] = []
+    page.on('pageerror', (e: any) => pageErrors.push(String(e?.message || e)))
 
-test('Administrasi: Lihat daftar administrasi umum', async ({ page }) => {
-  await login(page)
-  await page.click('text=Administrasi')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
+    await login(page)
+    await page.locator('.menu-item[data-page="keuangan"] > button.menu-link').click()
+    await page.locator('.tab-grup-item', { hasText: 'Pertanggungjawaban' }).first().click({ timeout: 30000 })
+    await page.locator('.sub-tab', { hasText: 'Alur & Verifikasi' }).first().click({ timeout: 30000 })
+    await page.locator('text=Ringkasan Alur & Kewajiban').first().waitFor({ timeout: 90000 })
 
-test('Layanan Surat: Lihat daftar surat', async ({ page }) => {
-  await login(page)
-  await page.click('text=Layanan Surat')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
+    const panelCard = page.locator('.card', { has: page.locator('input[type="number"]') }).first()
+    const subTabs = ['Ringkasan', 'DPA & Pagu', 'Alur SPP & PJ', 'BKU & Pembantu', 'LPJ / Semester', 'Penarikan RKK']
+    for (const label of subTabs) {
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const btn = panelCard.locator('button.btn', { hasText: new RegExp('^\\s*' + escaped + '\\s*$') }).first()
+      await btn.click({ timeout: 30000 })
+      await expect(btn).toHaveClass(/btn-primary/, { timeout: 15000 })
+      await waitSkeletonGone(page, 60000)
+      await expectNoRenderCrash(page)
+    }
 
-test('Peta Terpadu: Lihat peta warga', async ({ page }) => {
-  await login(page)
-  await page.click('text=Peta Terpadu')
-  await waitStable(page)
-  // Peta mungkin memerlukan waktu lebih lama untuk leaflet load
-  await page.waitForSelector('.leaflet-container', { timeout: 30000 })
-  await expect(page.locator('.leaflet-container')).toBeVisible()
-})
+    expect(pageErrors).toEqual([])
+  })
 
-test('Bansos: Lihat daftar penerima bantuan', async ({ page }) => {
-  await login(page)
-  await page.click('text=Bank Sampah')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
+  test('Keluar dari dropdown akun menghapus token sesi dan kembali ke halaman login', async ({ page }) => {
+    test.setTimeout(120000)
+    await login(page)
+    const tokenBefore = await page.evaluate(() => localStorage.getItem('sikap_token'))
+    expect(tokenBefore).toBeTruthy()
 
-test('Aset Desa: Lihat daftar aset milik desa', async ({ page }) => {
-  await login(page)
-  await page.click('text=Aset Desa')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
+    await page.locator('.topbar-user').click()
+    await page.locator('button.user-dropdown-item.danger').click()
 
-test('Pusat Publik: Lihat fitur pusat publik', async ({ page }) => {
-  await login(page)
-  await page.click('text=Pusat Publik')
-  await waitStable(page)
-  // Cek elemen w Pusat Publik
-  await expect(page.locator('text=Pusat Publik')).toBeVisible({ timeout: 15000 })
-})
-
-test('Kios K: Lihat fitur kios', async ({ page }) => {
-  await login(page)
-  await page.click('text=Kios K')
-  await waitStable(page)
-  await expect(page.locator('text=Kios K')).toBeVisible({ timeout: 15000 })
-})
-
-test('Dashboard TV: Lihat fitur dashboard TV', async ({ page }) => {
-  await login(page)
-  await page.click('text=Dashboard TV')
-  await waitStable(page)
-  await expect(page.locator('text=Dashboard TV')).toBeVisible({ timeout: 15000 })
-})
-
-test('Sejarah: Lihat daftar sejarah desa', async ({ page }) => {
-  await login(page)
-  await page.click('text=Sejarah')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
-
-test('Potensi & Kebudayaan: Lihat potensi dan kebudayaan', async ({ page }) => {
-  await login(page)
-  await page.click('text=Potensi & Kebudayaan')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
-
-test('Kelembagaan: Lihat data kelembagaan', async ({ page }) => {
-  await login(page)
-  await page.click('text=Kelembagaan')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
-
-test('Perdes: Lihat data Perdes', async ({ page }) => {
-  await login(page)
-  await page.click('text=Perdes')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
-
-test('PBB: Lihat data PBB', async ({ page }) => {
-  await login(page)
-  await page.click('text=PBB')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
-
-test('PPID Desa: Lihat daftar PPID', async ({ page }) => {
-  await login(page)
-  await page.click('text=PPID Desa')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
-
-test('Lumbung Pangan: Lihat data lumbung pangan', async ({ page }) => {
-  await login(page)
-  await page.click('text=Lumbung Pangan')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
-})
-
-test('Bank Sampah: Lihat data bank sampah', async ({ page }) => {
-  await login(page)
-  await page.click('text=Bank Sampah')
-  await waitStable(page)
-  await page.waitForSelector('.data-table tbody tr', { timeout: 30000 })
-  const rowCount = await page.locator('.data-table tbody tr').count()
-  await expect(rowCount).not.toBe(0)
+    await page.waitForSelector('#u', { timeout: 60000 })
+    const tokenAfter = await page.evaluate(() => localStorage.getItem('sikap_token'))
+    expect(tokenAfter).toBeFalsy()
+  })
 })

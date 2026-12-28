@@ -10,6 +10,7 @@ on:
 jobs:
   build-audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       SIKAP_TEST_USER: ${{ secrets.SIKAP_TEST_USER }}
       SIKAP_TEST_PASS: ${{ secrets.SIKAP_TEST_PASS }}
@@ -31,7 +32,7 @@ jobs:
         if: env.SIKAP_TEST_USER != '' && env.SIKAP_TEST_PASS != ''
         run: npx playwright install --with-deps chromium
 
-      - name: Jalankan preview lokal
+      - name: Jalankan preview lokal (dengan proxy /api → GAS)
         if: env.SIKAP_TEST_USER != '' && env.SIKAP_TEST_PASS != ''
         run: |
           npm run preview -- --port 4173 --strictPort &
@@ -42,16 +43,17 @@ jobs:
 
       - name: Audit desktop (28 menu, ? bantuan, aksesibilitas)
         if: env.SIKAP_TEST_USER != '' && env.SIKAP_TEST_PASS != ''
-        run: npm run audit -- --base=http://localhost:4173 --viewport=desktop --mode=quick
+        run: npm run audit -- --base=http://localhost:4173 --viewport=desktop --mode=quick --strict
 
       - name: Audit mobile 360px
         if: env.SIKAP_TEST_USER != '' && env.SIKAP_TEST_PASS != ''
-        run: npm run audit -- --base=http://localhost:4173 --viewport=small --mode=quick
+        run: npm run audit -- --base=http://localhost:4173 --viewport=small --mode=quick --strict
 
-      - name: Unggah laporan audit
-        if: always() && env.SIKAP_TEST_USER != '' && env.SIKAP_TEST_PASS != ''
+      - name: Unggah laporan audit & screenshot kegagalan
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: laporan-audit
-          path: audit/last-*.json
+          path: audit/**
           if-no-files-found: ignore
+          retention-days: 7

@@ -14,6 +14,10 @@ jobs:
     env:
       SIKAP_TEST_USER: ${{ secrets.SIKAP_TEST_USER }}
       SIKAP_TEST_PASS: ${{ secrets.SIKAP_TEST_PASS }}
+      SIKAP_TEST_USER_KADES: ${{ secrets.SIKAP_TEST_USER_KADES }}
+      SIKAP_TEST_PASS_KADES: ${{ secrets.SIKAP_TEST_PASS_KADES }}
+      SIKAP_TEST_USER_BENDAHARA: ${{ secrets.SIKAP_TEST_USER_BENDAHARA }}
+      SIKAP_TEST_PASS_BENDAHARA: ${{ secrets.SIKAP_TEST_PASS_BENDAHARA }}
 
     steps:
       - name: Checkout repository

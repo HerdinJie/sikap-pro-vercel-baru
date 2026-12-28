@@ -6,11 +6,30 @@ const PASSWORD = process.env.SIKAP_TEST_PASS || ''
 const HAS_CREDS = Boolean(USERNAME && PASSWORD)
 const EXPECTED_MENU_COUNT = USERNAME.toLowerCase() === 'sekdes' ? 28 : null
 
-async function login(page: any) {
+const KADES_USER = process.env.SIKAP_TEST_USER_KADES || ''
+const KADES_PASS = process.env.SIKAP_TEST_PASS_KADES || ''
+const BENDAHARA_USER = process.env.SIKAP_TEST_USER_BENDAHARA || ''
+const BENDAHARA_PASS = process.env.SIKAP_TEST_PASS_BENDAHARA || ''
+const HAS_KADES = Boolean(KADES_USER && KADES_PASS)
+const HAS_BENDAHARA = Boolean(BENDAHARA_USER && BENDAHARA_PASS)
+
+async function apiLogin(request: any, username: string, password: string) {
+  const res = await request.post('/api', {
+    data: { action: 'auth.login', username, password },
+    timeout: 60000,
+  })
+  const json = await res.json()
+  expect(json.ok, 'Login gagal: ' + JSON.stringify(json.error || json)).toBe(true)
+  const token = json.data?.token
+  expect(token).toBeTruthy()
+  return token
+}
+
+async function login(page: any, username = USERNAME, password = PASSWORD) {
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await page.waitForSelector('#u', { timeout: 30000 })
-  await page.fill('#u', USERNAME)
-  await page.fill('#p', PASSWORD)
+  await page.fill('#u', username)
+  await page.fill('#p', password)
   await page.waitForSelector('.auth-btn:not([disabled])', { timeout: 15000 })
   await page.click('.auth-btn')
   await Promise.race([
@@ -232,5 +251,88 @@ test.describe('SIKAP-PRO UI', () => {
     await page.waitForSelector('#u', { timeout: 60000 })
     const tokenAfter = await page.evaluate(() => localStorage.getItem('sikap_token'))
     expect(tokenAfter).toBeFalsy()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Matriks peran KADES & BENDAHARA (non-destruktif; butuh 4 secrets tambahan)
+// Hanya menguji aksi tulis yang memang DITOLAK oleh role → tidak ada data berubah.
+// ---------------------------------------------------------------------------
+test.describe('Matriks peran KADES & BENDAHARA', () => {
+  async function ujiPeran(request: any, page: any, opts: {
+    username: string
+    password: string
+    expectedMenus: number
+    forbiddenWrites: string[]
+  }) {
+    // 1) API: token sah, baca modul dasar OK, aksi lintas peran ditolak FORBIDDEN
+    const token = await apiLogin(request, opts.username, opts.password)
+    const read = await (await request.post('/api', {
+      data: { action: 'module.read', module: 'dashboardAnalytics', filter: {}, token },
+      timeout: 60000,
+    })).json()
+    expect(read.ok, `Baca dashboardAnalytics gagal untuk ${opts.username}`).toBe(true)
+
+    for (const module of opts.forbiddenWrites) {
+      const w = await (await request.post('/api', {
+        data: { action: 'module.write', module, token, payload: { id: '', catatan: 'uji e2e' } },
+        timeout: 60000,
+      })).json()
+      expect(w.ok, `${opts.username} seharusnya tidak bisa ${module}`).toBe(false)
+      expect(JSON.stringify(w.error || w), `${opts.username} / ${module}`).toMatch(/FORBIDDEN/i)
+    }
+
+    // 2) UI: jumlah menu sesuai peran, tanpa grup "Lainnya", bantuan ?, tanpa page error
+    const pageErrors: string[] = []
+    page.on('pageerror', (e: any) => pageErrors.push(String(e?.message || e)))
+    await login(page, opts.username, opts.password)
+
+    const labels = await page.locator('.sidebar-section-label').allInnerTexts()
+    expect(labels.map((s: string) => s.trim())).not.toContain('Lainnya')
+    await expect(page.locator('.menu-item')).toHaveCount(opts.expectedMenus)
+
+    if (await page.locator('.latency-banner').count()) {
+      await expect(page.locator('.latency-banner')).toHaveCSS('position', 'fixed')
+      await page.locator('.latency-banner .btn-ghost').click()
+    }
+
+    const keys: string[] = await page.$$eval('li.menu-item', (els: any[]) =>
+      els.map((e) => e.getAttribute('data-page')).filter(Boolean) as string[],
+    )
+    for (const key of keys.slice(0, 3)) {
+      const btn = page.locator(`.menu-item[data-page="${key}"] > button.menu-link`)
+      await btn.click({ timeout: 20000 })
+      await expect(btn).toHaveAttribute('aria-current', 'page', { timeout: 15000 })
+      await waitSkeletonGone(page, 60000)
+      await expectNoRenderCrash(page)
+    }
+
+    await page.locator('#helpBtn').click()
+    const dialog = page.locator('.modal-dialog').first()
+    await expect(dialog).toBeVisible({ timeout: 10000 })
+    await expect(dialog.locator('.help-bagian').first()).toBeVisible({ timeout: 10000 })
+    expect(pageErrors).toEqual([])
+  }
+
+  test('Peran KADES: 25 menu, baca OK, aksi OPERATOR/BENDAHARA FORBIDDEN', async ({ request, page }) => {
+    test.skip(!HAS_KADES, 'SIKAP_TEST_USER_KADES / PASS belum di-set')
+    test.setTimeout(360000)
+    await ujiPeran(request, page, {
+      username: KADES_USER,
+      password: KADES_PASS,
+      expectedMenus: 25,
+      forbiddenWrites: ['ajukanSPP', 'verifikasiSPP', 'cairkanSPP'],
+    })
+  })
+
+  test('Peran BENDAHARA: 3 menu, baca OK, aksi KADES/OPERATOR FORBIDDEN', async ({ request, page }) => {
+    test.skip(!HAS_BENDAHARA, 'SIKAP_TEST_USER_BENDAHARA / PASS belum di-set')
+    test.setTimeout(360000)
+    await ujiPeran(request, page, {
+      username: BENDAHARA_USER,
+      password: BENDAHARA_PASS,
+      expectedMenus: 3,
+      forbiddenWrites: ['ajukanSPP', 'verifikasiSPP', 'setujuiSPP', 'setujuiDPA'],
+    })
   })
 })

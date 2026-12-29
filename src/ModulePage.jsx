@@ -477,9 +477,16 @@ function bukaPdfHasil(r) {
 // ------------------------------------------------------------
 // Komponen utama
 // ------------------------------------------------------------
+// Tab yang pada backend dibatasi untuk peran tertentu (READ_MAP roles / aksi SEKDES),
+// disembunyikan dari KAUR_KEU agar tidak menampilkan tombol yang pasti FORBIDDEN.
+const KAUR_KEU_TAB_DENY = new Set(['benchmark-input', 'cetak-ringkas', 'deteksi-hama'])
+
 export default function ModulePage({ moduleKey, onNavigate, onTabChange, initialTab, detailNik, onDetailNikDone, initialSearch, onInitialSearchDone, onBukaProfil360, userRole = '' }) {
   const def = MODULES[moduleKey] || { tabs: [] }
-  const tabs = def.tabs || []
+  const tabs = useMemo(() => {
+    const daftar = def.tabs || []
+    return userRole === 'KAUR_KEU' ? daftar.filter((t) => !KAUR_KEU_TAB_DENY.has(t.id)) : daftar
+  }, [def, userRole])
   const [activeTab, setActiveTab] = useState(tabs[0]?.id || '')
   const [filter, setFilter] = useState(() => defaultFilter(tabs[0]))
   const [searchText, setSearchText] = useState('')

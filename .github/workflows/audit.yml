@@ -25,6 +25,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Uji matriks peran (KAUR_KEU & regresi 9 peran lama)
+        run: npm run test:roles
+
       - name: Build produksi
         run: npm run build
 

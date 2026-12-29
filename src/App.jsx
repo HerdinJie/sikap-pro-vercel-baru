@@ -63,6 +63,12 @@ const AKSI_CEPAT_ROLE = {
     ['SPP & SPJ', 'keuangan', 'spp', 'fas fa-file-signature'],
     ['Laporan Keuangan', 'keuangan', 'laporan', 'fas fa-chart-line'],
   ],
+  KAUR_KEU: [
+    ['Catat Kas', 'keuangan', 'bku', 'fas fa-coins'],
+    ['Buka RAB', 'keuangan', 'rab', 'fas fa-clipboard-list'],
+    ['SPP & SPJ', 'keuangan', 'spp', 'fas fa-file-signature'],
+    ['Laporan Keuangan', 'keuangan', 'laporan', 'fas fa-chart-line'],
+  ],
   OPERATOR: [
     ['Buat Surat', 'surat', 'buat-surat', 'fas fa-file-pen'],
     ['Arsip Surat', 'surat', 'arsip-surat', 'fas fa-folder-open'],

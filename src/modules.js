@@ -10,28 +10,28 @@ import { PANDUAN_SECTIONS } from './panduan.js'
 
 
 export const MENU_CONFIG = [
-  { group: 'Utama', key: 'dashboard', label: 'Dashboard', icon: 'fas fa-chart-pie', roles: ['SEKDES','ADMIN','BENDAHARA','OPERATOR','USER','WARGA','KADES','BUMDES_ADMIN','BUMDES_PENGAWAS'] },
+  { group: 'Utama', key: 'dashboard', label: 'Dashboard', icon: 'fas fa-chart-pie', roles: ['SEKDES','ADMIN','BENDAHARA','OPERATOR','USER','WARGA','KADES','KAUR_KEU','BUMDES_ADMIN','BUMDES_PENGAWAS'] },
 
   { group: 'Layanan & Administrasi', key: 'surat', label: 'Layanan Surat', icon: 'fas fa-file-pen', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
-  { group: 'Layanan & Administrasi', key: 'administrasi', label: 'Administrasi', icon: 'fas fa-folder-tree', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
-  { group: 'Layanan & Administrasi', key: 'agenda', label: 'Agenda', icon: 'fas fa-calendar-days', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
-  { group: 'Layanan & Administrasi', key: 'perjadin', label: 'Perjalanan Dinas', icon: 'fas fa-route', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KASI'] },
+  { group: 'Layanan & Administrasi', key: 'administrasi', label: 'Administrasi', icon: 'fas fa-folder-tree', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KEU'] },
+  { group: 'Layanan & Administrasi', key: 'agenda', label: 'Agenda', icon: 'fas fa-calendar-days', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KEU'] },
+  { group: 'Layanan & Administrasi', key: 'perjadin', label: 'Perjalanan Dinas', icon: 'fas fa-route', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KEU','KAUR_KASI'] },
   { group: 'Layanan & Administrasi', key: 'pengaduan', label: 'Pengaduan', icon: 'fas fa-comment-dots', roles: ['SEKDES','ADMIN','OPERATOR','USER','WARGA','KADES'] },
 
-  { group: 'Keuangan & Laporan', key: 'keuangan', label: 'Keuangan', icon: 'fas fa-coins', roles: ['SEKDES','ADMIN','BENDAHARA','KADES','KAUR_KASI'] },
-  { group: 'Keuangan & Laporan', key: 'laporan', label: 'Laporan', icon: 'fas fa-chart-simple', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KASI'] },
+  { group: 'Keuangan & Laporan', key: 'keuangan', label: 'Keuangan', icon: 'fas fa-coins', roles: ['SEKDES','ADMIN','BENDAHARA','KADES','KAUR_KEU','KAUR_KASI'] },
+  { group: 'Keuangan & Laporan', key: 'laporan', label: 'Laporan', icon: 'fas fa-chart-simple', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KEU','KAUR_KASI'] },
   { group: 'Keuangan & Laporan', key: 'gis', label: 'Peta Terpadu', icon: 'fas fa-map-location-dot', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
 
   { group: 'Data Kependudukan', key: 'penduduk', label: 'Kependudukan', icon: 'fas fa-users', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
   { group: 'Data Kependudukan', key: 'bansos', label: 'Bantuan Sosial', icon: 'fas fa-hand-holding-heart', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
   { group: 'Data Kependudukan', key: 'posyandu', label: 'Posyandu', icon: 'fas fa-heart-pulse', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
 
-  { group: 'Ekonomi & Aset', key: 'ekonomi', label: 'Ekonomi', icon: 'fas fa-shopping-basket', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Ekonomi & Aset', key: 'ekonomi', label: 'Ekonomi', icon: 'fas fa-shopping-basket', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KEU'] },
   { group: 'Ekonomi & Aset', key: 'aset', label: 'Aset Warga', icon: 'fas fa-building', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
-  { group: 'Ekonomi & Aset', key: 'aset_desa', label: 'Aset Desa', icon: 'fas fa-landmark', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
-  { group: 'Ekonomi & Aset', key: 'pembangunan', label: 'Pembangunan', icon: 'fas fa-hard-hat', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
+  { group: 'Ekonomi & Aset', key: 'aset_desa', label: 'Aset Desa', icon: 'fas fa-landmark', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KEU'] },
+  { group: 'Ekonomi & Aset', key: 'pembangunan', label: 'Pembangunan', icon: 'fas fa-hard-hat', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KEU'] },
   { group: 'Ekonomi & Aset', key: 'program', label: 'Program & Dampak', icon: 'fas fa-bullseye', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
-  { group: 'Ekonomi & Aset', key: 'bumdes', label: 'BUMDes', icon: 'fas fa-briefcase', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','BUMDES_ADMIN','BUMDES_PENGAWAS'] },
+  { group: 'Ekonomi & Aset', key: 'bumdes', label: 'BUMDes', icon: 'fas fa-briefcase', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES','KAUR_KEU','BUMDES_ADMIN','BUMDES_PENGAWAS'] },
   { group: 'Ekonomi & Aset', key: 'lumbung', label: 'Lumbung Pangan', icon: 'fas fa-warehouse', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
   { group: 'Ekonomi & Aset', key: 'banksampah', label: 'Bank Sampah', icon: 'fas fa-recycle', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
   { group: 'Ekonomi & Aset', key: 'potensi', label: 'Potensi & Kebudayaan', icon: 'fas fa-seedling', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] },
@@ -41,7 +41,7 @@ export const MENU_CONFIG = [
 
   { group: 'Sistem', key: 'user', label: 'Kelola User', icon: 'fas fa-user-cog', roles: ['SEKDES','ADMIN'] },
   { group: 'Sistem', key: 'audit', label: 'Audit Trail', icon: 'fas fa-clipboard-list', roles: ['SEKDES','ADMIN'] },
-  { group: 'Sistem', key: 'panduan', label: 'Panduan', icon: 'fas fa-book-open', roles: ['SEKDES','ADMIN','BENDAHARA','OPERATOR','USER','WARGA','KADES','BUMDES_ADMIN','BUMDES_PENGAWAS'] },
+  { group: 'Sistem', key: 'panduan', label: 'Panduan', icon: 'fas fa-book-open', roles: ['SEKDES','ADMIN','BENDAHARA','OPERATOR','USER','WARGA','KADES','KAUR_KEU','BUMDES_ADMIN','BUMDES_PENGAWAS'] },
   { group: 'Sistem', key: 'pengaturan', label: 'Pengaturan', icon: 'fas fa-gear', roles: ['SEKDES','ADMIN'] },
   { group: 'Sistem', key: 'pusatpublik', label: 'Link Publik', icon: 'fas fa-share-nodes', roles: ['SEKDES','ADMIN','OPERATOR','USER','KADES'] }
 ]
@@ -1003,7 +1003,7 @@ const USER_FIELDS = [
   { key: 'username', label: 'Username', required: true, placeholder: 'huruf kecil, angka, garis bawah (3–30)' },
   { key: 'nama_lengkap', label: 'Nama Lengkap', required: true },
   { key: 'password', label: 'Password', type: 'password', placeholder: 'Min. 6 karakter (kosongkan saat edit jika tidak diubah)' },
-  { key: 'role', label: 'Role', type: 'select', options: ['KADES', 'SEKDES', 'ADMIN', 'KAUR_KASI', 'BENDAHARA', 'OPERATOR', 'USER', 'BUMDES_ADMIN', 'BUMDES_PENGAWAS', 'WARGA'] },
+  { key: 'role', label: 'Role', type: 'select', options: ['KADES', 'SEKDES', 'ADMIN', 'KAUR_KASI', 'KAUR_KEU', 'BENDAHARA', 'OPERATOR', 'USER', 'BUMDES_ADMIN', 'BUMDES_PENGAWAS', 'WARGA'] },
   { key: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
   { key: 'email', label: 'Email' },
   { key: 'telegram_chat_id', label: 'Telegram Chat ID' },

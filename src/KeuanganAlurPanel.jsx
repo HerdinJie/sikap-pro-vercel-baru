@@ -382,7 +382,7 @@ export default function KeuanganAlurPanel({ role = '' }) {
                   const bln = r.bulan
                   return (
                     <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                      {bisa('BENDAHARA') && ['Belum', 'Dikembalikan'].includes(r.status) && r.buku_ditutup && (
+                      {bisa('BENDAHARA', 'KAUR_KEU') && ['Belum', 'Dikembalikan'].includes(r.status) && r.buku_ditutup && (
                         <button className="btn btn-secondary" disabled={busy} onClick={() => jalankan('laporBKUBulanan', { tahun, bulan: bln, catatan: '' })}>Laporkan</button>
                       )}
                       {bisa('SEKDES') && r.status === 'Dilaporkan' && (
@@ -434,7 +434,7 @@ export default function KeuanganAlurPanel({ role = '' }) {
             {state.pembantu?.total && (
               <p className="muted">Total penerimaan {fmtRp(state.pembantu.total.penerimaan)} · pengeluaran {fmtRp(state.pembantu.total.pengeluaran)} · saldo {fmtRp(state.pembantu.total.saldo)}</p>
             )}
-            {bisa('BENDAHARA') && (
+            {bisa('BENDAHARA', 'KAUR_KEU') && (
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                 <button className="btn btn-secondary" disabled={busy} onClick={async () => {
                   const jenis_pajak = await promptDialog({ title: 'Setoran Pajak', label: 'Jenis pajak (PPN / PPh 22 / PPh 23 / PPh 4(2))', defaultValue: 'PPN' })
@@ -551,7 +551,7 @@ export default function KeuanganAlurPanel({ role = '' }) {
                       jalankan('setujuiPenarikanCamat', { id: r.id || r.ID, setuju: true, nama_camat, no_surat, catatan })
                     }}>Setujui Camat</button>
                   )}
-                  {bisa('BENDAHARA') && (
+                  {bisa('BENDAHARA', 'KAUR_KEU') && (
                     <button className="btn btn-secondary" disabled={busy} onClick={async () => {
                       const tanggal = await promptDialog({ title: 'Pencairan RKK', label: 'Tanggal cair (YYYY-MM-DD)', defaultValue: new Date().toISOString().slice(0, 10) })
                       if (tanggal === null) return
@@ -563,7 +563,7 @@ export default function KeuanganAlurPanel({ role = '' }) {
             ]}
             rows={rkkRows}
           />
-          {bisa('BENDAHARA') && (
+          {bisa('BENDAHARA', 'KAUR_KEU') && (
             <button className="btn btn-primary" style={{ marginTop: 10 }} disabled={busy} onClick={async () => {
               const nominal = await promptDialog({ title: 'Ajukan Penarikan RKK', label: 'Nominal penarikan (angka)' })
               if (nominal === null) return

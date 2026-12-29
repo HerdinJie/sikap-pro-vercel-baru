@@ -65,7 +65,7 @@ export const PANDUAN_SECTIONS = [
       'BKU: tambah transaksi (tanggal, uraian, jenis, nominal, kode rekening, sumber dana), edit, hapus, dan Sahkan (Final). Transaksi Final tetap bisa diedit tetapi sebaiknya tidak.',
       'APBKam: input pagu per kode rekening (master standar). RAB/RAK mengikuti pagu ini.',
       'RAK: isi rencana kas 12 bulan per rekening. Selisih terhadap pagu dihitung langsung; merah berarti melebihi pagu.',
-      'SPP & SPJ: Buat SPP → Ajukan → Verifikasi (Sekdes) → Setujui (Kades) → Cairkan (Bendahara, otomatis membuat BKU) → Input SPJ (unggah dokumen).',
+      'SPP & SPJ: Buat SPP → Ajukan → Verifikasi (Sekdes) → Setujui (Kades) → Cairkan (Bendahara / Kaur Keuangan, otomatis membuat BKU) → Input SPJ (unggah dokumen).',
       'Tab Laporan/LRA/Pembantu/Snapshot/Rekonsiliasi/Tutup Buku menampilkan data pendukung. Gunakan tombol Excel untuk mengunduh data yang sedang ditampilkan.',
     ],
   },
@@ -164,7 +164,7 @@ export const PANDUAN_SECTIONS = [
     judul: 'Pengguna & Audit',
     isi: [
       'Kelola User (SEKDES/ADMIN): tambah user, edit (termasuk reset password), hapus. Role menentukan menu yang terlihat.',
-      'Role yang tersedia: KADES, SEKDES, ADMIN, KAUR_KASI, BENDAHARA, OPERATOR, USER, BUMDES_ADMIN, BUMDES_PENGAWAS, WARGA.',
+      'Role yang tersedia: KADES, SEKDES, ADMIN, KAUR_KASI, KAUR_KEU, BENDAHARA, OPERATOR, USER, BUMDES_ADMIN, BUMDES_PENGAWAS, WARGA.',
       'Audit Trail menampilkan LOG_AKTIVITAS: waktu, user, aksi, modul, keterangan, IP. Bisa difilter per kolom dan diekspor.',
     ],
   },
@@ -239,7 +239,7 @@ export const PANDUAN_SECTIONS = [
   {
     judul: 'SPP & SPJ',
     isi: [
-      'Alur: Buat SPP (rincian barang + pajak) → Ajukan → Verifikasi Sekdes → Setujui Kades → Cairkan Bendahara (otomatis menulis BKU) → Input SPJ (unggah dokumen).',
+      'Alur: Buat SPP (rincian barang + pajak) → Ajukan → Verifikasi Sekdes → Setujui Kades → Cairkan Bendahara / Kaur Keuangan (otomatis menulis BKU) → Input SPJ (unggah dokumen).',
       'Pajak dihitung otomatis: PPN 11%, PPh 22 (1,5% ber-NPWP / 3% tanpa), PPh 23 2%, PPh 4(2). Bruto ≤ Rp2 juta atau rekening pegawai/pembiayaan dibebaskan.',
       'SPP berstatus Final dikunci dari edit/hapus biasa; aksi kritis memerlukan OTP.',
       'SPJ: pilih jenis dokumen wajib (SPTB, BAHP, BAST, nota, bukti pajak, dokumentasi), unggah PDF/gambar maks 5 MB, lalu simpan.',

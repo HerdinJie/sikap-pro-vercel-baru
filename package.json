@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "audit": "node scripts/audit.mjs",
+    "test:roles": "node scripts/test-role-matrix.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

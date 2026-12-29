@@ -377,3 +377,70 @@ test.describe('Matriks peran KADES & BENDAHARA', () => {
     })
   })
 })
+
+// ---------------------------------------------------------------------------
+// Paritas KAUR_KEU — E2E HTTP non-destruktif (gerbang ApiHttp di /exec baru).
+// Aturan keselamatan: hanya menguji request yang PASTI ditolak di gerbang
+// (AUTH_MISSING / FORBIDDEN sebelum fungsi backend dipanggil) atau baca aman.
+// Jangan memanggil key KAUR_KEU dengan token BENDAHARA/KAUR_KEU karena lolos gerbang.
+// ---------------------------------------------------------------------------
+const KAUR_KEU_BKU_WRITE = [
+  'laporBKUBulanan',
+  'catatSetoranPajak',
+  'catatPengembalianPanjar',
+  'ajukanPenarikanRKK',
+  'catatPencairanRKK',
+]
+
+test.describe('Paritas KAUR_KEU & gerbang BKU (HTTP non-destruktif)', () => {
+  test('Tanpa token: 5 aksi alur BKU/RKK KAUR_KEU ditolak AUTH_MISSING', async ({ request }) => {
+    for (const module of KAUR_KEU_BKU_WRITE) {
+      const w = await (await request.post('/api', {
+        data: { action: 'module.write', module, payload: { id: '', bulan: 0 } },
+        timeout: 60000,
+      })).json()
+      expect(w.ok, `${module} tanpa token harus gagal`).toBe(false)
+      expect(w.error?.code, module).toBe('AUTH_MISSING')
+    }
+  })
+
+  test('Peran KADES/SEKDES tetap FORBIDDEN di gerbang untuk 5 aksi alur BKU/RKK KAUR_KEU', async ({ request }) => {
+    const pasangan = [
+      { user: KADES_USER, pass: KADES_PASS, has: HAS_KADES },
+      { user: USERNAME, pass: PASSWORD, has: HAS_CREDS },
+    ].filter((x) => x.has)
+    test.skip(pasangan.length === 0, 'Secrets kredensial belum di-set')
+
+    for (const akun of pasangan) {
+      const token = await apiLogin(request, akun.user, akun.pass)
+      for (const module of KAUR_KEU_BKU_WRITE) {
+        const w = await (await request.post('/api', {
+          data: { action: 'module.write', module, token, payload: { id: '', bulan: 0 } },
+          timeout: 60000,
+        })).json()
+        expect(w.ok, `${akun.user} seharusnya FORBIDDEN untuk ${module}`).toBe(false)
+        expect(w.error?.code, `${akun.user} / ${module}`).toBe('FORBIDDEN')
+      }
+    }
+  })
+
+  test('BENDAHARA: baca serapanAnggaran OK, baca PII penduduk tetap FORBIDDEN di gerbang', async ({ request }) => {
+    test.skip(!HAS_BENDAHARA, 'SIKAP_TEST_USER_BENDAHARA / PASS belum di-set')
+    const token = await apiLogin(request, BENDAHARA_USER, BENDAHARA_PASS)
+
+    const okRead = await (await request.post('/api', {
+      data: { action: 'module.read', module: 'serapanAnggaran', filter: { tahun: new Date().getFullYear() }, token },
+      timeout: 60000,
+    })).json()
+    expect(okRead.ok, 'BENDAHARA baca serapanAnggaran: ' + JSON.stringify(okRead.error || '')).toBe(true)
+
+    for (const module of ['penduduk', 'kartuKeluarga']) {
+      const r = await (await request.post('/api', {
+        data: { action: 'module.read', module, filter: {}, token },
+        timeout: 60000,
+      })).json()
+      expect(r.ok).toBe(false)
+      expect(r.error?.code, module).toBe('FORBIDDEN')
+    }
+  })
+})

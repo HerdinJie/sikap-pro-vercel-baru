@@ -15,11 +15,11 @@ jobs:
       SIKAP_TEST_USER: ${{ secrets.SIKAP_TEST_USER }}
       SIKAP_TEST_PASS: ${{ secrets.SIKAP_TEST_PASS }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
 
       - name: Install dependencies
@@ -51,7 +51,7 @@ jobs:
 
       - name: Unggah laporan audit & screenshot kegagalan
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: laporan-audit
           path: audit/**

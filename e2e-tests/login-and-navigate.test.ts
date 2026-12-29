@@ -100,6 +100,18 @@ test.describe('API hardening & kontrak dasar', () => {
     expect(acao === undefined || acao === '' || acao === 'null').toBe(true)
   })
 
+  test('Endpoint AI Economic Advisor menolak request tanpa token', async ({ request }) => {
+    for (const module of ['aiAdvisor', 'aiAdvisorSuggestions']) {
+      const res = await request.post('/api', {
+        data: { action: 'module.read', module, filter: {} },
+        timeout: 60000,
+      })
+      const json = await res.json()
+      expect(json.ok).toBe(false)
+      expect(['AUTH_MISSING', 'AUTH_INVALID']).toContain(json.error?.code)
+    }
+  })
+
   test.describe('Dengan token sekdes', () => {
     test.skip(!HAS_CREDS, 'SIKAP_TEST_USER / SIKAP_TEST_PASS belum di-set')
 
@@ -127,6 +139,35 @@ test.describe('API hardening & kontrak dasar', () => {
         expect(item.ok, `Modul ${item.module} gagal: ${item.error || ''}`).toBe(true)
         expect(JSON.stringify(item)).not.toMatch(/sesi tidak valid/i)
       }
+    })
+
+    test('AI Economic Advisor terhubung ke fungsi backend GAS (non-destruktif, tanpa panggil kuota AI)', async ({ request }) => {
+      const token = await apiLogin(request, USERNAME, PASSWORD)
+
+      // 1. Saran pertanyaan harus berasal dari getAIAdvisorSuggestedQuestions() di server
+      const s = await (await request.post('/api', {
+        data: { action: 'module.read', module: 'aiAdvisorSuggestions', filter: {}, token },
+        timeout: 60000,
+      })).json()
+      expect(s.ok, 'aiAdvisorSuggestions gagal: ' + JSON.stringify(s.error || s)).toBe(true)
+      expect(s.data?.result?.success).toBe(true)
+      expect(Array.isArray(s.data?.result?.questions)).toBe(true)
+      expect(s.data.result.questions.length).toBeGreaterThan(0)
+
+      // 2. Pertanyaan < 3 karakter membuktikan askAIAdvisor ada, _auth_ & _roleFromToken_ lolos,
+      //    lalu berhenti di validasi panjang (TIDAK pernah memanggil API Groq).
+      const a = await (await request.post('/api', {
+        data: {
+          action: 'module.read',
+          module: 'aiAdvisor',
+          filter: { question: 'a', historyJson: '[]' },
+          token,
+        },
+        timeout: 60000,
+      })).json()
+      expect(a.ok, 'askAIAdvisor tidak ditemukan/gagal jalan: ' + JSON.stringify(a.error || a)).toBe(true)
+      expect(a.data?.result?.success).toBe(false)
+      expect(a.data?.result?.message).toBe('Pertanyaan terlalu pendek (min 3 karakter).')
     })
 
     test('Penulisan yang butuh peran KADES tetap FORBIDDEN untuk SEKDES', async ({ request }) => {

@@ -18,6 +18,8 @@ jobs:
       SIKAP_TEST_PASS_KADES: ${{ secrets.SIKAP_TEST_PASS_KADES }}
       SIKAP_TEST_USER_BENDAHARA: ${{ secrets.SIKAP_TEST_USER_BENDAHARA }}
       SIKAP_TEST_PASS_BENDAHARA: ${{ secrets.SIKAP_TEST_PASS_BENDAHARA }}
+      SIKAP_TEST_USER_KAUR_KEU: ${{ secrets.SIKAP_TEST_USER_KAUR_KEU }}
+      SIKAP_TEST_PASS_KAUR_KEU: ${{ secrets.SIKAP_TEST_PASS_KAUR_KEU }}
 
     steps:
       - name: Checkout repository

@@ -12,6 +12,22 @@ const BENDAHARA_USER = process.env.SIKAP_TEST_USER_BENDAHARA || ''
 const BENDAHARA_PASS = process.env.SIKAP_TEST_PASS_BENDAHARA || ''
 const HAS_KADES = Boolean(KADES_USER && KADES_PASS)
 const HAS_BENDAHARA = Boolean(BENDAHARA_USER && BENDAHARA_PASS)
+const KAUR_KEU_USER = process.env.SIKAP_TEST_USER_KAUR_KEU || ''
+const KAUR_KEU_PASS = process.env.SIKAP_TEST_PASS_KAUR_KEU || ''
+const HAS_KAUR_KEU = Boolean(KAUR_KEU_USER && KAUR_KEU_PASS)
+const KAUR_KEU_EXPECTED_MENUS = [
+  'dashboard',
+  'administrasi',
+  'agenda',
+  'perjadin',
+  'keuangan',
+  'laporan',
+  'ekonomi',
+  'aset_desa',
+  'pembangunan',
+  'bumdes',
+  'panduan',
+]
 
 async function apiLogin(request: any, username: string, password: string) {
   const res = await request.post('/api', {
@@ -442,5 +458,102 @@ test.describe('Paritas KAUR_KEU & gerbang BKU (HTTP non-destruktif)', () => {
       expect(r.ok).toBe(false)
       expect(r.error?.code, module).toBe('FORBIDDEN')
     }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Paritas KAUR_KEU — login positif akun uji + 11 menu UI + gerbang non-destruktif.
+// Kredensial dari SIKAP_TEST_USER_KAUR_KEU / SIKAP_TEST_PASS_KAUR_KEU (GitHub Secrets).
+// Keselamatan: aksi tulis yang diuji hanya yang roles-nya TIDAK memuat KAUR_KEU
+// (ditolak di gerbang ApiHttp sebelum fungsi backend dipanggil). Tidak pernah
+// memanggil 5 key BKU/RKK dengan token KAUR_KEU.
+// ---------------------------------------------------------------------------
+test.describe('Paritas KAUR_KEU — login positif akun uji & UI 11 menu', () => {
+  test('HTTP: login KAUR_KEU OK, baca modul keuangan OK, PII/users/cariGlobal & tulis persetujuan FORBIDDEN di gerbang', async ({ request }) => {
+    test.skip(!HAS_KAUR_KEU, 'SIKAP_TEST_USER_KAUR_KEU / SIKAP_TEST_PASS_KAUR_KEU belum di-set')
+
+    const token = await apiLogin(request, KAUR_KEU_USER, KAUR_KEU_PASS)
+    expect(token).toBeTruthy()
+
+    // Baca yang memang diizinkan untuk KAUR_KEU (sudah terverifikasi non-mutasi)
+    for (const module of ['countBadges', 'bkuStatus']) {
+      const r = await (await request.post('/api', {
+        data: { action: 'module.read', module, filter: { tahun: new Date().getFullYear() }, token },
+        timeout: 60000,
+      })).json()
+      expect(r.ok, `KAUR_KEU baca ${module}: ` + JSON.stringify(r.error || '')).toBe(true)
+    }
+
+    // Modul yang ADA di READ_MAP tetapi di luar allowlist KAUR_KEU / berisi PII & akun → FORBIDDEN di gerbang
+    for (const module of ['penduduk', 'kartuKeluarga', 'users', 'cariGlobal']) {
+      const r = await (await request.post('/api', {
+        data: { action: 'module.read', module, filter: {}, token },
+        timeout: 60000,
+      })).json()
+      expect(r.ok, `${module} harus ditolak untuk KAUR_KEU`).toBe(false)
+      expect(r.error?.code, module).toBe('FORBIDDEN')
+    }
+
+    // Aksi tulis persetujuan/verifikasi milik peran lain (roles eksplisit tanpa KAUR_KEU) → FORBIDDEN di gerbang
+    for (const module of ['approveSuratKades', 'approveSuratSekdes', 'setujuiSPP', 'verifikasiSPP']) {
+      const w = await (await request.post('/api', {
+        data: { action: 'module.write', module, payload: { id: '' }, token },
+        timeout: 60000,
+      })).json()
+      expect(w.ok, `${module} harus FORBIDDEN di gerbang untuk KAUR_KEU`).toBe(false)
+      expect(w.error?.code, module).toBe('FORBIDDEN')
+    }
+  })
+
+  test('UI: login KAUR_KEU menampilkan tepat 11 menu (tanpa penduduk & Lainnya), navigasi & bantuan ? bebas error', async ({ page }) => {
+    test.skip(!HAS_KAUR_KEU, 'SIKAP_TEST_USER_KAUR_KEU / SIKAP_TEST_PASS_KAUR_KEU belum di-set')
+    test.setTimeout(360000)
+
+    const pageErrors: string[] = []
+    page.on('pageerror', (e: any) => pageErrors.push(String(e?.message || e)))
+
+    await login(page, KAUR_KEU_USER, KAUR_KEU_PASS)
+
+    const labels = await page.locator('.sidebar-section-label').allInnerTexts()
+    expect(labels.map((s: string) => s.trim())).not.toContain('Lainnya')
+
+    await expect(page.locator('.menu-item')).toHaveCount(11)
+    const keys: string[] = await page.$$eval('li.menu-item', (els: any[]) =>
+      els.map((e) => e.getAttribute('data-page')).filter(Boolean) as string[],
+    )
+    expect([...keys].sort()).toEqual([...KAUR_KEU_EXPECTED_MENUS].sort())
+    expect(keys).not.toContain('penduduk')
+    await expect(page.locator('.menu-item[data-page="penduduk"]')).toHaveCount(0)
+    await expect(page.locator('.menu-item[data-page="dashboard"] > button.menu-link')).toHaveAttribute('aria-current', 'page')
+
+    if (await page.locator('.latency-banner').count()) {
+      await expect(page.locator('.latency-banner')).toHaveCSS('position', 'fixed')
+      await page.locator('.latency-banner .btn-ghost').click()
+      await expect(page.locator('.latency-banner')).toHaveCount(0)
+    }
+
+    // Buka 3 menu pertama dan pastikan konten tampil tanpa crash
+    for (const key of keys.slice(0, 3)) {
+      const btn = page.locator(`.menu-item[data-page="${key}"] > button.menu-link`)
+      await btn.click({ timeout: 20000 })
+      await expect(btn).toHaveAttribute('aria-current', 'page', { timeout: 15000 })
+      await waitSkeletonGone(page, 60000)
+      await expectNoRenderCrash(page)
+    }
+
+    // Pastikan modul keuangan juga dapat dibuka tanpa crash render
+    const keuBtn = page.locator('.menu-item[data-page="keuangan"] > button.menu-link')
+    await keuBtn.click({ timeout: 20000 })
+    await expect(keuBtn).toHaveAttribute('aria-current', 'page', { timeout: 15000 })
+    await waitSkeletonGone(page, 60000)
+    await expectNoRenderCrash(page)
+
+    // Bantuan ? di topbar membuka panduan kontekstual
+    await page.locator('#helpBtn').click()
+    const dialog = page.locator('.modal-dialog').first()
+    await expect(dialog).toBeVisible({ timeout: 10000 })
+    await expect(dialog.locator('.help-bagian').first()).toBeVisible({ timeout: 10000 })
+
+    expect(pageErrors).toEqual([])
   })
 })
